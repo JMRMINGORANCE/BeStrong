@@ -89,6 +89,15 @@ def listings():
     return result
 
 
+def listing_body(current, language, fields):
+    """Ficha completa de un idioma para el PUT. Play exige título: un idioma nuevo sin title.txt daba
+    «403 This app has no title for language ca», así que se usa el título de la ficha que ya exista (o «BeStrong»)."""
+    body = {**current.get(language, {}), "language": language, **fields}
+    if not body.get("title"):
+        body["title"] = next((item["title"] for item in current.values() if item.get("title")), "BeStrong")
+    return body
+
+
 def update_listings(session):
     wanted = listings()
     if not wanted:
@@ -104,7 +113,7 @@ def update_listings(session):
         if all(old.get(k) == v for k, v in fields.items()):
             continue
         # PUT crea la ficha del idioma si aún no existe (PATCH da 404); se conservan los campos que no se envían
-        check(session.put(f"{API}/edits/{edit}/listings/{language}", json={**old, "language": language, **fields}))
+        check(session.put(f"{API}/edits/{edit}/listings/{language}", json=listing_body(current, language, fields)))
         print(f"Ficha de Play actualizada: {language} ({', '.join(fields)})")
         changed = True
     if changed:
@@ -122,8 +131,7 @@ def check_listings(session):
         print(f"Idiomas de la ficha en Play: {', '.join(sorted(current)) or 'ninguno'}")
         for language, fields in wanted.items():
             try:
-                check(session.put(f"{API}/edits/{edit}/listings/{language}",
-                                  json={**current.get(language, {}), "language": language, **fields}))
+                check(session.put(f"{API}/edits/{edit}/listings/{language}", json=listing_body(current, language, fields)))
                 print(f"OK {language}")
             except PlayError as e:
                 print(f"::error::Ficha {language}: {e}")
