@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bestrong.mobile.RoutineBoardScreenshotTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-04T12:26:50.505Z" hostname="ip-10-0-133-1" time="3.422">
+  <properties/>
+  <testcase name="board_editor_unfolded" classname="com.bestrong.mobile.RoutineBoardScreenshotTest" time="3.419"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
