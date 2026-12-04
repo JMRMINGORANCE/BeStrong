@@ -1,6 +1,7 @@
 """Sube los .aab del móvil y del reloj a Google Play (API de publicación) en una sola edición.
 
 Uso: play_upload.py <móvil.aab> <reloj.aab>
+     play_upload.py --check-listings   (diagnóstico de la ficha: la prueba en una edición y la descarta, sin publicar)
 Variables: PLAY_SERVICE_ACCOUNT_JSON (clave de la cuenta de servicio), PLAY_PACKAGE (paquete, «com.copidev.bestrong» por
 defecto), PLAY_TRACK (canal del móvil, «alpha» por defecto), PLAY_WEAR_TRACK (canal del reloj; si no existe se busca el
 canal de Wear OS que ya tenga versiones), BESTRONG_VERSION (nombre de la versión).
@@ -29,9 +30,23 @@ class PlayError(Exception):
     pass
 
 
+def describe(response):
+    """Error de la API en una sola línea. GitHub enmascara cada línea del secreto PLAY_SERVICE_ACCOUNT_JSON (también «{»),
+    así que el JSON del error tal cual salía como «***» en los avisos: se extraen el estado, el motivo y el mensaje."""
+    try:
+        error = response.json().get("error", {})
+        reasons = ", ".join(sorted({d.get("reason", "") for d in error.get("errors", []) if d.get("reason")}))
+        parts = [error.get("status", ""), reasons, error.get("message", "")]
+        text = " · ".join(p for p in parts if p)
+    except ValueError:
+        text = response.text
+    where = f"{response.request.method} {response.url.split('/applications/')[-1]}"
+    return f"Error de Google Play ({response.status_code} en {where}): " + " ".join(text.split())
+
+
 def check(response):
     if not response.ok:
-        raise PlayError(f"Error de Google Play ({response.status_code}): {response.text}")
+        raise PlayError(describe(response))
     return response.json()
 
 
@@ -74,6 +89,15 @@ def listings():
     return result
 
 
+def listing_body(current, language, fields):
+    """Ficha completa de un idioma para el PUT. Play exige título: un idioma nuevo sin title.txt daba
+    «403 This app has no title for language ca», así que se usa el título de la ficha que ya exista (o «BeStrong»)."""
+    body = {**current.get(language, {}), "language": language, **fields}
+    if not body.get("title"):
+        body["title"] = next((item["title"] for item in current.values() if item.get("title")), "BeStrong")
+    return body
+
+
 def update_listings(session):
     wanted = listings()
     if not wanted:
@@ -89,13 +113,44 @@ def update_listings(session):
         if all(old.get(k) == v for k, v in fields.items()):
             continue
         # PUT crea la ficha del idioma si aún no existe (PATCH da 404); se conservan los campos que no se envían
-        check(session.put(f"{API}/edits/{edit}/listings/{language}", json={**old, "language": language, **fields}))
+        check(session.put(f"{API}/edits/{edit}/listings/{language}", json=listing_body(current, language, fields)))
         print(f"Ficha de Play actualizada: {language} ({', '.join(fields)})")
         changed = True
     if changed:
         commit(session, edit)
     else:
         print("Ficha de Play sin cambios")
+
+
+def check_listings(session):
+    """Diagnóstico sin efectos: prepara la ficha en una edición, la valida y descarta la edición (no publica nada)."""
+    wanted = listings()
+    edit = check(session.post(f"{API}/edits"))["id"]
+    try:
+        current = {i["language"]: i for i in check(session.get(f"{API}/edits/{edit}/listings")).get("listings", [])}
+        print(f"Idiomas de la ficha en Play: {', '.join(sorted(current)) or 'ninguno'}")
+        for language, fields in wanted.items():
+            try:
+                check(session.put(f"{API}/edits/{edit}/listings/{language}", json=listing_body(current, language, fields)))
+                print(f"OK {language}")
+            except PlayError as e:
+                print(f"::error::Ficha {language}: {e}")
+        # Prueba de un idioma que Play aún no tiene, sin título (el caso del 403 «no title for language»)
+        probe = next(lang for lang in ("it-IT", "nl-NL", "pl-PL") if lang not in current and lang not in wanted)
+        sample = next(iter(wanted.values()), {})
+        fields = {k: v for k, v in sample.items() if k != "title"}
+        try:
+            check(session.put(f"{API}/edits/{edit}/listings/{probe}", json=listing_body(current, probe, fields)))
+            print(f"OK idioma nuevo sin title.txt ({probe}, solo en esta edición)")
+        except PlayError as e:
+            print(f"::error::Idioma nuevo {probe}: {e}")
+        check(session.post(f"{API}/edits/{edit}:validate"))
+        print("Validación de la edición correcta")
+    except PlayError as e:
+        print(f"::error::{e}")
+    finally:
+        session.delete(f"{API}/edits/{edit}")
+        print("Edición descartada: no se ha publicado nada")
 
 
 def pick_wear_track(tracks, wanted):
@@ -139,12 +194,15 @@ def upload(session, phone_aab, wear_aab, status):
 
 
 def main():
-    phone_aab, wear_aab = sys.argv[1], sys.argv[2]
     info = json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"])
     credentials = service_account.Credentials.from_service_account_info(
         info, scopes=["https://www.googleapis.com/auth/androidpublisher"],
     )
     session = AuthorizedSession(credentials)
+    if sys.argv[1:] == ["--check-listings"]:
+        check_listings(session)
+        return
+    phone_aab, wear_aab = sys.argv[1], sys.argv[2]
 
     try:
         update_listings(session)
