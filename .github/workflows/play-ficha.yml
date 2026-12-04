@@ -1,0 +1,25 @@
+# Diagnóstico de la ficha de Google Play: prepara la ficha de todos los idiomas en una edición, la valida y la descarta.
+# No publica nada ni toca versiones. Se lanza a mano (Actions › Ficha de Play › Run workflow) o al subir a esta rama.
+name: Ficha de Play (diagnóstico)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ficha-error-visible]
+    paths: [".github/scripts/play_upload.py", ".github/workflows/play-ficha.yml", "fastlane/metadata/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  ficha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Comprobar la ficha (sin publicar)
+        run: |
+          pip install -q google-auth requests
+          python3 .github/scripts/play_upload.py --check-listings
