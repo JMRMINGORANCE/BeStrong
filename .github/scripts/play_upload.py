@@ -135,6 +135,15 @@ def check_listings(session):
                 print(f"OK {language}")
             except PlayError as e:
                 print(f"::error::Ficha {language}: {e}")
+        # Prueba de un idioma que Play aún no tiene, sin título (el caso del 403 «no title for language»)
+        probe = next(lang for lang in ("it-IT", "nl-NL", "pl-PL") if lang not in current and lang not in wanted)
+        sample = next(iter(wanted.values()), {})
+        fields = {k: v for k, v in sample.items() if k != "title"}
+        try:
+            check(session.put(f"{API}/edits/{edit}/listings/{probe}", json=listing_body(current, probe, fields)))
+            print(f"OK idioma nuevo sin title.txt ({probe}, solo en esta edición)")
+        except PlayError as e:
+            print(f"::error::Idioma nuevo {probe}: {e}")
         check(session.post(f"{API}/edits/{edit}:validate"))
         print("Validación de la edición correcta")
     except PlayError as e:
