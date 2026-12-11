@@ -337,11 +337,56 @@ object WorkoutCsv {
     private val hevyFormats = listOf("d MMM yyyy, HH:mm", "dd MMM yyyy, HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss")
         .map { DateTimeFormatter.ofPattern(it, Locale.ENGLISH) }
 
-    private fun parseHevy(s: String, zone: ZoneId): Long {
-        hevyFormats.forEach { f ->
-            try { return LocalDateTime.parse(s, f).atZone(zone).toInstant().toEpochMilli() } catch (_: DateTimeParseException) {}
+    /**
+     * Hevy escribe la fecha con el mes abreviado en el idioma de la cuenta («26 nov 2024, 18:05», «26. Nov. 2024, 18:05»,
+     * «Nov 26, 2024, 6:05 PM»…): el mes se busca por sus tres primeras letras en los idiomas habituales (propuesta #12).
+     */
+    private val hevyLoose = Regex(
+        """^\s*(?:(\d{1,2})\.?\s+(?:de\s+)?([\p{L}]+)\.?|([\p{L}]+)\.?\s+(\d{1,2}))(?:\s+de)?,?\s+(\d{4}),?\s+(?:às\s+|a las\s+|um\s+|à\s+|at\s+)?(\d{1,2})[:.h](\d{2})(?::\d{2})?\s*([ap])?\.?\s*m?\.?\s*$""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private val monthPrefixes: Map<String, Int> = listOf(
+        // en, es, ca, de, fr, gl, pt, it, nl
+        listOf("jan", "ene", "gen", "jän", "janv", "xan"),
+        listOf("feb", "fév", "fev"),
+        listOf("mar", "mär", "mrt"),
+        listOf("apr", "abr", "avr"),
+        listOf("may", "mai", "mag", "mei"),
+        listOf("jun", "juin", "xuñ", "giu"),
+        listOf("jul", "juil", "xul", "lug"),
+        listOf("aug", "ago", "août", "aoû", "aou"),
+        listOf("sep", "set"),
+        listOf("oct", "okt", "out", "ott"),
+        listOf("nov"),
+        listOf("dec", "dic", "des", "dez", "déc"),
+    ).flatMapIndexed { i, names -> names.map { it to i + 1 } }.toMap()
+
+    /** Número del mes a partir de su nombre o abreviatura en varios idiomas; null si no se reconoce. */
+    private fun monthNumber(name: String): Int? {
+        val n = name.lowercase(Locale.ROOT)
+        // «març», «juny», «xuño», «outubro»…: se prueba de la abreviatura más larga a la más corta
+        return (minOf(n.length, 4) downTo 3).firstNotNullOfOrNull { len -> monthPrefixes[n.take(len)] }
+    }
+
+    private fun parseHevy(s: String, zone: ZoneId): Long =
+        hevyFormats.firstNotNullOfOrNull { f -> runCatching { LocalDateTime.parse(s, f).atZone(zone).toInstant().toEpochMilli() }.getOrNull() }
+            ?: runCatching { Instant.parse(s).toEpochMilli() }.getOrNull()
+            ?: runCatching { java.time.OffsetDateTime.parse(s).toInstant().toEpochMilli() }.getOrNull()
+            ?: parseHevyLoose(s, zone)
+
+    /** Fecha de Hevy con el mes en palabras, en cualquier idioma habitual (ver [hevyLoose]). */
+    private fun parseHevyLoose(s: String, zone: ZoneId): Long {
+        val m = hevyLoose.matchEntire(s) ?: throw DateTimeParseException("Fecha de Hevy no válida", s, 0)
+        val g = m.groupValues
+        val day = (g[1].ifEmpty { g[4] }).toInt()
+        val month = monthNumber(g[2].ifEmpty { g[3] }) ?: throw DateTimeParseException("Mes no reconocido", s, 0)
+        var hour = g[6].toInt()
+        when (g[8].lowercase()) {
+            "p" -> if (hour < 12) hour += 12
+            "a" -> if (hour == 12) hour = 0
         }
-        return Instant.parse(s).toEpochMilli()
+        return LocalDateTime.of(g[5].toInt(), month, day, hour, g[7].toInt()).atZone(zone).toInstant().toEpochMilli()
     }
 
     private val strongFormats = listOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm").map { DateTimeFormatter.ofPattern(it) }

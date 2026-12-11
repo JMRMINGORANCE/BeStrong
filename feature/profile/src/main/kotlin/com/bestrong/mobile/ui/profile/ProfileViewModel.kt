@@ -572,6 +572,8 @@ class ProfileViewModel @Inject constructor(
         _messages.tryEmit(
             result.fold(
                 { (r, added) ->
+                    // Nada que importar y filas que no se han podido leer: decirlo claro en vez de «0 entrenamientos»
+                    if (r.workouts.isEmpty() && r.skippedRows > 0) return@fold context.getString(R.string.propuesta12_import_nothing, r.format.label, r.skippedRows)
                     context.getString(R.string.import_done, r.format.label, added) +
                         (if (r.workouts.size > added) context.getString(R.string.import_existing, r.workouts.size - added) else "") +
                         (if (r.newExercises.isNotEmpty()) context.resources.getQuantityString(R.plurals.import_new_exercises, r.newExercises.size, r.newExercises.size) else "") +

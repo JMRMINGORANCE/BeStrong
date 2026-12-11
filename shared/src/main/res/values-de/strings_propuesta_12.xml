@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vorschlag #12: Hevy-CSV importieren. -->
+<resources>
+    <string name="propuesta12_import_nothing">%1$s: Es konnte kein Training gelesen werden (%2$d Zeilen übersprungen). Prüfe, ob es die aus der App exportierte CSV ist.</string>
+</resources>

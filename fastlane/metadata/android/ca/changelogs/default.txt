@@ -1,1 +1,2 @@
-- Nou programa de tornada a l’entrenament: si tornes després d’una aturada o una lesió, activa’l a «Crea el teu programa» i tindràs 4 setmanes d’adaptació amb menys sèries, càrregues moderades i sense els exercicis més exigents. A petició de la comunitat.
+- Corregida la importació d’entrenaments des de Hevy: ara entén les dates en castellà i altres idiomes, així que els teus entrenaments s’importen bé. Gràcies a qui ens ho va avisar.
+- Si un fitxer no es pot importar, ara et diem per què.

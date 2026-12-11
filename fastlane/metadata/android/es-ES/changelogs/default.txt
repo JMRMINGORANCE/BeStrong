@@ -1,1 +1,2 @@
-- Nuevo programa de vuelta al entreno: si vuelves tras un parón o una lesión, actívalo en «Crea tu programa» y tendrás 4 semanas de adaptación con menos series, cargas moderadas y sin los ejercicios más exigentes. A petición de la comunidad.
+- Arreglada la importación de entrenamientos desde Hevy: ya entiende las fechas en español y en otros idiomas, así que tus entrenos se importan bien. Gracias a quien nos avisó.
+- Si un archivo no se puede importar, ahora te decimos por qué.
