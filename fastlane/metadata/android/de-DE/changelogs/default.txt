@@ -1,2 +1,3 @@
-- Behoben: Der Import von Trainings aus Hevy versteht jetzt Datumsangaben auf Deutsch und in anderen Sprachen, sodass deine Trainings richtig übernommen werden. Danke für den Hinweis.
-- Wenn eine Datei nicht importiert werden kann, sagen wir dir jetzt, warum.
+- Neuer Bereich Essen unter Fortschritt: Trage ein, was du zu jeder Mahlzeit isst, mit deinen eigenen Lebensmitteln, und verfolge kcal, Eiweiß, Kohlenhydrate und Fett des Tages. Auf Wunsch der Community.
+- Empfohlenes Tagesziel nach Gewicht, Profil und Trainingsziel, oder leg dein eigenes fest.
+- Sieh deine Woche und dein Gewicht des letzten Monats an einem Ort.

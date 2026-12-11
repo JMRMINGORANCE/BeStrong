@@ -1,2 +1,3 @@
-- Corregida la importació d’entrenaments des de Hevy: ara entén les dates en castellà i altres idiomes, així que els teus entrenaments s’importen bé. Gràcies a qui ens ho va avisar.
-- Si un fitxer no es pot importar, ara et diem per què.
+- Nou apartat Menjar a Progrés: apunta el que menges a cada àpat amb els teus propis aliments i segueix les kcal, proteïna, hidrats i greix del dia. A petició de la comunitat.
+- Objectiu diari recomanat segons el teu pes, el teu perfil i el teu objectiu d’entrenament, o posa el teu.
+- Mira la teva setmana i el teu pes de l’últim mes al mateix lloc.
