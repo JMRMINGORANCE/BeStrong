@@ -1,2 +1,1 @@
-- Du kannst jetzt beim Erstellen deines Programms deine genaue Ausrüstung wählen: Kurzhanteln, Hantelbank, SZ-Stange, Kniebeuge- und Bankständer, Klimmzugstange, Dipbarren und mehr. Das Programm nutzt nur Übungen, die du damit machen kannst. Auf Wunsch der Community.
-- Mit «Ohne Geräte» oder «Kurzhanteln» schlägt das Programm keine Übungen mehr vor, für die man eine Stange zum Hängen braucht.
+- Neues Wiedereinstiegsprogramm: Wenn du nach einer Pause oder Verletzung zurückkommst, aktiviere es unter «Erstelle dein Programm» und du bekommst 4 Wochen Eingewöhnung mit weniger Sätzen, moderaten Gewichten und ohne die anspruchsvollsten Übungen. Auf Wunsch der Community.
