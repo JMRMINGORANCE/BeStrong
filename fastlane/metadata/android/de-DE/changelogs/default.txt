@@ -1,3 +1,5 @@
-- Neuer Bereich Essen unter Fortschritt: Trage ein, was du isst, und verfolge kcal, Eiweiß, Kohlenhydrate und Fett im Vergleich zu einem Tagesziel. Auf Wunsch der Community.
-- Suche ein Lebensmittel nach Namen oder scanne den Barcode, die Werte werden automatisch ausgefüllt und unter Meine Lebensmittel gespeichert.
-- Sieh deine Woche und dein Gewicht des letzten Monats an einem Ort.
+- Neuer Bereich Essen unter Fortschritt: Suche ein Lebensmittel oder scanne den Barcode und verfolge kcal und Makros im Vergleich zu einem Tagesziel.
+- Erstelle dein Programm mit deiner genauen Ausrüstung (Bank, SZ-Stange, Ständer, Klimmzugstange…).
+- Neues Wiedereinstiegsprogramm nach einer Pause oder Verletzung.
+- Behoben: Import von Trainings aus Hevy.
+Alles auf Wunsch der Community.

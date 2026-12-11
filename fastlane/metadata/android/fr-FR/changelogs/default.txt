@@ -1,3 +1,5 @@
-- Nouvelle section Repas dans Progrès : note ce que tu manges et suis tes kcal, protéines, glucides et lipides face à un objectif quotidien. À la demande de la communauté.
-- Cherche un aliment par son nom ou scanne son code-barres : ses valeurs se remplissent seules et il est gardé dans Mes aliments.
-- Vois ta semaine et ton poids du dernier mois au même endroit.
+- Nouvelle section Repas dans Progrès : cherche un aliment ou scanne son code-barres et suis tes kcal et macros face à un objectif quotidien.
+- Crée ton programme avec ton matériel précis (banc, barre EZ, rack, barre de traction…).
+- Nouveau programme de reprise après une pause ou une blessure.
+- Corrigé : l’import des séances depuis Hevy.
+Tout cela à la demande de la communauté.
