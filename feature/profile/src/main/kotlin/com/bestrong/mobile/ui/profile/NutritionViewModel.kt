@@ -57,10 +57,16 @@ class NutritionViewModel @Inject constructor(
         day.value = LocalDate.now().toEpochDay()
     }
 
-    /** Apunta [grams] g de [food] en [meal] del día que se ve. */
+    /**
+     * Apunta [grams] g de [food] en [meal] del día que se ve. Uno de Open Food Facts se guarda además en «Mis alimentos»
+     * (o se actualiza, si ya estaba), para la próxima vez y sin conexión.
+     */
     fun add(food: Food, grams: Double, meal: Meal) = viewModelScope.launch {
         val entry = NutritionMath.entry(food, grams, meal, day.value)
-        repo.updateNutrition { it.copy(entries = it.entries + entry) }
+        repo.updateNutrition { l ->
+            val foods = if (l.foods.any { it.id == food.id }) l.foods.map { if (it.id == food.id) food else it } else l.foods + food
+            l.copy(foods = foods, entries = l.entries + entry)
+        }
     }
 
     /** Crea (o cambia, si ya existe por id) un alimento propio y, si se dan gramos, lo apunta. */
@@ -79,6 +85,58 @@ class NutritionViewModel @Inject constructor(
 
     fun deleteEntry(entry: FoodEntry) = viewModelScope.launch {
         repo.updateNutrition { l -> l.copy(entries = l.entries.filterNot { it.id == entry.id }) }
+    }
+
+    /** Búsqueda en Open Food Facts: nada, buscando, resultados, sin resultados o sin conexión. */
+    sealed interface Online {
+        data object Idle : Online
+        data object Loading : Online
+        data class Results(val foods: List<Food>) : Online
+        data object NotFound : Online
+        data object Failed : Online
+
+        /** El escáner no se pudo abrir (sin Google Play services) o no leyó ningún código. */
+        data object ScanFailed : Online
+    }
+
+    private val _online = MutableStateFlow<Online>(Online.Idle)
+    val online: StateFlow<Online> = _online
+
+    private var onlineJob: kotlinx.coroutines.Job? = null
+
+    /** Busca [query] en Open Food Facts (solo al pedirlo: el servicio limita las búsquedas por minuto). */
+    fun searchOnline(query: String, lang: String) {
+        if (query.isBlank()) return
+        runOnline { FoodSearchApi.search(query, lang) }
+    }
+
+    /** Busca el producto de un código de barras escaneado o escrito. */
+    fun lookupBarcode(raw: String, lang: String) {
+        val code = com.bestrong.core.nutrition.OpenFoodFacts.cleanBarcode(raw) ?: run {
+            _online.value = Online.NotFound
+            return
+        }
+        runOnline { listOfNotNull(FoodSearchApi.byBarcode(code, lang)) }
+    }
+
+    private fun runOnline(fetch: suspend () -> List<Food>) {
+        onlineJob?.cancel()
+        _online.value = Online.Loading
+        onlineJob = viewModelScope.launch {
+            _online.value = runCatching { fetch() }.fold(
+                { if (it.isEmpty()) Online.NotFound else Online.Results(it) },
+                { if (it is kotlinx.coroutines.CancellationException) throw it else Online.Failed },
+            )
+        }
+    }
+
+    fun scanFailed() {
+        _online.value = Online.ScanFailed
+    }
+
+    fun clearOnline() {
+        onlineJob?.cancel()
+        _online.value = Online.Idle
     }
 
     /** Objetivo a mano (null = volver al recomendado). */

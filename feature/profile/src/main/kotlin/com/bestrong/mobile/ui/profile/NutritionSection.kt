@@ -19,6 +19,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -48,6 +50,7 @@ import com.bestrong.core.nutrition.FoodEntry
 import com.bestrong.core.nutrition.Meal
 import com.bestrong.core.nutrition.NutritionMath
 import com.bestrong.core.nutrition.NutritionTarget
+import com.bestrong.core.nutrition.OpenFoodFacts
 import com.bestrong.core.nutrition.Recommendation
 import com.bestrong.core.nutrition.Totals
 import com.bestrong.mobile.shared.R
@@ -109,18 +112,27 @@ fun NutritionSection(vm: NutritionViewModel, profileVm: ProfileViewModel) {
         item { FoodsCard(NutritionMath.frequentFoods(log), onEdit = { editingFood = it }, onDelete = vm::deleteFood, onNew = { creatingFood = true }) }
     }
     addingTo?.let { meal ->
+        val online by vm.online.collectAsStateWithLifecycle()
+        val lang = com.bestrong.mobile.ui.components.appLanguage()
+        val scan = barcodeScanner(onCode = { vm.lookupBarcode(it, lang) }, onFailed = vm::scanFailed)
         AddFoodDialog(
             meal = meal,
             foods = NutritionMath.frequentFoods(log),
+            online = OnlineSearch(online, onSearch = { q -> if (OpenFoodFacts.cleanBarcode(q) != null) vm.lookupBarcode(q, lang) else vm.searchOnline(q, lang) }, onScan = scan),
             onAdd = { food, grams ->
                 vm.add(food, grams, meal)
+                vm.clearOnline()
                 addingTo = null
             },
             onCreate = { food, grams ->
                 vm.saveFood(food, grams, meal)
+                vm.clearOnline()
                 addingTo = null
             },
-            onDismiss = { addingTo = null },
+            onDismiss = {
+                vm.clearOnline()
+                addingTo = null
+            },
         )
     }
     if (creatingFood || editingFood != null) {
@@ -333,10 +345,34 @@ private fun parseNumber(s: String): Double? = s.trim().replace(',', '.').toDoubl
 
 private fun numberText(v: Double?): String = v?.let { if (it % 1.0 == 0.0) it.toInt().toString() else "%.1f".format(it) }.orEmpty()
 
-/** Elegir un alimento propio (buscando) y cuántos gramos; o crear uno nuevo. */
+/** La búsqueda en Open Food Facts que ve el diálogo de añadir: su estado y qué hacer al buscar o escanear. */
+private class OnlineSearch(val state: NutritionViewModel.Online, val onSearch: (String) -> Unit, val onScan: () -> Unit)
+
+/**
+ * El escáner de códigos de barras de Google Play services: abre su propia cámara y solo devuelve el código, así que la
+ * app no necesita el permiso de cámara ni ve ninguna imagen.
+ */
 @Composable
-private fun AddFoodDialog(meal: Meal, foods: List<Food>, onAdd: (Food, Double) -> Unit, onCreate: (Food, Double?) -> Unit, onDismiss: () -> Unit) {
-    var query by rememberSaveable { mutableStateOf("") }
+private fun barcodeScanner(onCode: (String) -> Unit, onFailed: () -> Unit): () -> Unit {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return {
+        val options = com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(
+                com.google.mlkit.vision.barcode.common.Barcode.FORMAT_EAN_13,
+                com.google.mlkit.vision.barcode.common.Barcode.FORMAT_EAN_8,
+                com.google.mlkit.vision.barcode.common.Barcode.FORMAT_UPC_A,
+                com.google.mlkit.vision.barcode.common.Barcode.FORMAT_UPC_E,
+            )
+            .build()
+        com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(context, options).startScan()
+            .addOnSuccessListener { barcode -> barcode.rawValue?.let(onCode) ?: onFailed() }
+            .addOnFailureListener { onFailed() }
+    }
+}
+
+/** Elegir un alimento (de los propios, buscándolo en internet o escaneándolo) y cuántos gramos; o crear uno nuevo. */
+@Composable
+private fun AddFoodDialog(meal: Meal, foods: List<Food>, online: OnlineSearch, onAdd: (Food, Double) -> Unit, onCreate: (Food, Double?) -> Unit, onDismiss: () -> Unit) {
     var picked by remember { mutableStateOf<Food?>(null) }
     var grams by rememberSaveable { mutableStateOf("") }
     var creating by rememberSaveable { mutableStateOf(false) }
@@ -351,34 +387,17 @@ private fun AddFoodDialog(meal: Meal, foods: List<Food>, onAdd: (Food, Double) -
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (chosen == null) {
-                    OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.propuesta11_search)) }, singleLine = true)
-                    val shown = foods.filter { it.name.contains(query.trim(), ignoreCase = true) }
-                    if (shown.isEmpty()) Text(stringResource(R.string.propuesta11_no_foods), style = MaterialTheme.typography.bodySmall)
-                    shown.forEach { f ->
-                        Column(
-                            Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable {
-                                picked = f
-                                grams = numberText(f.servingG ?: DEFAULT_GRAMS)
-                            }.padding(vertical = 6.dp),
-                        ) {
-                            Text(f.name, style = MaterialTheme.typography.bodyLarge)
-                            Text(foodSummary(f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    TextButton(onClick = { creating = true }) {
-                        Icon(Icons.Default.Add, null)
-                        Text(stringResource(R.string.propuesta11_new_food), Modifier.padding(start = 8.dp))
-                    }
+                    FoodPicker(
+                        foods,
+                        online,
+                        onPick = { f ->
+                            picked = f
+                            grams = numberText(f.servingG ?: DEFAULT_GRAMS)
+                        },
+                        onCreate = { creating = true },
+                    )
                 } else {
-                    Text(chosen.name, style = MaterialTheme.typography.titleMedium)
-                    GramsField(grams) { grams = it }
-                    chosen.servingG?.let { s ->
-                        FilterChip(selected = parseNumber(grams) == s, onClick = { grams = numberText(s) }, label = { Text(stringResource(R.string.propuesta11_serving, s.roundToInt())) })
-                    }
-                    parseNumber(grams)?.let { g ->
-                        val e = NutritionMath.entry(chosen, g, meal, 0)
-                        Text(stringResource(R.string.propuesta11_entry_detail, g.roundToInt(), e.kcal.roundToInt(), e.proteinG.roundToInt()), style = MaterialTheme.typography.bodySmall)
-                    }
+                    GramsStep(chosen, meal, grams) { grams = it }
                 }
             }
         },
@@ -390,6 +409,76 @@ private fun AddFoodDialog(meal: Meal, foods: List<Food>, onAdd: (Food, Double) -
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
+}
+
+/** Buscador: primero los alimentos propios; debajo, buscar en internet o escanear el código de barras. */
+@Composable
+private fun FoodPicker(foods: List<Food>, online: OnlineSearch, onPick: (Food) -> Unit, onCreate: () -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    OutlinedTextField(
+        query,
+        { query = it },
+        label = { Text(stringResource(R.string.propuesta11_search)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { if (query.trim().length >= 2) online.onSearch(query) }),
+    )
+    val shown = foods.filter { it.name.contains(query.trim(), ignoreCase = true) }
+    if (shown.isEmpty() && online.state == NutritionViewModel.Online.Idle) {
+        Text(stringResource(R.string.propuesta11_no_foods_search), style = MaterialTheme.typography.bodySmall)
+    }
+    shown.forEach { f -> FoodOption(f) { onPick(f) } }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { online.onSearch(query) }, enabled = query.trim().length >= 2, modifier = Modifier.weight(1f)) {
+            Icon(Icons.Default.Search, null)
+            Text(stringResource(R.string.propuesta11_search_online), Modifier.padding(start = 8.dp), maxLines = 2)
+        }
+        IconButton(onClick = online.onScan) { Icon(Icons.Default.QrCodeScanner, stringResource(R.string.propuesta11_scan)) }
+    }
+    OnlineResults(online.state, onPick)
+    TextButton(onClick = onCreate) {
+        Icon(Icons.Default.Add, null)
+        Text(stringResource(R.string.propuesta11_new_food), Modifier.padding(start = 8.dp))
+    }
+}
+
+/** Lo que ha devuelto Open Food Facts (o por qué no hay nada), con su atribución. */
+@Composable
+private fun OnlineResults(state: NutritionViewModel.Online, onPick: (Food) -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    when (state) {
+        NutritionViewModel.Online.Idle -> Unit
+        NutritionViewModel.Online.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+        NutritionViewModel.Online.NotFound -> Text(stringResource(R.string.propuesta11_online_none), style = MaterialTheme.typography.bodySmall, color = muted)
+        NutritionViewModel.Online.Failed -> Text(stringResource(R.string.propuesta11_online_error), style = MaterialTheme.typography.bodySmall, color = muted)
+        NutritionViewModel.Online.ScanFailed -> Text(stringResource(R.string.propuesta11_scan_error), style = MaterialTheme.typography.bodySmall, color = muted)
+        is NutritionViewModel.Online.Results -> {
+            state.foods.forEach { f -> FoodOption(f) { onPick(f) } }
+            Text(stringResource(R.string.propuesta11_off_credit), style = MaterialTheme.typography.labelSmall, color = muted)
+        }
+    }
+}
+
+@Composable
+private fun FoodOption(f: Food, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onClick).padding(vertical = 6.dp)) {
+        Text(f.name, style = MaterialTheme.typography.bodyLarge)
+        Text(foodSummary(f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Cuántos gramos del alimento elegido, con su ración de un toque y lo que aporta. */
+@Composable
+private fun GramsStep(chosen: Food, meal: Meal, grams: String, onGrams: (String) -> Unit) {
+    Text(chosen.name, style = MaterialTheme.typography.titleMedium)
+    GramsField(grams, onGrams)
+    chosen.servingG?.let { s ->
+        FilterChip(selected = parseNumber(grams) == s, onClick = { onGrams(numberText(s)) }, label = { Text(stringResource(R.string.propuesta11_serving, s.roundToInt())) })
+    }
+    parseNumber(grams)?.let { g ->
+        val e = NutritionMath.entry(chosen, g, meal, 0)
+        Text(stringResource(R.string.propuesta11_entry_detail, g.roundToInt(), e.kcal.roundToInt(), e.proteinG.roundToInt()), style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 private const val DEFAULT_GRAMS = 100.0
