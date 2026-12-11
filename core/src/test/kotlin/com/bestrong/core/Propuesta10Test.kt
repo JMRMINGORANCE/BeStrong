@@ -41,8 +41,8 @@ class Propuesta10Test {
     }
 
     @Test fun cardioIsShortAndLowImpact() {
-        assertEquals(Comeback.MAX_CARDIO, RoutineGenerator.cardioMinutes(Goal.ENDURANCE, 90, comeback = true))
-        assertEquals(25, RoutineGenerator.cardioMinutes(Goal.ENDURANCE, 90))
+        assertEquals(Comeback.MAX_CARDIO, RoutineGenerator.cardioMinutes(Goal.ENDURANCE, 120, comeback = true))
+        assertEquals(25, RoutineGenerator.cardioMinutes(Goal.ENDURANCE, 120))
         val routines = RoutineGenerator.generate(3, setOf(Equipment.BODYWEIGHT), Goal.FAT_LOSS, 60, comeback = true)
         assertTrue(routines.flatMap { it.exercises }.none { it.exercise.id == "running" || it.exercise.id == "jump_rope" })
     }
