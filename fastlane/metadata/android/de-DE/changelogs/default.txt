@@ -1,3 +1,3 @@
-- Neuer Bereich Essen unter Fortschritt: Trage ein, was du zu jeder Mahlzeit isst, mit deinen eigenen Lebensmitteln, und verfolge kcal, Eiweiß, Kohlenhydrate und Fett des Tages. Auf Wunsch der Community.
-- Empfohlenes Tagesziel nach Gewicht, Profil und Trainingsziel, oder leg dein eigenes fest.
+- Neuer Bereich Essen unter Fortschritt: Trage ein, was du isst, und verfolge kcal, Eiweiß, Kohlenhydrate und Fett im Vergleich zu einem Tagesziel. Auf Wunsch der Community.
+- Suche ein Lebensmittel nach Namen oder scanne den Barcode, die Werte werden automatisch ausgefüllt und unter Meine Lebensmittel gespeichert.
 - Sieh deine Woche und dein Gewicht des letzten Monats an einem Ort.

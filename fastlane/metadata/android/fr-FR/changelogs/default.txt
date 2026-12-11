@@ -1,3 +1,3 @@
-- Nouvelle section Repas dans Progrès : note ce que tu manges à chaque repas avec tes propres aliments et suis tes kcal, protéines, glucides et lipides du jour. À la demande de la communauté.
-- Objectif quotidien recommandé selon ton poids, ton profil et ton objectif d’entraînement, ou fixe le tien.
+- Nouvelle section Repas dans Progrès : note ce que tu manges et suis tes kcal, protéines, glucides et lipides face à un objectif quotidien. À la demande de la communauté.
+- Cherche un aliment par son nom ou scanne son code-barres : ses valeurs se remplissent seules et il est gardé dans Mes aliments.
 - Vois ta semaine et ton poids du dernier mois au même endroit.

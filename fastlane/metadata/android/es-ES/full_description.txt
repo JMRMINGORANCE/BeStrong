@@ -32,7 +32,7 @@ TU PROGRESO
 • Gráficas por ejercicio: 1RM estimado, peso máximo, volumen y repeticiones.
 • Mapa muscular semanal con las series efectivas por músculo y equilibrio de patrones de movimiento.
 • Historial con calendario, comparar dos entrenos y diario con etiquetas.
-• Medidas corporales con gráfica de peso, y Comida: apunta lo que comes y sigue tus kcal y macros frente a un objetivo diario.
+• Medidas corporales con gráfica de peso, y Comida: apunta lo que comes (búscalo o escanea su código de barras) y sigue tus kcal y macros frente a un objetivo diario.
 • Comparte tu entreno como imagen.
 
 RELOJES WEAR OS

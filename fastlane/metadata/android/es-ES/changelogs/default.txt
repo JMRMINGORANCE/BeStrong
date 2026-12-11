@@ -1,3 +1,3 @@
-- Nuevo apartado Comida en Progreso: apunta lo que comes en cada comida con tus propios alimentos y sigue tus kcal, proteína, hidratos y grasa del día. A petición de la comunidad.
-- Objetivo diario recomendado según tu peso, tu perfil y tu objetivo de entrenamiento, o pon el tuyo.
+- Nuevo apartado Comida en Progreso: apunta lo que comes y sigue tus kcal, proteína, hidratos y grasa del día frente a un objetivo diario. A petición de la comunidad.
+- Busca el alimento por su nombre o escanea su código de barras y sus valores se rellenan solos; se guarda en Mis alimentos para la próxima vez.
 - Mira tu semana y tu peso del último mes en el mismo sitio.

@@ -48,6 +48,11 @@
         android:theme="@style/Theme.BeStrong"
         android:resizeableActivity="true">
 
+        <!-- Propuesta #11: Google Play services descarga el escáner de códigos de barras al instalar (sin permiso de cámara) -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+
         <!-- Continuidad de app en el Fold: el estado se conserva al plegar/desplegar -->
         <activity
             android:name=".MainActivity"

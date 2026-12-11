@@ -20,6 +20,7 @@ android {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.hilt.android)
+    implementation(libs.play.services.code.scanner)
     ksp(libs.hilt.compiler)
 }
 

@@ -32,7 +32,7 @@ YOUR PROGRESS
 • Charts for each exercise: estimated 1RM, top weight, volume and reps.
 • Weekly muscle map with effective sets per muscle and balance between movement patterns.
 • History with calendar, compare two workouts and a journal with tags.
-• Body measurements with a weight chart, and Food: log what you eat and track your kcal and macros against a daily target.
+• Body measurements with a weight chart, and Food: log what you eat (search for it or scan its barcode) and track your kcal and macros against a daily target.
 • Share your workout as an image.
 
 WEAR OS WATCHES
