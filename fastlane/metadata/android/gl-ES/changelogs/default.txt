@@ -1,3 +1,3 @@
 - Novo apartado Comida en Progreso: apunta o que comes e segue as kcal, proteína, hidratos e graxa do día fronte a un obxectivo diario. A petición da comunidade.
-- Busca o alimento polo nome ou escanea o código de barras e os valores encéndense sos; gárdase en Os meus alimentos para a próxima vez.
+- Busca o alimento polo nome ou escanea o código de barras e os valores énchense sós; gárdase en Os meus alimentos para a próxima vez.
 - Mira a túa semana e o teu peso do último mes no mesmo sitio.
