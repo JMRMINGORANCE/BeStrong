@@ -1,1 +1,2 @@
-- Nouveau programme de reprise : si tu reprends après une pause ou une blessure, active-le dans « Crée ton programme » et tu auras 4 semaines d’adaptation avec moins de séries, des charges modérées et sans les exercices les plus exigeants. À la demande de la communauté.
+- Corrigé : l’import des séances depuis Hevy comprend maintenant les dates en espagnol, en français et dans d’autres langues, donc tes séances s’importent correctement. Merci à la personne qui nous l’a signalé.
+- Si un fichier ne peut pas être importé, on te dit maintenant pourquoi.

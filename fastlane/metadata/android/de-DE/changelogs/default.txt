@@ -1,1 +1,2 @@
-- Neues Wiedereinstiegsprogramm: Wenn du nach einer Pause oder Verletzung zurückkommst, aktiviere es unter «Erstelle dein Programm» und du bekommst 4 Wochen Eingewöhnung mit weniger Sätzen, moderaten Gewichten und ohne die anspruchsvollsten Übungen. Auf Wunsch der Community.
+- Behoben: Der Import von Trainings aus Hevy versteht jetzt Datumsangaben auf Deutsch und in anderen Sprachen, sodass deine Trainings richtig übernommen werden. Danke für den Hinweis.
+- Wenn eine Datei nicht importiert werden kann, sagen wir dir jetzt, warum.

@@ -1,1 +1,2 @@
-- Novo programa de volta ao adestramento: se volves tras un parón ou unha lesión, actívao en «Crea o teu programa» e terás 4 semanas de adaptación con menos series, cargas moderadas e sen os exercicios máis esixentes. A petición da comunidade.
+- Arranxada a importación de adestramentos desde Hevy: agora entende as datas en castelán e outros idiomas, así que os teus adestramentos impórtanse ben. Grazas a quen nos avisou.
+- Se un ficheiro non se pode importar, agora dicímosche por que.

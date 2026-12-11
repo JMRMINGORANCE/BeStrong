@@ -1,1 +1,2 @@
-- Novo programa de regresso ao treino: se voltas após uma pausa ou uma lesão, ativa-o em «Cria o teu programa» e terás 4 semanas de adaptação com menos séries, cargas moderadas e sem os exercícios mais exigentes. A pedido da comunidade.
+- Corrigida a importação de treinos do Hevy: agora entende as datas em português e noutras línguas, por isso os teus treinos são importados corretamente. Obrigado a quem nos avisou.
+- Se um ficheiro não puder ser importado, agora dizemos-te porquê.

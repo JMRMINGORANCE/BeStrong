@@ -1,1 +1,2 @@
-- New back-to-training program: if you are coming back after a break or an injury, turn it on in «Build your program» and get 4 weeks of adaptation with fewer sets, moderate loads and without the most demanding exercises. Requested by the community.
+- Fixed importing workouts from Hevy: it now understands dates in Spanish and other languages, so your workouts import correctly. Thanks to whoever reported it.
+- If a file can't be imported, we now tell you why.
