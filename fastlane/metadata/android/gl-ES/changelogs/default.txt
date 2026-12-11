@@ -1,2 +1,3 @@
-- Arranxada a importación de adestramentos desde Hevy: agora entende as datas en castelán e outros idiomas, así que os teus adestramentos impórtanse ben. Grazas a quen nos avisou.
-- Se un ficheiro non se pode importar, agora dicímosche por que.
+- Novo apartado Comida en Progreso: apunta o que comes en cada comida cos teus propios alimentos e segue as kcal, proteína, hidratos e graxa do día. A petición da comunidade.
+- Obxectivo diario recomendado segundo o teu peso, o teu perfil e o teu obxectivo de adestramento, ou pon o teu.
+- Mira a túa semana e o teu peso do último mes no mesmo sitio.

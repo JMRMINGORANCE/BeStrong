@@ -32,7 +32,7 @@ DEIN FORTSCHRITT
 • Diagramme pro Übung: geschätztes 1RM, Höchstgewicht, Volumen und Wiederholungen.
 • Wöchentliche Muskelkarte mit effektiven Sätzen pro Muskel und Balance der Bewegungsmuster.
 • Verlauf mit Kalender, zwei Trainings vergleichen und Tagebuch mit Tags.
-• Körpermaße mit Gewichtsdiagramm.
+• Körpermaße mit Gewichtsdiagramm und Essen: Trage ein, was du isst, und verfolge kcal und Makros im Vergleich zu einem Tagesziel.
 • Teile dein Training als Bild.
 
 WEAR-OS-UHREN

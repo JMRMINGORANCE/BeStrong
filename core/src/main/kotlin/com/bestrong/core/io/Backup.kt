@@ -31,6 +31,8 @@ data class BackupData(
     val settings: JsonObject? = null,
     /** …y notas de técnica por ejercicio. */
     val techniqueNotes: Map<String, String>? = null,
+    /** Alimentos y comidas apuntadas (propuesta #11; null en copias antiguas). */
+    val nutrition: com.bestrong.core.nutrition.NutritionLog? = null,
 )
 
 /**
@@ -52,6 +54,7 @@ object Backup {
         data.planning?.let { put("planning", it) }
         data.settings?.let { put("settings", it) }
         data.techniqueNotes?.let { put("techniqueNotes", json.encodeToJsonElement(notesSerializer, it)) }
+        data.nutrition?.takeUnless { it.isEmpty }?.let { put("nutrition", json.encodeToJsonElement(com.bestrong.core.nutrition.NutritionLog.serializer(), it)) }
     }.toString()
 
     private val notesSerializer = MapSerializer(String.serializer(), String.serializer())
@@ -80,6 +83,7 @@ object Backup {
             planning = root["planning"] as? JsonObject,
             settings = root["settings"] as? JsonObject,
             techniqueNotes = root["techniqueNotes"]?.let { runCatching { json.decodeFromJsonElement(notesSerializer, it) }.getOrNull() },
+            nutrition = root["nutrition"]?.let { runCatching { json.decodeFromJsonElement(com.bestrong.core.nutrition.NutritionLog.serializer(), it) }.getOrNull() },
         )
     }
 }

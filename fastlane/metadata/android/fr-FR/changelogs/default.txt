@@ -1,2 +1,3 @@
-- Corrigé : l’import des séances depuis Hevy comprend maintenant les dates en espagnol, en français et dans d’autres langues, donc tes séances s’importent correctement. Merci à la personne qui nous l’a signalé.
-- Si un fichier ne peut pas être importé, on te dit maintenant pourquoi.
+- Nouvelle section Repas dans Progrès : note ce que tu manges à chaque repas avec tes propres aliments et suis tes kcal, protéines, glucides et lipides du jour. À la demande de la communauté.
+- Objectif quotidien recommandé selon ton poids, ton profil et ton objectif d’entraînement, ou fixe le tien.
+- Vois ta semaine et ton poids du dernier mois au même endroit.

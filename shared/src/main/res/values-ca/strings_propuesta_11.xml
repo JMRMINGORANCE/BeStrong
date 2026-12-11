@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #11: Progreso → Comida (alimentos, comidas y objetivo diario). -->
+<resources>
+    <string name="propuesta11_segment">Menjar</string>
+    <string name="propuesta11_today">Avui</string>
+    <string name="propuesta11_yesterday">Ahir</string>
+    <string name="propuesta11_prev_day">Dia anterior</string>
+    <string name="propuesta11_next_day">Dia següent</string>
+    <string name="propuesta11_kcal">%1$d kcal</string>
+    <string name="propuesta11_kcal_of">%1$d / %2$d kcal</string>
+    <string name="propuesta11_target_custom">El teu objectiu diari</string>
+    <string name="propuesta11_target_recommended">Objectiu diari recomanat</string>
+    <string name="propuesta11_target_edit">Objectiu diari</string>
+    <string name="propuesta11_protein">Proteïna</string>
+    <string name="propuesta11_carbs">Hidrats</string>
+    <string name="propuesta11_fat">Greix</string>
+    <string name="propuesta11_grams">%1$d g</string>
+    <string name="propuesta11_grams_of">%1$d / %2$d g</string>
+    <string name="propuesta11_needs_weight">Apunta el teu pes a Cos per veure un objectiu diari recomanat, o posa el teu amb el llapis.</string>
+    <string name="propuesta11_ask_professional">En el teu cas, et recomanem consultar un professional sanitari per a pautes personalitzades. Pots posar el teu propi objectiu amb el llapis.</string>
+    <string name="propuesta11_disclaimer">Manteniment estimat: %1$d kcal. Estimació orientativa basada en fórmules generals; no substitueix el consell d\'un metge o dietista-nutricionista.</string>
+    <string name="propuesta11_disclaimer_older">Manteniment estimat: %1$d kcal. Estimació orientativa basada en fórmules generals: consulta el teu metge abans de canviar la teva alimentació.</string>
+    <string name="propuesta11_meal_breakfast">Esmorzar</string>
+    <string name="propuesta11_meal_lunch">Dinar</string>
+    <string name="propuesta11_meal_snack">Berenar</string>
+    <string name="propuesta11_meal_dinner">Sopar</string>
+    <string name="propuesta11_add_to">Afegir a %1$s</string>
+    <string name="propuesta11_add">Afegir</string>
+    <string name="propuesta11_remove">Treure %1$s</string>
+    <string name="propuesta11_entry_detail">%1$d g · %2$d kcal · %3$d g proteïna</string>
+    <string name="propuesta11_week">Últims 7 dies (kcal)</string>
+    <string name="propuesta11_week_avg">Mitjana dels dies apuntats: %1$d kcal i %2$d g de proteïna.</string>
+    <string name="propuesta11_week_vs_target">El teu objectiu: %1$d kcal.</string>
+    <string name="propuesta11_weight_month">El teu pes l\'últim mes (%1$s)</string>
+    <string name="propuesta11_my_foods">Els meus aliments</string>
+    <string name="propuesta11_no_foods">Encara no tens aliments. Crea els que menges sovint amb els seus valors per 100 g (són a l\'etiqueta).</string>
+    <string name="propuesta11_new_food">Nou aliment</string>
+    <string name="propuesta11_edit_food">Editar aliment</string>
+    <string name="propuesta11_food_summary">Per 100 g: %1$d kcal · P %2$d · H %3$d · G %4$d</string>
+    <string name="propuesta11_search">Cercar als meus aliments</string>
+    <string name="propuesta11_serving">1 ració (%1$d g)</string>
+    <string name="propuesta11_grams_eaten">Quantitat (g)</string>
+    <string name="propuesta11_food_name">Nom</string>
+    <string name="propuesta11_per_100g">Valors per 100 g (mira l\'etiqueta)</string>
+    <string name="propuesta11_field_kcal">kcal</string>
+    <string name="propuesta11_field_kcal_day">kcal al dia</string>
+    <string name="propuesta11_field_protein">Proteïna (g)</string>
+    <string name="propuesta11_field_carbs">Hidrats (g)</string>
+    <string name="propuesta11_field_fat">Greix (g)</string>
+    <string name="propuesta11_field_serving">Ració (g, opcional)</string>
+    <string name="propuesta11_use_recommended">Fer servir el recomanat</string>
+</resources>

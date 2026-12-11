@@ -1,2 +1,3 @@
-- Arreglada la importación de entrenamientos desde Hevy: ya entiende las fechas en español y en otros idiomas, así que tus entrenos se importan bien. Gracias a quien nos avisó.
-- Si un archivo no se puede importar, ahora te decimos por qué.
+- Nuevo apartado Comida en Progreso: apunta lo que comes en cada comida con tus propios alimentos y sigue tus kcal, proteína, hidratos y grasa del día. A petición de la comunidad.
+- Objetivo diario recomendado según tu peso, tu perfil y tu objetivo de entrenamiento, o pon el tuyo.
+- Mira tu semana y tu peso del último mes en el mismo sitio.

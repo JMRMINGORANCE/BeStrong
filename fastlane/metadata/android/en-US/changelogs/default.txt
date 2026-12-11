@@ -1,2 +1,3 @@
-- Fixed importing workouts from Hevy: it now understands dates in Spanish and other languages, so your workouts import correctly. Thanks to whoever reported it.
-- If a file can't be imported, we now tell you why.
+- New Food section in Progress: log what you eat at each meal with your own foods and track your daily kcal, protein, carbs and fat. Requested by the community.
+- Recommended daily target based on your weight, your profile and your training goal, or set your own.
+- See your week and your weight over the last month in the same place.

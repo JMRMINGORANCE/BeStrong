@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #11: Progreso → Comida (alimentos, comidas y objetivo diario). -->
+<resources>
+    <string name="propuesta11_segment">Repas</string>
+    <string name="propuesta11_today">Aujourd\'hui</string>
+    <string name="propuesta11_yesterday">Hier</string>
+    <string name="propuesta11_prev_day">Jour précédent</string>
+    <string name="propuesta11_next_day">Jour suivant</string>
+    <string name="propuesta11_kcal">%1$d kcal</string>
+    <string name="propuesta11_kcal_of">%1$d / %2$d kcal</string>
+    <string name="propuesta11_target_custom">Ton objectif quotidien</string>
+    <string name="propuesta11_target_recommended">Objectif quotidien recommandé</string>
+    <string name="propuesta11_target_edit">Objectif quotidien</string>
+    <string name="propuesta11_protein">Protéines</string>
+    <string name="propuesta11_carbs">Glucides</string>
+    <string name="propuesta11_fat">Lipides</string>
+    <string name="propuesta11_grams">%1$d g</string>
+    <string name="propuesta11_grams_of">%1$d / %2$d g</string>
+    <string name="propuesta11_needs_weight">Note ton poids dans Corps pour voir un objectif quotidien recommandé, ou fixe le tien avec le crayon.</string>
+    <string name="propuesta11_ask_professional">Dans ton cas, nous te conseillons de consulter un professionnel de santé pour des conseils personnalisés. Tu peux fixer ton propre objectif avec le crayon.</string>
+    <string name="propuesta11_disclaimer">Maintien estimé : %1$d kcal. Estimation indicative basée sur des formules générales ; elle ne remplace pas l\'avis d\'un médecin ou d\'un diététicien.</string>
+    <string name="propuesta11_disclaimer_older">Maintien estimé : %1$d kcal. Estimation indicative basée sur des formules générales : consulte ton médecin avant de changer ton alimentation.</string>
+    <string name="propuesta11_meal_breakfast">Petit-déjeuner</string>
+    <string name="propuesta11_meal_lunch">Déjeuner</string>
+    <string name="propuesta11_meal_snack">Goûter</string>
+    <string name="propuesta11_meal_dinner">Dîner</string>
+    <string name="propuesta11_add_to">Ajouter – %1$s</string>
+    <string name="propuesta11_add">Ajouter</string>
+    <string name="propuesta11_remove">Retirer %1$s</string>
+    <string name="propuesta11_entry_detail">%1$d g · %2$d kcal · %3$d g de protéines</string>
+    <string name="propuesta11_week">7 derniers jours (kcal)</string>
+    <string name="propuesta11_week_avg">Moyenne des jours notés : %1$d kcal et %2$d g de protéines.</string>
+    <string name="propuesta11_week_vs_target">Ton objectif : %1$d kcal.</string>
+    <string name="propuesta11_weight_month">Ton poids sur le dernier mois (%1$s)</string>
+    <string name="propuesta11_my_foods">Mes aliments</string>
+    <string name="propuesta11_no_foods">Tu n\'as pas encore d\'aliments. Crée ceux que tu manges souvent avec leurs valeurs pour 100 g (elles sont sur l\'étiquette).</string>
+    <string name="propuesta11_new_food">Nouvel aliment</string>
+    <string name="propuesta11_edit_food">Modifier l\'aliment</string>
+    <string name="propuesta11_food_summary">Pour 100 g : %1$d kcal · P %2$d · G %3$d · L %4$d</string>
+    <string name="propuesta11_search">Chercher dans mes aliments</string>
+    <string name="propuesta11_serving">1 portion (%1$d g)</string>
+    <string name="propuesta11_grams_eaten">Quantité (g)</string>
+    <string name="propuesta11_food_name">Nom</string>
+    <string name="propuesta11_per_100g">Valeurs pour 100 g (regarde l\'étiquette)</string>
+    <string name="propuesta11_field_kcal">kcal</string>
+    <string name="propuesta11_field_kcal_day">kcal par jour</string>
+    <string name="propuesta11_field_protein">Protéines (g)</string>
+    <string name="propuesta11_field_carbs">Glucides (g)</string>
+    <string name="propuesta11_field_fat">Lipides (g)</string>
+    <string name="propuesta11_field_serving">Portion (g, facultatif)</string>
+    <string name="propuesta11_use_recommended">Utiliser l\'objectif recommandé</string>
+</resources>
