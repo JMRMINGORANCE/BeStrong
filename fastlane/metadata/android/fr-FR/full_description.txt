@@ -32,7 +32,7 @@ TES PROGRÈS
 • Graphiques par exercice : 1RM estimé, charge maximale, volume et répétitions.
 • Carte musculaire hebdomadaire : séries efficaces par muscle et équilibre des schémas de mouvement.
 • Historique avec calendrier, comparaison de séances et journal avec étiquettes.
-• Mensurations, graphique du poids et Repas : note ce que tu manges, suis tes kcal et macros face à un objectif quotidien.
+• Mensurations, graphique du poids et Repas : note ce que tu manges (recherche ou code-barres) et suis tes kcal et macros.
 • Partage ta séance en image.
 
 MONTRES WEAR OS

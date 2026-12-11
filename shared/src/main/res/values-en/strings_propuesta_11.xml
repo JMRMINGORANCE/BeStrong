@@ -49,4 +49,11 @@
     <string name="propuesta11_field_fat">Fat (g)</string>
     <string name="propuesta11_field_serving">Serving (g, optional)</string>
     <string name="propuesta11_use_recommended">Use the recommended one</string>
+    <string name="propuesta11_no_foods_search">It is not in your foods. Search for it online or scan its barcode.</string>
+    <string name="propuesta11_search_online">Search online</string>
+    <string name="propuesta11_scan">Scan barcode</string>
+    <string name="propuesta11_online_none">Nothing found. Try another name or create the food with the label values.</string>
+    <string name="propuesta11_online_error">Could not search. Check your connection and try again.</string>
+    <string name="propuesta11_scan_error">Could not read the code. Type the barcode digits in the search box or search by name.</string>
+    <string name="propuesta11_off_credit">Data from Open Food Facts (ODbL), contributed by its community: check it matches the label.</string>
 </resources>

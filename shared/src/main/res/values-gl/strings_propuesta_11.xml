@@ -49,4 +49,11 @@
     <string name="propuesta11_field_fat">Graxa (g)</string>
     <string name="propuesta11_field_serving">Ración (g, opcional)</string>
     <string name="propuesta11_use_recommended">Usar o recomendado</string>
+    <string name="propuesta11_no_foods_search">Non está nos teus alimentos. Búscao en internet ou escanea o seu código de barras.</string>
+    <string name="propuesta11_search_online">Buscar en internet</string>
+    <string name="propuesta11_scan">Escanear código de barras</string>
+    <string name="propuesta11_online_none">Non se atopou. Proba con outro nome ou crea o alimento cos datos da etiqueta.</string>
+    <string name="propuesta11_online_error">Non se puido buscar. Comproba a conexión e téntao de novo.</string>
+    <string name="propuesta11_scan_error">Non se puido ler o código. Escribe os números do código no buscador ou busca polo nome.</string>
+    <string name="propuesta11_off_credit">Datos de Open Food Facts (ODbL), achegados pola súa comunidade: revisa que coincidan coa etiqueta.</string>
 </resources>

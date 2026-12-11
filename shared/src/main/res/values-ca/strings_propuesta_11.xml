@@ -49,4 +49,11 @@
     <string name="propuesta11_field_fat">Greix (g)</string>
     <string name="propuesta11_field_serving">Ració (g, opcional)</string>
     <string name="propuesta11_use_recommended">Fer servir el recomanat</string>
+    <string name="propuesta11_no_foods_search">No és als teus aliments. Cerca\'l a internet o escaneja el seu codi de barres.</string>
+    <string name="propuesta11_search_online">Cercar a internet</string>
+    <string name="propuesta11_scan">Escanejar codi de barres</string>
+    <string name="propuesta11_online_none">No s\'ha trobat. Prova amb un altre nom o crea l\'aliment amb les dades de l\'etiqueta.</string>
+    <string name="propuesta11_online_error">No s\'ha pogut cercar. Comprova la connexió i torna-ho a provar.</string>
+    <string name="propuesta11_scan_error">No s\'ha pogut llegir el codi. Escriu els números del codi al cercador o cerca pel nom.</string>
+    <string name="propuesta11_off_credit">Dades d\'Open Food Facts (ODbL), aportades per la seva comunitat: comprova que coincideixin amb l\'etiqueta.</string>
 </resources>

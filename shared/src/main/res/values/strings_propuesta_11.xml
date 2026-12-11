@@ -49,4 +49,11 @@
     <string name="propuesta11_field_fat">Grasa (g)</string>
     <string name="propuesta11_field_serving">Ración (g, opcional)</string>
     <string name="propuesta11_use_recommended">Usar el recomendado</string>
+    <string name="propuesta11_no_foods_search">No está en tus alimentos. Búscalo en internet o escanea su código de barras.</string>
+    <string name="propuesta11_search_online">Buscar en internet</string>
+    <string name="propuesta11_scan">Escanear código de barras</string>
+    <string name="propuesta11_online_none">No se ha encontrado. Prueba con otro nombre o crea el alimento con los datos de la etiqueta.</string>
+    <string name="propuesta11_online_error">No se ha podido buscar. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="propuesta11_scan_error">No se ha podido leer el código. Escribe los números del código en el buscador o busca por nombre.</string>
+    <string name="propuesta11_off_credit">Datos de Open Food Facts (ODbL), aportados por su comunidad: revisa que coincidan con la etiqueta.</string>
 </resources>
