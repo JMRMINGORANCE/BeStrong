@@ -2,7 +2,7 @@ BeStrong est une app de musculation pour Android et Wear OS, entièrement gratui
 
 Et elle s’améliore chaque jour : tes suggestions nous arrivent directement depuis l’app et, avec l’aide de l’intelligence artificielle, les bonnes idées deviennent de nouvelles fonctions en très peu de temps. Beaucoup des nouveautés de chaque version ont été demandées par les utilisateurs eux-mêmes.
 
-Note tes séries en quelques secondes, suis un programme qui progresse tout seul et vois tes progrès. Sans compte, et tes données restent uniquement sur ton appareil.
+Note tes séries en quelques secondes, suis un programme qui progresse seul et vois tes progrès. Sans compte, et tes données restent uniquement sur ton appareil.
 
 100 % GRATUITE, VRAIMENT
 • Pas d’achats, pas d’abonnement, pas de version « Pro » et pas de publicité.
@@ -14,9 +14,9 @@ UNE APP QUI GRANDIT AVEC TOI
 • De nouvelles versions très souvent, avec ce que demande la communauté.
 
 ENTRAÎNE-TOI
-• Tableau des séries avec poids × répétitions, répétitions seules ou durée, et la colonne « Précédent » avec ce que tu as fait la dernière fois.
+• Séries en poids × répétitions, répétitions seules ou durée, et la colonne « Précédent » avec ta dernière séance.
 • Séries d’échauffement, normales, dégressives et jusqu’à l’échec, RPE, notes et tempo par exercice.
-• Repos automatique à chaque série terminée, aussi dans la notification écran éteint, avec une vibration ou un son discret à la fin.
+• Repos automatique après chaque série, même écran éteint (notification), avec vibration ou son discret à la fin.
 • Échauffement automatique et calculateur de disques (kg ou lb).
 • Supersets et circuits, mode concentration et « exercice suivant » avec compte à rebours.
 
@@ -30,15 +30,15 @@ PROGRAMMES ET ROUTINES
 TES PROGRÈS
 • Records personnels célébrés à la fin de la séance.
 • Graphiques par exercice : 1RM estimé, charge maximale, volume et répétitions.
-• Carte musculaire hebdomadaire avec les séries efficaces par muscle et l’équilibre des schémas de mouvement.
-• Historique avec calendrier, comparaison de deux séances et journal avec étiquettes.
-• Mensurations avec graphique du poids.
+• Carte musculaire hebdomadaire : séries efficaces par muscle et équilibre des schémas de mouvement.
+• Historique avec calendrier, comparaison de séances et journal avec étiquettes.
+• Mensurations, graphique du poids et Repas : note ce que tu manges, suis tes kcal et macros face à un objectif quotidien.
 • Partage ta séance en image.
 
 MONTRES WEAR OS
 • Compatible avec toutes les montres Wear OS 3 ou plus récentes : Galaxy Watch, Pixel Watch et bien d’autres.
 • Entraîne-toi depuis la montre ou le téléphone : la séance est partagée en direct et tu peux passer de l’un à l’autre.
-• Fréquence cardiaque en direct et calories, repos avec vibration et guide de tempo.
+• Fréquence cardiaque et calories en direct, repos avec vibration et guide de tempo.
 • Valide la série avec le bouton physique, règle la charge avec la lunette ou la couronne.
 • Tuiles « Aujourd’hui », avec la routine du jour prête à lancer, et « Ta semaine », avec séances et série. Et complications pour le cadran.
 
@@ -50,6 +50,6 @@ TES DONNÉES T’APPARTIENNENT
 • Sauvegardes dans le dossier de ton choix, export et import CSV.
 • Health Connect en option : tes séances apparaissent dans Samsung Health.
 
-Et aussi : bibliothèque d’exercices avec images et conseils de technique, exercices personnalisés, widget, rappels, thème clair ou sombre et couleur d’accent au choix.
+Et aussi : bibliothèque d’exercices avec images et technique, exercices personnalisés, widget, rappels, thème clair ou sombre et couleur d’accent au choix.
 
 Une idée ? Envoie-la depuis les Réglages : elle pourrait être dans la prochaine version.
