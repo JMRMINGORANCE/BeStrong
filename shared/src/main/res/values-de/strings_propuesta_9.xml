@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vorschlag #9: konkrete Ausrüstung für das individuelle Programm. -->
+<resources>
+    <string name="propuesta9_kit_custom">Meine Geräte</string>
+    <string name="propuesta9_gear_hint">Markiere, was du hast; dein Körpergewicht zählt immer. Das Programm nutzt nur Übungen, die du damit machen kannst.</string>
+    <string name="propuesta9_gear_dumbbells">Kurzhanteln</string>
+    <string name="propuesta9_gear_bench">Hantelbank</string>
+    <string name="propuesta9_gear_barbell">Langhantel und Scheiben</string>
+    <string name="propuesta9_gear_ez_bar">SZ-Stange</string>
+    <string name="propuesta9_gear_rack">Kniebeuge- und Bankständer</string>
+    <string name="propuesta9_gear_pull_up_bar">Klimmzugstange</string>
+    <string name="propuesta9_gear_dip_bars">Dipbarren</string>
+    <string name="propuesta9_gear_kettlebell">Kettlebell</string>
+    <string name="propuesta9_gear_bands">Widerstandsbänder</string>
+    <string name="propuesta9_gear_cable">Kabelzug</string>
+</resources>

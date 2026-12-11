@@ -1,2 +1,2 @@
-- BeStrong no longer asks for access to your sleep or resting heart rate in Health Connect: it only reads your weight, your height and the heart rate from your workouts, which is what it uses to calculate your calories.
-- Stability improvements.
+- You can now choose your exact equipment when creating your program: dumbbells, bench, EZ bar, squat and bench rack, pull-up bar, dip bars and more. The program only uses exercises you can do with it. Requested by the community.
+- With «No equipment» or «Dumbbells», the program no longer suggests exercises that need a bar to hang from.

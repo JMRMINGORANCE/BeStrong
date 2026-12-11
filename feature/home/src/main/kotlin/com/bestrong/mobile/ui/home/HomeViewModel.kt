@@ -414,6 +414,8 @@ class HomeViewModel @Inject constructor(
         level: com.bestrong.core.training.Level = com.bestrong.core.training.Level.INTERMEDIATE,
         care: Set<com.bestrong.core.training.CareZone> = emptySet(),
         focus: Set<com.bestrong.core.training.FocusArea> = emptySet(),
+        /** Con [Kit.CUSTOM], el material concreto que se tiene (propuesta #9). */
+        gear: Set<com.bestrong.core.training.HomeGear> = emptySet(),
     ): com.bestrong.core.training.GeneratedProgram {
         val hidden = settingsStore.settings.value.hiddenExercises
         val res = context.resources
@@ -434,12 +436,19 @@ class HomeViewModel @Inject constructor(
         return com.bestrong.core.training.ProgramGenerator.build(
             days,
             goal,
-            kit.equipment,
+            if (kit == Kit.CUSTOM) com.bestrong.core.training.HomeGearRules.equipment(gear) else kit.equipment,
             minutes,
             context.appLanguage(),
             // Sin gimnasio no hay barra de dominadas ni paralelas (son «peso corporal», pero hace falta dónde colgarse)
             // Tampoco los ocultos en la biblioteca
-            allowed = { it.id !in hidden && (kit == Kit.GYM || it.id !in NEEDS_BAR) },
+            // Con el material elegido a mano, además banco, soporte, barra Z…
+            allowed = {
+                it.id !in hidden && when (kit) {
+                    Kit.GYM -> true
+                    Kit.CUSTOM -> com.bestrong.core.training.HomeGearRules.allows(it, gear)
+                    else -> it.id !in com.bestrong.core.training.HomeGearRules.NEEDS_BARS
+                }
+            },
             texts = texts,
             level = level,
             care = care,
@@ -571,11 +580,11 @@ enum class Kit(val equipment: Set<com.bestrong.core.model.Equipment>) {
     // Solo mancuernas (y el cuerpo): una kettlebell no se da por hecha
     DUMBBELLS(setOf(com.bestrong.core.model.Equipment.DUMBBELL, com.bestrong.core.model.Equipment.BODYWEIGHT)),
     BODYWEIGHT(setOf(com.bestrong.core.model.Equipment.BODYWEIGHT)),
+
+    // El material concreto se elige aparte (HomeGear): el conjunto real sale de él
+    CUSTOM(setOf(com.bestrong.core.model.Equipment.BODYWEIGHT)),
 }
 
 private const val MESSAGE_TTL_MS = 15_000L
 
 private const val KEY_PENDING_LINK = "pending_routine_link"
-
-/** Ejercicios de peso corporal que necesitan una barra o paralelas (no se proponen sin gimnasio). */
-private val NEEDS_BAR = setOf("pull_up", "chin_up", "dips", "hanging_leg_raise", "negative_pull_up", "scapular_pull_up")

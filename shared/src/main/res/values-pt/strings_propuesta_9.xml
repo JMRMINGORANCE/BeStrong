@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposta n.º 9: material concreto para o programa à medida. -->
+<resources>
+    <string name="propuesta9_kit_custom">O meu material</string>
+    <string name="propuesta9_gear_hint">Marca o que tens; o teu próprio peso conta sempre. O programa só usa exercícios que consegues fazer com isso.</string>
+    <string name="propuesta9_gear_dumbbells">Halteres</string>
+    <string name="propuesta9_gear_bench">Banco</string>
+    <string name="propuesta9_gear_barbell">Barra e discos</string>
+    <string name="propuesta9_gear_ez_bar">Barra EZ</string>
+    <string name="propuesta9_gear_rack">Suporte de agachamento e supino</string>
+    <string name="propuesta9_gear_pull_up_bar">Barra de elevações</string>
+    <string name="propuesta9_gear_dip_bars">Paralelas</string>
+    <string name="propuesta9_gear_kettlebell">Kettlebell</string>
+    <string name="propuesta9_gear_bands">Bandas elásticas</string>
+    <string name="propuesta9_gear_cable">Polia</string>
+</resources>

@@ -1,2 +1,2 @@
-- O BeStrong já não pede acesso ao teu sono nem à tua frequência cardíaca em repouso no Health Connect: só lê o teu peso, a tua altura e a frequência cardíaca dos teus treinos, que é o que usa para calcular as tuas calorias.
-- Melhorias de estabilidade.
+- Agora podes escolher o material concreto que tens ao criar o teu programa: halteres, banco, barra EZ, suporte de agachamento e supino, barra de elevações, paralelas e mais. O programa só usa exercícios que consegues fazer com isso. A pedido da comunidade.
+- Com «Sem material» ou «Halteres», o programa já não propõe exercícios que precisam de uma barra para te pendurares.

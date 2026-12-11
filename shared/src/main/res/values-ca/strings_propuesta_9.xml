@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposta #9: material concret per al programa a mida. -->
+<resources>
+    <string name="propuesta9_kit_custom">El meu material</string>
+    <string name="propuesta9_gear_hint">Marca el que tens; el teu propi pes sempre compta. El programa només fa servir exercicis que pots fer amb això.</string>
+    <string name="propuesta9_gear_dumbbells">Manuelles</string>
+    <string name="propuesta9_gear_bench">Banc</string>
+    <string name="propuesta9_gear_barbell">Barra i discos</string>
+    <string name="propuesta9_gear_ez_bar">Barra Z</string>
+    <string name="propuesta9_gear_rack">Suport d\'esquat i press</string>
+    <string name="propuesta9_gear_pull_up_bar">Barra de dominades</string>
+    <string name="propuesta9_gear_dip_bars">Paral·leles</string>
+    <string name="propuesta9_gear_kettlebell">Kettlebell</string>
+    <string name="propuesta9_gear_bands">Bandes elàstiques</string>
+    <string name="propuesta9_gear_cable">Politja</string>
+</resources>

@@ -1,2 +1,2 @@
-- BeStrong fragt in Health Connect nicht mehr nach Zugriff auf deinen Schlaf oder deinen Ruhepuls: Es liest nur dein Gewicht, deine Größe und die Herzfrequenz deiner Trainings, die es für die Berechnung deiner Kalorien braucht.
-- Verbesserte Stabilität.
+- Du kannst jetzt beim Erstellen deines Programms deine genaue Ausrüstung wählen: Kurzhanteln, Hantelbank, SZ-Stange, Kniebeuge- und Bankständer, Klimmzugstange, Dipbarren und mehr. Das Programm nutzt nur Übungen, die du damit machen kannst. Auf Wunsch der Community.
+- Mit «Ohne Geräte» oder «Kurzhanteln» schlägt das Programm keine Übungen mehr vor, für die man eine Stange zum Hängen braucht.
