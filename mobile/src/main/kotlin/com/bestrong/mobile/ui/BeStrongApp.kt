@@ -445,13 +445,17 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
     }
 }
 
-/** Cuerpo y Fuerza, los segmentos de Progreso que no son el historial (viven en :feature:profile). */
+/** Cuerpo, Fuerza y Comida, los segmentos de Progreso que no son el historial (viven en :feature:profile). */
 @Composable
 private fun progressSegments(onOpenMeasurements: () -> Unit, onOpenExercise: (String) -> Unit, onGoTrain: () -> Unit): List<ProgressSegment> {
     val profileVm = hiltViewModel<ProfileViewModel>()
     return listOf(
         ProgressSegment(stringResource(R.string.enf_prog_body)) { BodySection(profileVm, onOpenMeasurements) },
         ProgressSegment(stringResource(R.string.enf_prog_strength)) { StrengthSection(profileVm, onOpenExercise, onGoTrain) },
+        // Propuesta #11: lo que comes, frente a un objetivo según tu peso y tu objetivo de entrenamiento
+        ProgressSegment(stringResource(R.string.propuesta11_segment)) {
+            com.bestrong.mobile.ui.profile.NutritionSection(hiltViewModel<com.bestrong.mobile.ui.profile.NutritionViewModel>(), profileVm)
+        },
     )
 }
 

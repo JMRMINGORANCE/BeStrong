@@ -121,6 +121,24 @@ class BeStrongRepository @Inject constructor(private val dao: BeStrongDao, @Appl
         .map { s -> s?.let { runCatching { json.decodeFromString(ActiveProgram.serializer(), it) }.getOrNull() } }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** Alimentos y comidas apuntadas (propuesta #11), solo en este móvil (y en las copias de seguridad). */
+    val nutrition: StateFlow<com.bestrong.core.nutrition.NutritionLog> = dao.value(KEY_NUTRITION)
+        .distinctUntilChanged()
+        .map { s -> s?.let { runCatching { json.decodeFromString(com.bestrong.core.nutrition.NutritionLog.serializer(), it) }.getOrNull() } ?: com.bestrong.core.nutrition.NutritionLog() }
+        .stateIn(scope, SharingStarted.Eagerly, com.bestrong.core.nutrition.NutritionLog())
+
+    private val nutritionMutex = kotlinx.coroutines.sync.Mutex()
+
+    suspend fun nutritionOnce(): com.bestrong.core.nutrition.NutritionLog =
+        dao.valueOnce(KEY_NUTRITION)?.let { runCatching { json.decodeFromString(com.bestrong.core.nutrition.NutritionLog.serializer(), it) }.getOrNull() }
+            ?: com.bestrong.core.nutrition.NutritionLog()
+
+    /** Cambia lo de nutrición sobre lo guardado (un cambio a la vez: dos toques rápidos no se pisan). */
+    suspend fun updateNutrition(change: (com.bestrong.core.nutrition.NutritionLog) -> com.bestrong.core.nutrition.NutritionLog) = nutritionMutex.withLock {
+        val next = change(nutritionOnce())
+        dao.putValue(KeyValueEntity(KEY_NUTRITION, json.encodeToString(com.bestrong.core.nutrition.NutritionLog.serializer(), next)))
+    }
+
     suspend fun setActiveProgram(program: ActiveProgram?) {
         if (program == null) {
             dao.deleteValue(KEY_PROGRAM)
@@ -338,6 +356,7 @@ class BeStrongRepository @Inject constructor(private val dao: BeStrongDao, @Appl
         // De la base de datos: en la copia semanal (app cerrada) la lista en memoria aún está vacía
         measurements = measurementsOnce(),
         activeProgram = activeProgramOnce(),
+        nutrition = nutritionOnce().takeUnless { it.isEmpty },
     )
 
     suspend fun activeProgramOnce(): ActiveProgram? =
@@ -370,10 +389,18 @@ class BeStrongRepository @Inject constructor(private val dao: BeStrongDao, @Appl
             }
             old == null
         }
+        // Nutrición: se añaden los alimentos y lo apuntado que no estén
+        var nutritionAdded = 0
+        data.nutrition?.let { incoming ->
+            updateNutrition { local ->
+                nutritionAdded = com.bestrong.core.nutrition.NutritionMath.newItems(local, incoming)
+                com.bestrong.core.nutrition.NutritionMath.merge(local, incoming)
+            }
+        }
         // El programa de la copia solo si ahora no se sigue ninguno
         val program = data.activeProgram?.takeIf { activeProgramOnce() == null }
         program?.let { setActiveProgram(it) }
-        return workouts + newRoutines.size + newExercises.size + newMeasurements.size + (if (program != null) 1 else 0)
+        return workouts + newRoutines.size + newExercises.size + newMeasurements.size + nutritionAdded + (if (program != null) 1 else 0)
     }
 
     // --- Historial ---------------------------------------------------------------------------
@@ -592,6 +619,7 @@ class BeStrongRepository @Inject constructor(private val dao: BeStrongDao, @Appl
         const val KEY_ACTIVE = "active_workout"
         const val KEY_PARTNER = "partner_workout"
         const val KEY_PROGRAM = "active_program"
+        const val KEY_NUTRITION = "nutrition"
         const val KEY_TRASH = "trash"
         const val KEY_PENDING_HEALTH = "pending_watch_health:"
         const val KEY_WATCH_KNOWN = "watch_known_workout"
