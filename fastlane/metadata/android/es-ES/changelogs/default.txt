@@ -1,2 +1,1 @@
-- Ahora puedes elegir el material concreto que tienes al crear tu programa: mancuernas, banco, barra Z, soporte de sentadilla y press, barra de dominadas, paralelas y más. El programa solo usa ejercicios que puedes hacer con eso. A petición de la comunidad.
-- Con «Sin material» o «Mancuernas», el programa ya no propone ejercicios que necesitan una barra para colgarse.
+- Nuevo programa de vuelta al entreno: si vuelves tras un parón o una lesión, actívalo en «Crea tu programa» y tendrás 4 semanas de adaptación con menos series, cargas moderadas y sin los ejercicios más exigentes. A petición de la comunidad.

@@ -1,2 +1,1 @@
-- Ara pots triar el material concret que tens en crear el teu programa: manuelles, banc, barra Z, suport d’esquat i press, barra de dominades, paral·leles i més. El programa només fa servir exercicis que pots fer amb això. A petició de la comunitat.
-- Amb «Sense material» o «Manuelles», el programa ja no proposa exercicis que necessiten una barra per penjar-se.
+- Nou programa de tornada a l’entrenament: si tornes després d’una aturada o una lesió, activa’l a «Crea el teu programa» i tindràs 4 setmanes d’adaptació amb menys sèries, càrregues moderades i sense els exercicis més exigents. A petició de la comunitat.

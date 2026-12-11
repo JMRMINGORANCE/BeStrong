@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #10: vuelta al entreno tras un parón o una lesión. -->
+<resources>
+    <string name="propuesta10_title">¿Vuelves tras un parón?</string>
+    <string name="propuesta10_switch">Programa de vuelta al entreno</string>
+    <string name="propuesta10_hint">Tras una lesión o una temporada sin entrenar: %1$d semanas con menos series, cargas moderadas y sin los ejercicios más exigentes.</string>
+    <string name="propuesta10_note">Vuelta al entreno: durante %1$d semanas, cargas moderadas dejando 3-4 repeticiones en reserva. Después, vuelve a crear tu programa sin esta opción.</string>
+    <string name="propuesta10_program_name">%1$s · Vuelta</string>
+</resources>

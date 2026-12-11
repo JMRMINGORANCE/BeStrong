@@ -1,2 +1,1 @@
-- You can now choose your exact equipment when creating your program: dumbbells, bench, EZ bar, squat and bench rack, pull-up bar, dip bars and more. The program only uses exercises you can do with it. Requested by the community.
-- With «No equipment» or «Dumbbells», the program no longer suggests exercises that need a bar to hang from.
+- New back-to-training program: if you are coming back after a break or an injury, turn it on in «Build your program» and get 4 weeks of adaptation with fewer sets, moderate loads and without the most demanding exercises. Requested by the community.

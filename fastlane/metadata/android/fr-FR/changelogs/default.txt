@@ -1,2 +1,1 @@
-- Tu peux maintenant choisir ton matériel précis en créant ton programme : haltères, banc, barre EZ, rack à squat et développé, barre de traction, barres parallèles et plus. Le programme n’utilise que des exercices faisables avec. À la demande de la communauté.
-- Avec « Sans matériel » ou « Haltères », le programme ne propose plus d’exercices qui demandent une barre pour se suspendre.
+- Nouveau programme de reprise : si tu reprends après une pause ou une blessure, active-le dans « Crée ton programme » et tu auras 4 semaines d’adaptation avec moins de séries, des charges modérées et sans les exercices les plus exigeants. À la demande de la communauté.
