@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposition n° 9 : matériel précis pour le programme sur mesure. -->
+<resources>
+    <string name="propuesta9_kit_custom">Mon matériel</string>
+    <string name="propuesta9_gear_hint">Coche ce que tu as ; ton poids du corps compte toujours. Le programme n\'utilise que des exercices faisables avec.</string>
+    <string name="propuesta9_gear_dumbbells">Haltères</string>
+    <string name="propuesta9_gear_bench">Banc</string>
+    <string name="propuesta9_gear_barbell">Barre et disques</string>
+    <string name="propuesta9_gear_ez_bar">Barre EZ</string>
+    <string name="propuesta9_gear_rack">Rack à squat et développé</string>
+    <string name="propuesta9_gear_pull_up_bar">Barre de traction</string>
+    <string name="propuesta9_gear_dip_bars">Barres parallèles</string>
+    <string name="propuesta9_gear_kettlebell">Kettlebell</string>
+    <string name="propuesta9_gear_bands">Bandes élastiques</string>
+    <string name="propuesta9_gear_cable">Poulie</string>
+</resources>

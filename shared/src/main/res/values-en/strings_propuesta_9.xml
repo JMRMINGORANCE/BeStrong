@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposal #9: specific equipment for the custom program. -->
+<resources>
+    <string name="propuesta9_kit_custom">My equipment</string>
+    <string name="propuesta9_gear_hint">Tick what you have; your bodyweight always counts. The program only uses exercises you can do with it.</string>
+    <string name="propuesta9_gear_dumbbells">Dumbbells</string>
+    <string name="propuesta9_gear_bench">Bench</string>
+    <string name="propuesta9_gear_barbell">Barbell and plates</string>
+    <string name="propuesta9_gear_ez_bar">EZ bar</string>
+    <string name="propuesta9_gear_rack">Squat and bench rack</string>
+    <string name="propuesta9_gear_pull_up_bar">Pull-up bar</string>
+    <string name="propuesta9_gear_dip_bars">Dip bars</string>
+    <string name="propuesta9_gear_kettlebell">Kettlebell</string>
+    <string name="propuesta9_gear_bands">Resistance bands</string>
+    <string name="propuesta9_gear_cable">Cable pulley</string>
+</resources>
