@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.SportsGymnastics
 import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -69,6 +70,8 @@ import com.bestrong.core.training.BodyFocus
 import com.bestrong.core.training.CareZone
 import com.bestrong.core.training.FocusArea
 import com.bestrong.core.training.Goal
+import com.bestrong.core.training.HomeGear
+import com.bestrong.core.training.HomeGearRules
 import com.bestrong.core.training.PeriodizedProgram
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.ExerciseThumbStrip
@@ -121,7 +124,10 @@ fun ProgramBuilderScreen(
     var focusNames by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val care = remember(careNames) { careNames.mapTo(HashSet()) { CareZone.valueOf(it) } }
     val focus = remember(focusNames) { focusNames.mapTo(HashSet()) { FocusArea.valueOf(it) } }
-    val program = remember(goal, days, kit, minutes, level, care, focus) { vm.buildProgram(days, goal, kit, minutes, level, care, focus) }
+    // Material concreto (propuesta #9): de partida, lo que se deduce del gimnasio activo
+    var gearNames by rememberSaveable { mutableStateOf(HomeGearRules.fromEquipment(settings.activeGym.equipment).map { it.name }) }
+    val gear = remember(gearNames) { gearNames.mapTo(HashSet()) { HomeGear.valueOf(it) } }
+    val program = remember(goal, days, kit, minutes, level, care, focus, gear) { vm.buildProgram(days, goal, kit, minutes, level, care, focus, gear) }
     val lang = com.bestrong.mobile.ui.components.appLanguage()
     BackHandler(onBack = onDismiss)
     Scaffold(
@@ -171,6 +177,16 @@ fun ProgramBuilderScreen(
             }
             item { SectionHeader(stringResource(R.string.builder_equipment), large = true) }
             item { KitPicker(kit) { kit = it } }
+            if (kit == Kit.CUSTOM) {
+                item {
+                    ZoneChips(
+                        hint = stringResource(R.string.propuesta9_gear_hint),
+                        options = HomeGear.entries.map { it.name to stringResource(GEAR_LABELS.getValue(it)) },
+                        selected = gearNames,
+                        max = HomeGear.entries.size,
+                    ) { gearNames = it }
+                }
+            }
             item { SectionHeader(stringResource(R.string.builder_minutes), large = true) }
             item { Segmented(MINUTES.map { "$it min" }, MINUTES.indexOf(minutes)) { minutes = MINUTES[it] } }
             item { SectionHeader(stringResource(R.string.propuesta5_care_title), large = true) }
@@ -243,17 +259,25 @@ private fun GoalCard(option: GoalOption, selected: Boolean, onClick: () -> Unit)
     }
 }
 
-/** Material: gimnasio, mancuernas o nada. */
+/** Material: gimnasio, mancuernas, nada o el que tengas (elegido pieza a pieza), en dos filas de dos. */
 @Composable
 private fun KitPicker(kit: Kit, onPick: (Kit) -> Unit) {
     val options = listOf(
         Triple(Kit.GYM, Icons.Default.Store, R.string.builder_gym),
         Triple(Kit.DUMBBELLS, Icons.Default.FitnessCenter, R.string.builder_dumbbells),
         Triple(Kit.BODYWEIGHT, Icons.Default.Home, R.string.builder_bodyweight),
+        Triple(Kit.CUSTOM, Icons.Default.Tune, R.string.propuesta9_kit_custom),
     )
+    // selectableGroup: TalkBack dice «1 de 4»
+    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        options.chunked(2).forEach { row -> KitRow(row, kit, onPick) }
+    }
+}
+
+@Composable
+private fun KitRow(options: List<Triple<Kit, ImageVector, Int>>, kit: Kit, onPick: (Kit) -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    // selectableGroup: TalkBack dice «1 de 3»
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         options.forEach { (k, icon, label) ->
             val on = k == kit
             Column(
@@ -313,6 +337,19 @@ private val CARE_LABELS = mapOf(
     CareZone.HIP to R.string.propuesta5_zone_hip,
     CareZone.KNEE to R.string.propuesta5_zone_knee,
     CareZone.ANKLE to R.string.propuesta5_zone_ankle,
+)
+
+private val GEAR_LABELS = mapOf(
+    HomeGear.DUMBBELLS to R.string.propuesta9_gear_dumbbells,
+    HomeGear.BENCH to R.string.propuesta9_gear_bench,
+    HomeGear.BARBELL to R.string.propuesta9_gear_barbell,
+    HomeGear.EZ_BAR to R.string.propuesta9_gear_ez_bar,
+    HomeGear.RACK to R.string.propuesta9_gear_rack,
+    HomeGear.PULL_UP_BAR to R.string.propuesta9_gear_pull_up_bar,
+    HomeGear.DIP_BARS to R.string.propuesta9_gear_dip_bars,
+    HomeGear.KETTLEBELL to R.string.propuesta9_gear_kettlebell,
+    HomeGear.BANDS to R.string.propuesta9_gear_bands,
+    HomeGear.CABLE to R.string.propuesta9_gear_cable,
 )
 
 private val FOCUS_LABELS = mapOf(
