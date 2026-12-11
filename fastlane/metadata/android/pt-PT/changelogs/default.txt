@@ -1,3 +1,3 @@
-- Nova secção Comida em Progresso: regista o que comes em cada refeição com os teus próprios alimentos e acompanha as kcal, proteína, hidratos e gordura do dia. A pedido da comunidade.
-- Objetivo diário recomendado segundo o teu peso, o teu perfil e o teu objetivo de treino, ou define o teu.
+- Nova secção Comida em Progresso: regista o que comes e acompanha as kcal, proteína, hidratos e gordura do dia face a um objetivo diário. A pedido da comunidade.
+- Procura o alimento pelo nome ou lê o código de barras e os valores são preenchidos sozinhos; fica guardado em Os meus alimentos.
 - Vê a tua semana e o teu peso do último mês no mesmo sítio.

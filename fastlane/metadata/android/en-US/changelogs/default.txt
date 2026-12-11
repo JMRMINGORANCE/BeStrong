@@ -1,3 +1,3 @@
-- New Food section in Progress: log what you eat at each meal with your own foods and track your daily kcal, protein, carbs and fat. Requested by the community.
-- Recommended daily target based on your weight, your profile and your training goal, or set your own.
+- New Food section in Progress: log what you eat and track your daily kcal, protein, carbs and fat against a daily target. Requested by the community.
+- Search for a food by name or scan its barcode and its values fill in automatically; it is saved in My foods for next time.
 - See your week and your weight over the last month in the same place.
