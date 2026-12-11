@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposta #10: tornada a l'entrenament després d'una aturada o una lesió. -->
+<resources>
+    <string name="propuesta10_title">Tornes després d\'una aturada?</string>
+    <string name="propuesta10_switch">Programa de tornada a l\'entrenament</string>
+    <string name="propuesta10_hint">Després d\'una lesió o una temporada sense entrenar: %1$d setmanes amb menys sèries, càrregues moderades i sense els exercicis més exigents.</string>
+    <string name="propuesta10_note">Tornada a l\'entrenament: durant %1$d setmanes, càrregues moderades deixant 3-4 repeticions en reserva. Després, torna a crear el teu programa sense aquesta opció.</string>
+    <string name="propuesta10_program_name">%1$s · Tornada</string>
+</resources>

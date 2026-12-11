@@ -416,14 +416,18 @@ class HomeViewModel @Inject constructor(
         focus: Set<com.bestrong.core.training.FocusArea> = emptySet(),
         /** Con [Kit.CUSTOM], el material concreto que se tiene (propuesta #9). */
         gear: Set<com.bestrong.core.training.HomeGear> = emptySet(),
+        /** Vuelta tras un parón o una lesión (propuesta #10). */
+        comeback: Boolean = false,
     ): com.bestrong.core.training.GeneratedProgram {
         val hidden = settingsStore.settings.value.hiddenExercises
         val res = context.resources
         val goalLabel = context.getString(GOAL_LABELS.getValue(goal))
         val texts = com.bestrong.core.training.ProgramGenerator.Texts(
-            name = context.getString(R.string.program_generated_name, goalLabel, res.getQuantityString(R.plurals.days_count, days, days)),
+            name = context.getString(R.string.program_generated_name, goalLabel, res.getQuantityString(R.plurals.days_count, days, days))
+                .let { if (comeback) context.getString(R.string.propuesta10_program_name, it) else it },
             describe = { split, m, a -> context.getString(R.string.program_generated_desc, split, m.sets, m.reps, m.restSeconds, a.sets, a.reps, a.restSeconds) },
             cardio = { min -> context.getString(R.string.program_cardio_suffix, min) },
+            comeback = context.getString(R.string.propuesta10_note, com.bestrong.core.training.Comeback.WEEKS),
             dayLabels = mapOf(
                 "full" to context.getString(R.string.day_full),
                 "upper" to context.getString(R.string.day_upper),
@@ -453,6 +457,7 @@ class HomeViewModel @Inject constructor(
             level = level,
             care = care,
             focus = focus,
+            comeback = comeback,
         )
     }
 

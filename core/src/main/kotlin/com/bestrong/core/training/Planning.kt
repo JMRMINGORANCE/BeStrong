@@ -164,15 +164,17 @@ object RoutineGenerator {
      * (hacia los 150 min semanales de actividad aeróbica). En recomposición, 10 min de cardio suave solo si la sesión
      * es de una hora o más (con menos, el tiempo es para las pesas). 0 con otros objetivos.
      */
-    fun cardioMinutes(goal: Goal, minutesPerSession: Int): Int {
+    fun cardioMinutes(goal: Goal, minutesPerSession: Int, comeback: Boolean = false): Int {
         val scaled = ((minutesPerSession / 4 + 2) / 5 * 5)
-        return when (goal) {
+        val minutes = when (goal) {
             Goal.FAT_LOSS -> scaled.coerceIn(CARDIO_MIN, CARDIO_MAX_FAT_LOSS)
             Goal.ENDURANCE -> scaled.coerceIn(CARDIO_MIN, CARDIO_MAX_ENDURANCE)
             Goal.GENERAL -> if (minutesPerSession >= CARDIO_GENERAL_FROM) CARDIO_MIN else 0
             Goal.RECOMPOSITION -> if (minutesPerSession >= CARDIO_RECOMPOSITION_FROM) CARDIO_MIN else 0
             else -> 0
         }
+        // Volviendo de un parón, cardio suave y corto
+        return if (comeback) minutes.coerceAtMost(Comeback.MAX_CARDIO) else minutes
     }
 
     /** Cardio del día: máquinas si las hay (cinta, elíptica, bici…), si no caminar, correr o comba; varía por día. */
@@ -185,6 +187,7 @@ object RoutineGenerator {
     /** Final del día: cardio de verdad (cinta, bici, caminar…) y, solo si no hay ninguno que se pueda hacer, burpees. */
     private fun dayEnd(goal: Goal, cardioMin: Int, dayIndex: Int, equipment: Set<Equipment>, allowed: (Exercise) -> Boolean, usable: (Exercise) -> Boolean): Pair<Exercise?, Exercise?> {
         val cardio = if (cardioMin > 0) cardioFor(dayIndex, equipment, allowed) else null
+        // Los burpees de la vuelta tras un parón ya no pasan por usable: sin remate
         return cardio to (if (cardio == null) finisher(goal)?.let(ExerciseLibrary::byId)?.takeIf(usable) else null)
     }
 
@@ -218,16 +221,17 @@ object RoutineGenerator {
         care: Set<CareZone> = emptySet(),
         /** Zonas a reforzar: más series y un ejercicio extra (ver [BodyFocus]). */
         focus: Set<FocusArea> = emptySet(),
+        /** Vuelta tras un parón o una lesión: programa de adaptación (ver [Comeback]). */
+        comeback: Boolean = false,
     ): List<Routine> {
-        val main = main(goal).withLevel(level)
-        val acc = accessory(goal).withLevel(level)
+        val (main, acc) = prescriptions(goal, level, comeback)
         // Los dos primeros son básicos (los que más tardan) y el resto accesorios: con la media, 30 min daban 45
         val mainCost = main.sets * (40 + main.restSeconds)
         val accCost = acc.sets * (40 + acc.restSeconds)
         // El cardio del final (perder grasa, resistencia) sale del tiempo de la sesión
-        val cardioMin = cardioMinutes(goal, minutesPerSession)
+        val cardioMin = cardioMinutes(goal, minutesPerSession, comeback)
         val maxExercises = (2 + ((minutesPerSession - cardioMin) * 60 - 2 * mainCost) / accCost).coerceIn(3, 8)
-        val safe: (Exercise) -> Boolean = { allowed(it) && BodyFocus.isSafe(it, care) }
+        val safe = safeFilter(allowed, care, comeback)
         val usable: (Exercise) -> Boolean = { (it.equipment in equipment || it.equipment == Equipment.BODYWEIGHT) && safe(it) }
         val limited = equipment.none { it == Equipment.BARBELL || it == Equipment.DUMBBELL || it == Equipment.MACHINE || it == Equipment.CABLE }
         val days = split(daysPerWeek, goal, limited)
@@ -242,18 +246,33 @@ object RoutineGenerator {
         }
         // Zonas a reforzar: el extra no se añade a principiantes (con poco volumen ya progresan)
         val extra = BodyFocus.extraPrescription.withLevel(level)
-        val reinforced = BodyFocus.reinforce(strength, focus, addExtras = level != Level.BEGINNER, usable = usable) { routineExercise(it, extra) }
+        // Volviendo de un parón, tampoco: primero recuperar
+        val reinforced = BodyFocus.reinforce(strength, focus, addExtras = addsExtras(level, comeback), usable = usable) { routineExercise(it, extra) }
         return days.mapIndexed { dayIndex, type ->
             val (cardio, finisherEx) = ends[dayIndex]
             val variant = days.take(dayIndex).count { it == type }
             val label = dayLabels[type] ?: dayNames.getValue(type).let { (es, en) -> com.bestrong.core.i18n.ContentText.pick(es, en, lang) }
             val letter = if (days.count { it == type } > 1) " " + ('A' + variant) else ""
             // Superseries solo entre accesorios; el remate va suelto al final
-            val exercises = pairAccessories(reinforced[dayIndex], goal)
+            val exercises = pairAccessories(reinforced[dayIndex], goal, comeback)
             val cardioBlock = cardio?.let { RoutineExercise(exercise = it, sets = listOf(RoutineSet(reps = 0, durationSec = cardioMin * 60)), restSeconds = 0) }
             Routine(name = label + letter, exercises = exercises + listOfNotNull(finisherEx?.let { routineExercise(it, acc) }, cardioBlock))
         }
     }
+
+    /** Básicos y accesorios con el nivel y, si se vuelve de un parón, la adaptación (ver [Comeback]). */
+    fun prescriptions(goal: Goal, level: Level, comeback: Boolean = false): Pair<Prescription, Prescription> {
+        val m = main(goal).withLevel(level)
+        val a = accessory(goal).withLevel(level)
+        return if (comeback) Comeback.adapt(m, main = true) to Comeback.adapt(a, main = false) else m to a
+    }
+
+    /** Lo que se puede hacer: lo permitido, lo seguro para las zonas a cuidar y, volviendo de un parón, sin lo más exigente. */
+    private fun safeFilter(allowed: (Exercise) -> Boolean, care: Set<CareZone>, comeback: Boolean): (Exercise) -> Boolean =
+        { allowed(it) && BodyFocus.isSafe(it, care) && !(comeback && it.id in Comeback.EXCLUDED) }
+
+    /** El ejercicio extra de las zonas a reforzar: no para principiantes (ya progresan) ni volviendo de un parón. */
+    private fun addsExtras(level: Level, comeback: Boolean) = level != Level.BEGINNER && !comeback
 
     /** Una opción de cada hueco del tipo de día (la [variant]-ésima de las que se pueden hacer). */
     private fun picksFor(type: String, variant: Int, usable: (Exercise) -> Boolean, finisher: Exercise?, room: Int): List<Exercise> {
@@ -290,8 +309,9 @@ object RoutineGenerator {
     }
 
     /** Superseries de dos en dos con los accesorios (más trabajo en menos tiempo) para perder grasa y resistencia. */
-    private fun pairAccessories(exercises: List<RoutineExercise>, goal: Goal): List<RoutineExercise> {
-        if (goal != Goal.FAT_LOSS && goal != Goal.ENDURANCE) return exercises
+    private fun pairAccessories(exercises: List<RoutineExercise>, goal: Goal, comeback: Boolean): List<RoutineExercise> {
+        // Volviendo de un parón, todo en series normales
+        if (comeback || (goal != Goal.FAT_LOSS && goal != Goal.ENDURANCE)) return exercises
         val out = exercises.toMutableList()
         var i = 2
         while (i + 1 < out.size) {
@@ -325,6 +345,8 @@ object ProgramGenerator {
         val dayLabels: Map<String, String>,
         /** « + 15 min de cardio al final» en el idioma de la app (perder grasa, resistencia). */
         val cardio: (minutes: Int) -> String = { "" },
+        /** Cómo seguir el programa de vuelta tras un parón, en el idioma de la app. */
+        val comeback: String? = null,
     )
 
     fun build(
@@ -338,25 +360,32 @@ object ProgramGenerator {
         level: Level = Level.INTERMEDIATE,
         care: Set<CareZone> = emptySet(),
         focus: Set<FocusArea> = emptySet(),
+        comeback: Boolean = false,
     ): GeneratedProgram {
         // Con 7 días salen 6 rutinas que se repiten a lo largo de la semana
         val days = daysPerWeek.coerceIn(1, 7)
-        val routines = RoutineGenerator.generate(days, equipment, goal, minutesPerSession, lang, allowed, texts?.dayLabels.orEmpty(), level, care, focus)
+        val routines = RoutineGenerator.generate(days, equipment, goal, minutesPerSession, lang, allowed, texts?.dayLabels.orEmpty(), level, care, focus, comeback)
         val (es, en) = goalNames.getValue(goal)
         val name = texts?.name ?: if (lang == "en") "$en · $days days" else "$es · $days días"
-        val m = RoutineGenerator.main(goal).let { it.copy(sets = (it.sets + level.extraSets).coerceAtLeast(2)) }
-        val a = RoutineGenerator.accessory(goal).let { it.copy(sets = (it.sets + level.extraSets).coerceAtLeast(2)) }
+        val (m, a) = RoutineGenerator.prescriptions(goal, level, comeback)
         val split = routines.joinToString(" / ") { it.name }
         val description = texts?.describe?.invoke(split, m, a) ?: if (lang == "en") {
             "$split. Main lifts ${m.sets}×${m.reps} (rest ${m.restSeconds}s), accessories ${a.sets}×${a.reps} (rest ${a.restSeconds}s)."
         } else {
             "$split. Básicos ${m.sets}×${m.reps} (descanso ${m.restSeconds} s), accesorios ${a.sets}×${a.reps} (descanso ${a.restSeconds} s)."
-        } + RoutineGenerator.cardioMinutes(goal, minutesPerSession).takeIf { it > 0 }?.let { min ->
+        } + RoutineGenerator.cardioMinutes(goal, minutesPerSession, comeback).takeIf { it > 0 }?.let { min ->
             texts?.cardio?.invoke(min) ?: if (lang == "en") " + $min min of cardio at the end." else " + $min min de cardio al final."
-        }.orEmpty()
+        }.orEmpty() + (if (comeback) " " + (texts?.comeback ?: comebackNote(lang)) else "")
         // Todas en una carpeta con el nombre del programa, para tenerlas juntas en Inicio
         return GeneratedProgram(name, description, routines.map { it.copy(folder = name) })
     }
+}
+
+/** Cómo seguir el programa de vuelta (español o inglés; los demás idiomas llegan en [ProgramGenerator.Texts.comeback]). */
+private fun comebackNote(lang: String): String = if (lang == "en") {
+    "Comeback: for ${Comeback.WEEKS} weeks, moderate loads leaving 3-4 reps in reserve. Then create your program again without this option."
+} else {
+    "Vuelta al entreno: durante ${Comeback.WEEKS} semanas, cargas moderadas dejando 3-4 repeticiones en reserva. Después, vuelve a crear tu programa sin esta opción."
 }
 
 // --- Calendario semanal y tiempo estimado ------------------------------------------------------
