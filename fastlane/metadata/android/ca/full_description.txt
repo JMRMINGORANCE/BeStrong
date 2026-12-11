@@ -32,7 +32,7 @@ EL TEU PROGRÉS
 • Gràfiques per exercici: 1RM estimat, pes màxim, volum i repeticions.
 • Mapa muscular setmanal amb les sèries efectives per múscul i equilibri de patrons de moviment.
 • Historial amb calendari, comparar dos entrenaments i diari amb etiquetes.
-• Mesures corporals amb gràfica de pes, i Menjar: apunta el que menges i segueix les teves kcal i macros davant d’un objectiu diari.
+• Mesures corporals amb gràfica de pes, i Menjar: apunta el que menges (cerca’l o escaneja el codi de barres) i segueix les teves kcal i macros davant d’un objectiu diari.
 • Comparteix l’entrenament com a imatge.
 
 RELLOTGES WEAR OS

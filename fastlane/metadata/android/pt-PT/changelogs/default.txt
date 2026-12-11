@@ -1,3 +1,5 @@
-- Nova secção Comida em Progresso: regista o que comes em cada refeição com os teus próprios alimentos e acompanha as kcal, proteína, hidratos e gordura do dia. A pedido da comunidade.
-- Objetivo diário recomendado segundo o teu peso, o teu perfil e o teu objetivo de treino, ou define o teu.
-- Vê a tua semana e o teu peso do último mês no mesmo sítio.
+- Nova secção Comida em Progresso: procura o alimento ou lê o código de barras e acompanha as tuas kcal e macros face a um objetivo diário.
+- Cria o teu programa com o teu material concreto (banco, barra EZ, suporte, barra de elevações…).
+- Novo programa de regresso ao treino após uma pausa ou uma lesão.
+- Corrigida a importação de treinos do Hevy.
+Tudo a pedido da comunidade.

@@ -49,4 +49,11 @@
     <string name="propuesta11_field_fat">Fett (g)</string>
     <string name="propuesta11_field_serving">Portion (g, optional)</string>
     <string name="propuesta11_use_recommended">Empfohlenes verwenden</string>
+    <string name="propuesta11_no_foods_search">Nicht in deinen Lebensmitteln. Suche online oder scanne den Barcode.</string>
+    <string name="propuesta11_search_online">Online suchen</string>
+    <string name="propuesta11_scan">Barcode scannen</string>
+    <string name="propuesta11_online_none">Nichts gefunden. Versuche einen anderen Namen oder lege das Lebensmittel mit den Werten vom Etikett an.</string>
+    <string name="propuesta11_online_error">Suche nicht möglich. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="propuesta11_scan_error">Der Code konnte nicht gelesen werden. Gib die Ziffern des Barcodes in die Suche ein oder suche nach dem Namen.</string>
+    <string name="propuesta11_off_credit">Daten von Open Food Facts (ODbL), von der Community beigetragen: Prüfe, ob sie zum Etikett passen.</string>
 </resources>

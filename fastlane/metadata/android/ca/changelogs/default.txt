@@ -1,3 +1,5 @@
-- Nou apartat Menjar a Progrés: apunta el que menges a cada àpat amb els teus propis aliments i segueix les kcal, proteïna, hidrats i greix del dia. A petició de la comunitat.
-- Objectiu diari recomanat segons el teu pes, el teu perfil i el teu objectiu d’entrenament, o posa el teu.
-- Mira la teva setmana i el teu pes de l’últim mes al mateix lloc.
+- Nou apartat Menjar a Progrés: cerca l’aliment o escaneja el codi de barres i segueix les teves kcal i macros davant d’un objectiu diari.
+- Crea el teu programa amb el teu material concret (banc, barra Z, suport, barra de dominades…).
+- Nou programa de tornada a l’entrenament després d’una aturada o una lesió.
+- Corregida la importació d’entrenaments des de Hevy.
+Tot a petició de la comunitat.

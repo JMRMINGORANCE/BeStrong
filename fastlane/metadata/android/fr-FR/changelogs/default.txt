@@ -1,3 +1,5 @@
-- Nouvelle section Repas dans Progrès : note ce que tu manges à chaque repas avec tes propres aliments et suis tes kcal, protéines, glucides et lipides du jour. À la demande de la communauté.
-- Objectif quotidien recommandé selon ton poids, ton profil et ton objectif d’entraînement, ou fixe le tien.
-- Vois ta semaine et ton poids du dernier mois au même endroit.
+- Nouvelle section Repas dans Progrès : cherche un aliment ou scanne son code-barres et suis tes kcal et macros face à un objectif quotidien.
+- Crée ton programme avec ton matériel précis (banc, barre EZ, rack, barre de traction…).
+- Nouveau programme de reprise après une pause ou une blessure.
+- Corrigé : l’import des séances depuis Hevy.
+Tout cela à la demande de la communauté.

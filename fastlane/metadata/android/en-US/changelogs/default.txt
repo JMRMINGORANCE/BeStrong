@@ -1,3 +1,5 @@
-- New Food section in Progress: log what you eat at each meal with your own foods and track your daily kcal, protein, carbs and fat. Requested by the community.
-- Recommended daily target based on your weight, your profile and your training goal, or set your own.
-- See your week and your weight over the last month in the same place.
+- New Food section in Progress: search for a food or scan its barcode and track your kcal and macros against a daily target.
+- Build your program with your exact equipment (bench, EZ bar, rack, pull-up bar…).
+- New back-to-training program after a break or an injury.
+- Fixed importing workouts from Hevy.
+All requested by the community.

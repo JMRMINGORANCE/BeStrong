@@ -1,3 +1,5 @@
-- Novo apartado Comida en Progreso: apunta o que comes en cada comida cos teus propios alimentos e segue as kcal, proteína, hidratos e graxa do día. A petición da comunidade.
-- Obxectivo diario recomendado segundo o teu peso, o teu perfil e o teu obxectivo de adestramento, ou pon o teu.
-- Mira a túa semana e o teu peso do último mes no mesmo sitio.
+- Novo apartado Comida en Progreso: busca o alimento ou escanea o código de barras e segue as túas kcal e macros fronte a un obxectivo diario.
+- Crea o teu programa co teu material concreto (banco, barra Z, soporte, barra de dominadas…).
+- Novo programa de volta ao adestramento tras un parón ou unha lesión.
+- Arranxada a importación de adestramentos desde Hevy.
+Todo a petición da comunidade.

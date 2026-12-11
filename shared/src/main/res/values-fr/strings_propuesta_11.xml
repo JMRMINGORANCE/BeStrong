@@ -49,4 +49,11 @@
     <string name="propuesta11_field_fat">Lipides (g)</string>
     <string name="propuesta11_field_serving">Portion (g, facultatif)</string>
     <string name="propuesta11_use_recommended">Utiliser l\'objectif recommandé</string>
+    <string name="propuesta11_no_foods_search">Il n\'est pas dans tes aliments. Cherche-le sur internet ou scanne son code-barres.</string>
+    <string name="propuesta11_search_online">Chercher sur internet</string>
+    <string name="propuesta11_scan">Scanner le code-barres</string>
+    <string name="propuesta11_online_none">Rien trouvé. Essaie un autre nom ou crée l\'aliment avec les valeurs de l\'étiquette.</string>
+    <string name="propuesta11_online_error">Recherche impossible. Vérifie ta connexion et réessaie.</string>
+    <string name="propuesta11_scan_error">Impossible de lire le code. Tape les chiffres du code-barres dans la recherche ou cherche par nom.</string>
+    <string name="propuesta11_off_credit">Données d\'Open Food Facts (ODbL), fournies par sa communauté : vérifie qu\'elles correspondent à l\'étiquette.</string>
 </resources>

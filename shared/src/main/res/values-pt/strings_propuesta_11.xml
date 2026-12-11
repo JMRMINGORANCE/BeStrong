@@ -49,4 +49,11 @@
     <string name="propuesta11_field_fat">Gordura (g)</string>
     <string name="propuesta11_field_serving">Dose (g, opcional)</string>
     <string name="propuesta11_use_recommended">Usar o recomendado</string>
+    <string name="propuesta11_no_foods_search">Não está nos teus alimentos. Procura-o na internet ou lê o código de barras.</string>
+    <string name="propuesta11_search_online">Procurar na internet</string>
+    <string name="propuesta11_scan">Ler código de barras</string>
+    <string name="propuesta11_online_none">Não foi encontrado. Experimenta outro nome ou cria o alimento com os dados do rótulo.</string>
+    <string name="propuesta11_online_error">Não foi possível procurar. Verifica a ligação e tenta de novo.</string>
+    <string name="propuesta11_scan_error">Não foi possível ler o código. Escreve os números do código na pesquisa ou procura pelo nome.</string>
+    <string name="propuesta11_off_credit">Dados do Open Food Facts (ODbL), fornecidos pela sua comunidade: confirma que coincidem com o rótulo.</string>
 </resources>
