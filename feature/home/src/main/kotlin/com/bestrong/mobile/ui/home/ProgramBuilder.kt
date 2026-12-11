@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -42,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -127,7 +129,11 @@ fun ProgramBuilderScreen(
     // Material concreto (propuesta #9): de partida, lo que se deduce del gimnasio activo
     var gearNames by rememberSaveable { mutableStateOf(HomeGearRules.fromEquipment(settings.activeGym.equipment).map { it.name }) }
     val gear = remember(gearNames) { gearNames.mapTo(HashSet()) { HomeGear.valueOf(it) } }
-    val program = remember(goal, days, kit, minutes, level, care, focus, gear) { vm.buildProgram(days, goal, kit, minutes, level, care, focus, gear) }
+    // Vuelta tras un parón o una lesión (propuesta #10): programa de adaptación
+    var comeback by rememberSaveable { mutableStateOf(false) }
+    val program = remember(goal, days, kit, minutes, level, care, focus, gear, comeback) {
+        vm.buildProgram(days, goal, kit, minutes, level, care, focus, gear, comeback)
+    }
     val lang = com.bestrong.mobile.ui.components.appLanguage()
     BackHandler(onBack = onDismiss)
     Scaffold(
@@ -189,6 +195,8 @@ fun ProgramBuilderScreen(
             }
             item { SectionHeader(stringResource(R.string.builder_minutes), large = true) }
             item { Segmented(MINUTES.map { "$it min" }, MINUTES.indexOf(minutes)) { minutes = MINUTES[it] } }
+            item { SectionHeader(stringResource(R.string.propuesta10_title), large = true) }
+            item { ComebackToggle(comeback) { comeback = it } }
             item { SectionHeader(stringResource(R.string.propuesta5_care_title), large = true) }
             item {
                 ZoneChips(
@@ -207,7 +215,7 @@ fun ProgramBuilderScreen(
                     max = BodyFocus.MAX_FOCUS,
                 ) { focusNames = it }
             }
-            if (care.isNotEmpty() || focus.isNotEmpty()) {
+            if (care.isNotEmpty() || focus.isNotEmpty() || comeback) {
                 item {
                     Text(
                         stringResource(R.string.propuesta5_disclaimer),
@@ -298,6 +306,25 @@ private fun KitRow(options: List<Triple<Kit, ImageVector, Int>>, kit: Kit, onPic
                 )
             }
         }
+    }
+}
+
+/** Interruptor de la vuelta tras un parón: qué cambia y el interruptor a la derecha (toda la fila se puede tocar). */
+@Composable
+private fun ComebackToggle(on: Boolean, onChange: (Boolean) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(scheme.surfaceContainer)
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(stringResource(R.string.propuesta10_switch), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.propuesta10_hint, com.bestrong.core.training.Comeback.WEEKS), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        }
+        // La fila hace de interruptor: el Switch solo lo enseña
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 
