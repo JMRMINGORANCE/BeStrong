@@ -1,2 +1,2 @@
-- BeStrong ja no demana accés al teu son ni al teu pols en repòs a Health Connect: només llegeix el teu pes, la teva alçada i el pols dels teus entrenaments, que és el que fa servir per calcular les teves calories.
-- Millores d’estabilitat.
+- Ara pots triar el material concret que tens en crear el teu programa: manuelles, banc, barra Z, suport d’esquat i press, barra de dominades, paral·leles i més. El programa només fa servir exercicis que pots fer amb això. A petició de la comunitat.
+- Amb «Sense material» o «Manuelles», el programa ja no proposa exercicis que necessiten una barra per penjar-se.
