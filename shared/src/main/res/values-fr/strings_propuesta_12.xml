@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposition n° 12 : importer le CSV de Hevy. -->
+<resources>
+    <string name="propuesta12_import_nothing">%1$s : aucune séance n\'a pu être lue (%2$d lignes ignorées). Vérifie qu\'il s\'agit du CSV exporté depuis l\'app.</string>
+</resources>

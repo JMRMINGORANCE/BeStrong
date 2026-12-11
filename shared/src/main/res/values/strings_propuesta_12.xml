@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #12: importar el CSV de Hevy. -->
+<resources>
+    <string name="propuesta12_import_nothing">%1$s: no se ha podido leer ningún entrenamiento (%2$d filas ignoradas). Comprueba que es el CSV exportado desde la app.</string>
+</resources>
