@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bestrong.wear.PhoneLinkTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T14:24:01.170Z" hostname="ip-10-0-133-18" time="4.465">
+  <properties/>
+  <testcase name="workoutLink" classname="com.bestrong.wear.PhoneLinkTest" time="2.454"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
