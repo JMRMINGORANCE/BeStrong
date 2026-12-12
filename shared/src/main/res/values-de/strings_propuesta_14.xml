@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vorschlag #14: Übung schnell tauschen, je nach Grund. -->
+<resources>
+    <string name="propuesta14_reason_any">Beliebig</string>
+    <string name="propuesta14_reason_equipment">Dieses Gerät habe ich nicht</string>
+    <string name="propuesta14_reason_discomfort">Etwas tut weh</string>
+    <string name="propuesta14_zone_question">Welcher Bereich?</string>
+    <string name="propuesta14_discomfort_hint">Nutze einen schmerzfreien Bewegungsumfang und etwas weniger Gewicht. Wenn die Beschwerden zunehmen oder nicht weggehen, wende dich an eine Fachperson.</string>
+    <string name="propuesta14_empty">Keine Alternativen mit diesem Filter</string>
+    <string name="propuesta14_preview_weight">%1$s × %2$d Wdh.</string>
+    <string name="propuesta14_preview_reps">%1$d Wdh.</string>
+    <string name="propuesta14_first_time">Erstes Mal: %1$d Wdh. mit einem Gewicht, bei dem 2-3 in Reserve bleiben</string>
+</resources>
