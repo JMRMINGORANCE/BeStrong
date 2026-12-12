@@ -124,10 +124,12 @@ fun ExerciseDetailScreen(vm: ExercisesViewModel, exerciseId: String, onBack: (()
             },
         )
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Rediseño Bento: la imagen del ejercicio arriba del todo, en todas las secciones
+            item { ExerciseMediaSection(vm, s.exercise) }
             item { ExerciseHeaderSegments(s.exercise, section) { section = it } }
             when (section) {
                 SECTION_TECHNIQUE -> {
-                    item { ExerciseMediaSection(vm, s.exercise) { ExerciseAbout(s.exercise) } }
+                    item { ExerciseAbout(s.exercise) }
                     // Técnica: nota fija, fotos y vídeos (los de las series del entreno y los propios), en un solo sitio
                     item { TechniqueSection(vm, s.exercise) }
                     if (s.exercise.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS) item { RepRangeCard(vm, s.exercise.id) }

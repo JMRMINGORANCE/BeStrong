@@ -31,7 +31,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,30 +84,7 @@ internal fun EnfoqueCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? =
             .padding(if (bento) 18.dp else 14.dp),
     ) {
         val scope = this
-        if (hero) HeroColors { scope.content() } else content()
-    }
-}
-
-/**
- * Colores encima del bloque de acción: el texto y los iconos en su color de texto, los secundarios atenuados y la
- * acción invertida (el botón oscuro con el texto del acento). Los menús siguen con sus colores normales.
- */
-@Composable
-internal fun HeroColors(content: @Composable () -> Unit) {
-    val s = MaterialTheme.colorScheme
-    val on = s.onPrimary
-    MaterialTheme(
-        colorScheme = s.copy(
-            primary = on,
-            onPrimary = s.primary,
-            tertiary = on,
-            onSurfaceVariant = on.copy(alpha = 0.74f),
-            outlineVariant = on.copy(alpha = 0.16f),
-            surfaceContainerHigh = on.copy(alpha = 0.12f),
-            surfaceContainerHighest = on.copy(alpha = 0.2f),
-        ),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides on) { content() }
+        if (hero) com.bestrong.mobile.ui.components.HeroColors { scope.content() } else content()
     }
 }
 

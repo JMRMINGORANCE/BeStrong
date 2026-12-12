@@ -140,8 +140,9 @@ fun ProfileScreen(
 @Composable
 private fun YouHeader(stats: ProfileStats) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.Person, null, Modifier.size(28.dp))
+        // Rediseño Bento: el avatar en el color de acción
+        Box(Modifier.size(60.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.Person, null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onPrimary)
         }
         Column {
             Text(stringResource(R.string.nav_you), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })

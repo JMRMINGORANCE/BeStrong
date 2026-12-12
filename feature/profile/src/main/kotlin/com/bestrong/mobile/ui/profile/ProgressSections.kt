@@ -201,14 +201,16 @@ fun BodyTiles(list: List<BodyMeasurement>, modifier: Modifier = Modifier) {
 /** Una cifra con su etiqueta encima, en mayúsculas pequeñas: el dato en la letra de las cifras, sin adornos. */
 @Composable
 internal fun FigureTile(label: String, value: String, modifier: Modifier = Modifier) {
-    val shape = MaterialTheme.shapes.medium
+    // Bento: tesela lisa y más redonda; los demás estilos, con su borde fino
+    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO
+    val shape = if (bento) MaterialTheme.shapes.large else MaterialTheme.shapes.medium
     Column(
         modifier
             .clearAndSetSemantics { contentDescription = "$label: $value" }
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .then(if (bento) Modifier else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape))
+            .padding(horizontal = 14.dp, vertical = if (bento) 14.dp else 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(label.uppercase(), style = com.bestrong.mobile.ui.theme.KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)

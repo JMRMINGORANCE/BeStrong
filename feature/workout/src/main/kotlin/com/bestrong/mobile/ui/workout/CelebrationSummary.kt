@@ -134,23 +134,22 @@ private fun SummaryHeader(summary: FinishedSummary) {
         java.time.format.DateTimeFormatter.ofPattern("EEEE d MMM", java.util.Locale.getDefault())
             .format(java.time.Instant.ofEpochMilli(w.startedAtEpochMs).atZone(java.time.ZoneId.systemDefault()))
     }
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    // Rediseño Bento: el entreno terminado en el bloque de acción
+    com.bestrong.mobile.ui.components.HeroBlock(Modifier.padding(top = 8.dp)) {
         Text(stringResource(R.string.enf_wo_finished).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             w.name,
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+            modifier = Modifier.semantics { heading() },
         )
         Text(
             listOfNotNull(date, w.avgHeartRate?.let { stringResource(R.string.enf_wo_avg_hr, it) }).joinToString(" · "),
             fontFamily = FigureFont,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp),
         )
     }
 }
@@ -170,10 +169,13 @@ private fun GoalsAndAchievements(summary: FinishedSummary) {
 /** Tarjeta lisa del resumen: superficie con borde fino. */
 @Composable
 private fun SummaryCard(modifier: Modifier = Modifier, borderColor: Color? = null, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    // Bento: tesela lisa (con borde solo si lleva color, p. ej. los récords)
+    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO
+    val shape = if (bento) MaterialTheme.shapes.extraLarge else RoundedCornerShape(16.dp)
+    val border = borderColor ?: MaterialTheme.colorScheme.outlineVariant.takeIf { !bento }
     Column(
         modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, borderColor ?: MaterialTheme.colorScheme.outlineVariant, shape).padding(14.dp),
+            .then(if (border != null) Modifier.border(1.dp, border, shape) else Modifier).padding(if (bento) 18.dp else 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) { content() }
 }

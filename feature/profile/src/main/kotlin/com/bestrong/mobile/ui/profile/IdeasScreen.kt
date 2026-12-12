@@ -1,5 +1,6 @@
 package com.bestrong.mobile.ui.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,9 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MarkChatUnread
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -81,27 +84,33 @@ fun IdeasScreen(onOpenProfile: () -> Unit) {
     }
 }
 
-/** «Ya en la app gracias a vosotros»: lo que han traído las propuestas de usuarios, marcado como hecho. */
+/** «Ya en la app gracias a vosotros»: lo que han traído las propuestas de usuarios, con su contador. */
 @Composable
 fun CommunityIdeasPanel(modifier: Modifier = Modifier) {
     Panel(modifier) {
-        Text(
-            stringResource(R.string.ideas_done_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.ideas_done_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            // El número en una píldora del color de lo hecho
+            Text(
+                "${CommunityIdeas.all.size}",
+                Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 12.dp, vertical = 4.dp),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontWeight = FontWeight.Bold,
+                fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+            )
+        }
         CommunityIdeas.all.forEach { idea ->
+            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(Icons.Default.CheckCircle, null, Modifier.size(22.dp), tint = enfoque.done)
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(idea.title), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        stringResource(R.string.ideas_done_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Box(Modifier.size(24.dp).clip(CircleShape).background(enfoque.done), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Check, stringResource(R.string.ideas_done_badge), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onTertiary)
                 }
+                Text(stringResource(idea.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
