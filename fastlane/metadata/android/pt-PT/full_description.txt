@@ -18,7 +18,7 @@ TREINA
 • Séries de aquecimento, normais, drop e até à falha, RPE, notas e tempo por exercício.
 • Descanso automático ao completar cada série, também na notificação com o ecrã desligado, com vibração ou um som discreto no fim.
 • Aquecimento automático e calculadora de discos (kg ou lb).
-• Supersséries e circuitos, modo foco e «próximo exercício» com contagem decrescente.
+• Supersséries e circuitos, modo foco, «próximo exercício» com contagem decrescente e troca rápida de exercício se não tiveres o material ou tiveres um incómodo.
 
 PROGRAMAS E ROTINAS
 • Programas prontos a começar: Full Body, Push / Pull / Legs, Tronco / Pernas, 5×5 Força, Glúteos e pernas, Recomposição e mais, ou um plano à medida segundo o teu objetivo, o teu material (banco, barra EZ, suporte, barra de elevações…) e as zonas que queres proteger ou reforçar, também para voltar após uma pausa.

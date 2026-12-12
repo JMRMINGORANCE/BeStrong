@@ -36,6 +36,7 @@
     <string name="ideas_done_10">Programa de vuelta al entreno tras un parón o una lesión</string>
     <string name="ideas_done_12">Importar tus entrenos de Hevy con las fechas en cualquier idioma</string>
     <string name="ideas_done_11">Apartado Comida: apunta lo que comes, tus macros y kcal diarias, con un objetivo según tu peso</string>
+    <string name="ideas_done_14">Cambiar un ejercicio por otro según el motivo: sin ese material o si te molesta una zona</string>
     <string name="ideas_unread_title">Tienes respuestas nuevas</string>
     <string name="ideas_unread_body">El equipo ha contestado a tus propuestas. Míralo en «Mis propuestas».</string>
     <string name="ideas_unread_badge">Respuestas nuevas</string>

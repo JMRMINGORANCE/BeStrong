@@ -18,7 +18,7 @@ TRAINIEREN
 • Aufwärm-, normale, Drop- und Sätze bis zum Versagen, RPE, Notizen und Tempo pro Übung.
 • Automatischer Pausentimer nach jedem Satz, auch in der Benachrichtigung bei ausgeschaltetem Bildschirm, mit Vibration oder dezentem Ton am Ende.
 • Automatisches Aufwärmen und Scheibenrechner (kg oder lb).
-• Supersätze und Zirkel, Fokusmodus und „nächste Übung“ mit Countdown.
+• Supersätze und Zirkel, Fokusmodus, „nächste Übung“ mit Countdown und schneller Übungstausch, wenn dir ein Gerät fehlt oder etwas wehtut.
 
 PROGRAMME UND ROUTINEN
 • Startklare Programme: Full Body, Push / Pull / Legs, Oberkörper / Unterkörper, 5×5 Kraft, Po und Beine, Rekomposition und mehr, oder ein eigener Plan nach deinem Ziel, deiner Ausrüstung (Bank, SZ-Stange, Ständer, Klimmzugstange…) und den Bereichen, die du schonen oder stärken willst, auch für den Wiedereinstieg nach einer Pause.
@@ -40,7 +40,7 @@ WEAR-OS-UHREN
 • Trainiere mit der Uhr oder dem Handy: Das Training wird live geteilt und du kannst jederzeit wechseln.
 • Live-Puls und Kalorien, Pause mit Vibration und Tempo-Führung.
 • Schließe den Satz mit der Taste ab und stelle das Gewicht mit Lünette oder Krone ein.
-• Kacheln (Tiles) auf der Uhr: „Heute“ mit der Routine des Tages und einem Start-Button, und deine Woche mit Trainings, Serie und Button zum Trainieren. Dazu Komplikationen fürs Zifferblatt.
+• Kacheln (Tiles): „Heute“ mit der Routine des Tages zum Starten und deine Woche mit Trainings und Serie. Dazu Komplikationen fürs Zifferblatt.
 
 FALTBARE GERÄTE
 • Gemacht für das Galaxy Z Fold: Liste und Detail nebeneinander, Seitenleiste im Training und Tischmodus.

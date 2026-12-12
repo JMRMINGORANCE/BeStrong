@@ -18,7 +18,7 @@ ENTRENA
 • Series de calentamiento, normales, drop y al fallo, RPE, notas y tempo por ejercicio.
 • Descanso automático al completar cada serie, también en la notificación con la pantalla apagada, con vibración o un sonido discreto al acabar.
 • Calentamiento automático y calculadora de discos (kg o lb).
-• Superseries y circuitos, modo foco y «siguiente ejercicio» con cuenta atrás.
+• Superseries y circuitos, modo foco, «siguiente ejercicio» con cuenta atrás y cambio rápido de ejercicio si no tienes ese material o te molesta una zona.
 
 PROGRAMAS Y RUTINAS
 • Programas listos para empezar: Full Body, Push / Pull / Legs, Torso / Pierna, 5×5 Fuerza, Glúteo y pierna, Recomposición y más, o un plan a medida según tu objetivo, tu material (banco, barra Z, soporte, barra de dominadas…) y las zonas que quieres cuidar o reforzar, también para volver tras un parón.

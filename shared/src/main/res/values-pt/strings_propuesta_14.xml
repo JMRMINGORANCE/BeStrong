@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposta #14: troca rápida de exercício conforme o motivo. -->
+<resources>
+    <string name="propuesta14_reason_any">Qualquer</string>
+    <string name="propuesta14_reason_equipment">Não tenho este material</string>
+    <string name="propuesta14_reason_discomfort">Tenho um incómodo</string>
+    <string name="propuesta14_zone_question">Que zona?</string>
+    <string name="propuesta14_discomfort_hint">Usa uma amplitude sem dor e um pouco menos de peso. Se o incómodo aumentar ou não passar, consulta um profissional.</string>
+    <string name="propuesta14_empty">Não há alternativas com este filtro</string>
+    <string name="propuesta14_preview_weight">%1$s × %2$d reps</string>
+    <string name="propuesta14_preview_reps">%1$d reps</string>
+    <string name="propuesta14_first_time">Primeira vez: %1$d reps com um peso que te deixe 2-3 em reserva</string>
+</resources>
