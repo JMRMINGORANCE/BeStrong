@@ -420,8 +420,25 @@ class ActiveWorkoutViewModel @Inject constructor(
         val current = workout.value ?: return
         val updated = WorkoutEditor.updateSet(current, weId, setId) { s -> s.copy(rpe = rpe) }
         edit { WorkoutEditor.updateSet(it, weId, setId) { s -> s.copy(rpe = rpe) } }
+        adjustRestForEffort(current, weId, setId, rpe)
         // Autorregulación: con RPE muy alto o muy bajo, proponer ajustar las series que quedan
         rpeSuggestion(updated.exercises.firstOrNull { it.id == weId } ?: return, setId)
+    }
+
+    /** Segundos ya sumados o restados al descanso en marcha por el RPE de cada serie (cambiarlo no los acumula). */
+    private val restRpeDeltas = mutableMapOf<String, Int>()
+
+    /** Descanso según el esfuerzo: tras una serie muy dura se alarga el descanso que está en marcha (y se acorta un poco tras una fácil). */
+    private fun adjustRestForEffort(w: Workout, weId: String, setId: String, rpe: Double?) {
+        val we = w.exercises.firstOrNull { it.id == weId }
+        val lastDone = w.exercises.flatMap { it.sets }.filter { it.completed }.maxByOrNull { it.completedAtEpochMs ?: 0L }
+        // Solo el descanso de esta serie: la última hecha y con el descanso de este entreno aún en marcha
+        val running = restTimer.rest.value?.let { it.workoutId == null || it.workoutId == w.id } == true
+        if (we == null || lastDone?.id != setId || !running) return
+        val delta = rpe?.let { RestPolicy.rpeDelta(we.restSeconds, it) } ?: 0
+        val applied = restRpeDeltas[setId] ?: 0
+        if (delta != applied) restTimer.adjust(delta - applied)
+        restRpeDeltas[setId] = delta
     }
 
     // Con lo que hay en el gimnasio: «+2,5 kg» no propone mancuernas de 22,5 si van de 2 en 2

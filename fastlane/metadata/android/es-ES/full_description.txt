@@ -16,7 +16,7 @@ UNA APP QUE CRECE CONTIGO
 ENTRENA
 • Tabla de series con peso × reps, solo reps o tiempo, y la columna «Anterior» con lo que hiciste la última vez.
 • Series de calentamiento, normales, drop y al fallo, RPE, notas y tempo por ejercicio.
-• Descanso automático al completar cada serie, también en la notificación con la pantalla apagada, con vibración o un sonido discreto al acabar.
+• Descanso automático al completar cada serie, más largo tras una serie muy dura (RPE), también en la notificación con la pantalla apagada, con vibración o un sonido discreto al acabar.
 • Calentamiento automático y calculadora de discos (kg o lb).
 • Superseries y circuitos, modo foco, «siguiente ejercicio» con cuenta atrás y cambio rápido de ejercicio si no tienes ese material o te molesta una zona.
 
@@ -25,7 +25,7 @@ PROGRAMAS Y RUTINAS
 • Programas con progresión automática: 5/3/1 Boring But Big y GZCLP.
 • Sobrecarga progresiva: te propone subir peso cuando completas todas las series, y una descarga cuando te estancas.
 • «Hoy toca» en Inicio, con las cargas ya calculadas.
-• Crea, duplica y reordena tus rutinas, o guarda un entreno como rutina.
+• Crea, duplica y reordena tus rutinas, guarda un entreno como rutina o pega la tuya como texto.
 
 TU PROGRESO
 • Récords personales que se celebran al terminar el entreno.
@@ -40,7 +40,7 @@ RELOJES WEAR OS
 • Entrena desde el reloj o desde el móvil: el entreno se comparte en vivo y puedes cambiar de uno a otro.
 • Pulso en directo y calorías, descanso con vibración y guía de tempo.
 • Completa la serie con el botón físico y ajusta el peso con el bisel o la corona.
-• Tiles en el reloj: «Hoy toca», con la rutina del día y un botón para empezarla, y tu semana, con entrenos, racha y botón para entrenar. Y complicaciones para la esfera.
+• Tiles en el reloj: «Hoy toca», con la rutina del día lista para empezar, y tu semana, con entrenos y racha. Y complicaciones para la esfera.
 
 PLEGABLES
 • Pensada para Galaxy Z Fold: lista y detalle lado a lado, panel lateral en el entreno y modo mesa.
