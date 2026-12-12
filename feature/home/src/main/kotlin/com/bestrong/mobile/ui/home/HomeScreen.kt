@@ -7,11 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -210,28 +211,43 @@ fun HomeScreen(
 }
 
 /**
- * Accesos rápidos discretos en una fila de botones pequeños: entreno libre (destacado solo si no hay nada que hacer
- * arriba), en el reloj y programas. Bajan de línea si no caben (letra grande).
+ * Accesos rápidos en teselas iguales (rediseño Bento): entreno libre (en el color de acción solo si no hay nada que hacer
+ * arriba), en el reloj y programas. Con letra grande el texto pasa a dos líneas sin cortarse.
  */
 @Composable
 private fun QuickActions(highlightEmpty: Boolean, onEmpty: () -> Unit, onWatch: (() -> Unit)?, onPrograms: () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val small = Modifier.heightIn(min = 48.dp)
-        val empty: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-            Icon(Icons.Default.Add, null, Modifier.size(18.dp))
-            Text(stringResource(R.string.home_empty_workout), Modifier.padding(start = 6.dp), fontWeight = FontWeight.Bold)
-        }
-        if (highlightEmpty) Button(onClick = onEmpty, modifier = small, content = empty) else androidx.compose.material3.FilledTonalButton(onClick = onEmpty, modifier = small, content = empty)
-        onWatch?.let { watch ->
-            OutlinedButton(onClick = watch, modifier = small) {
-                Icon(Icons.Default.Watch, null, Modifier.size(18.dp))
-                Text(stringResource(R.string.home_on_watch), Modifier.padding(start = 6.dp))
-            }
-        }
-        OutlinedButton(onClick = onPrograms, modifier = small) {
-            Icon(Icons.Default.Star, null, Modifier.size(18.dp))
-            Text(stringResource(R.string.home_programs), Modifier.padding(start = 6.dp))
-        }
+    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        val tile = Modifier.weight(1f).fillMaxHeight()
+        ActionTile(Icons.Default.Add, stringResource(R.string.home_empty_workout), highlightEmpty, onEmpty, tile)
+        onWatch?.let { ActionTile(Icons.Default.Watch, stringResource(R.string.home_on_watch), highlighted = false, onClick = it, modifier = tile) }
+        ActionTile(Icons.Default.Star, stringResource(R.string.home_programs), highlighted = false, onClick = onPrograms, modifier = tile)
+    }
+}
+
+/** Una tesela de acceso rápido: icono encima y el texto debajo, centrados. */
+@Composable
+private fun ActionTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, highlighted: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier
+            .heightIn(min = 80.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(if (highlighted) scheme.primary else scheme.surfaceContainer)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+    ) {
+        Icon(icon, null, Modifier.size(22.dp), tint = if (highlighted) scheme.onPrimary else scheme.primary)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = if (highlighted) scheme.onPrimary else scheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -310,11 +326,14 @@ private fun RoutineCard(
         gymName,
     ).joinToString(" · ")
     // TalkBack: «toca dos veces para editar» (no un «activar» sin más)
+    // Cada rutina en su tesela, con la imagen de su primer ejercicio (rediseño Bento)
     Row(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClickLabel = stringResource(R.string.action_edit), onClick = onEdit).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClickLabel = stringResource(R.string.action_edit), onClick = onEdit).padding(start = 10.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowIcon(Icons.Default.FitnessCenter)
+        val first = routine.exercises.firstOrNull()?.exercise
+        if (first != null) com.bestrong.mobile.ui.components.ExerciseThumb(first, 44.dp, enlargeOnTap = false) else RowIcon(Icons.Default.FitnessCenter)
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(routine.displayName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(meta, fontFamily = FigureFont, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

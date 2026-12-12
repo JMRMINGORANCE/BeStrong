@@ -27,9 +27,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +53,7 @@ import com.bestrong.core.session.WorkoutEditor
 import com.bestrong.core.training.ProgramSession
 import com.bestrong.core.util.WeightUnit
 import com.bestrong.core.util.formatDuration
+import com.bestrong.mobile.data.VisualStyle
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.LocalWeightUnit
 import com.bestrong.mobile.ui.components.RestState
@@ -59,23 +62,54 @@ import com.bestrong.mobile.ui.components.rememberNow
 import com.bestrong.mobile.ui.components.spokenAs
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
+import com.bestrong.mobile.ui.theme.LocalAppearance
 import com.bestrong.mobile.ui.theme.enfoque
 
-/** Tarjeta sobria de «Enfoque»: superficie, borde fino y esquinas suaves; sin degradados. */
+/**
+ * Tarjeta de «Enfoque»: superficie lisa y esquinas suaves, sin degradados. En Bento es una tesela (más redonda y sin
+ * borde). Con [hero], el bloque destacado del color de acción con el texto encima en su color (lo que toca hoy, el
+ * entreno abierto).
+ */
 @Composable
-internal fun EnfoqueCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun EnfoqueCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, hero: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(16.dp)
+    val bento = LocalAppearance.current.style == VisualStyle.BENTO
+    val shape = if (bento) MaterialTheme.shapes.extraLarge else RoundedCornerShape(16.dp)
     Column(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(scheme.surfaceContainer)
-            .border(1.dp, scheme.outlineVariant, shape)
+            .background(if (hero) scheme.primary else scheme.surfaceContainer)
+            .then(if (bento || hero) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(14.dp),
-        content = content,
-    )
+            .padding(if (bento) 18.dp else 14.dp),
+    ) {
+        val scope = this
+        if (hero) HeroColors { scope.content() } else content()
+    }
+}
+
+/**
+ * Colores encima del bloque de acción: el texto y los iconos en su color de texto, los secundarios atenuados y la
+ * acción invertida (el botón oscuro con el texto del acento). Los menús siguen con sus colores normales.
+ */
+@Composable
+internal fun HeroColors(content: @Composable () -> Unit) {
+    val s = MaterialTheme.colorScheme
+    val on = s.onPrimary
+    MaterialTheme(
+        colorScheme = s.copy(
+            primary = on,
+            onPrimary = s.primary,
+            tertiary = on,
+            onSurfaceVariant = on.copy(alpha = 0.74f),
+            outlineVariant = on.copy(alpha = 0.16f),
+            surfaceContainerHigh = on.copy(alpha = 0.12f),
+            surfaceContainerHighest = on.copy(alpha = 0.2f),
+        ),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides on) { content() }
+    }
 }
 
 /** Etiqueta pequeña en mayúsculas encima de un título. */
@@ -121,13 +155,13 @@ private fun TodayRoutineCard(
     onStartWatch: (() -> Unit)?,
     menu: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) {
-    EnfoqueCard {
+    EnfoqueCard(hero = true) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Kicker(kicker, Modifier.weight(1f))
             menu?.let { items -> CardMenu(items) }
         }
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)) {
-            Text(routine.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(routine.displayName, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             val minutes = remember(routine) { routine.estimatedMinutes() }
             if (minutes > 0) Text("≈ $minutes min", fontFamily = FigureFont, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -213,7 +247,8 @@ internal fun StartRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    // Del color del texto de alrededor: legible también sobre el bloque de acción
+                    contentColor = LocalContentColor.current,
                 ),
             ) { Icon(Icons.Default.Watch, stringResource(R.string.rd_home_start_watch)) }
         }
@@ -244,7 +279,7 @@ internal fun DoneTodayCard(done: Workout, next: Routine?, onStartNext: () -> Uni
 @Composable
 internal fun ActiveWorkoutCard(w: Workout, rest: RestState?, onOpenWorkout: () -> Unit) {
     val now = rememberNow()
-    EnfoqueCard(onClick = onOpenWorkout) {
+    EnfoqueCard(onClick = onOpenWorkout, hero = true) {
         Kicker(stringResource(R.string.enf_home_in_progress))
         Text(w.name, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(

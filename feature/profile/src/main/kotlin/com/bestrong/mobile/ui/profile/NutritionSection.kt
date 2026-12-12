@@ -2,13 +2,18 @@ package com.bestrong.mobile.ui.profile
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,7 +44,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -185,58 +193,109 @@ private fun DayHeader(day: Long, onPrev: () -> Unit, onNext: () -> Unit, onToday
     }
 }
 
-/** Lo comido el día frente al objetivo: kcal grandes y una barra por macro. */
+/**
+ * Lo comido el día frente al objetivo (rediseño Bento): un anillo con las kcal que quedan (o las que sobran), lo
+ * comido y el objetivo al lado, y debajo una tesela por macro.
+ */
 @Composable
 private fun TotalsCard(totals: Totals, target: NutritionTarget?, recommendation: Recommendation, custom: Boolean, onEditTarget: () -> Unit) {
-    Panel {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    if (target != null) {
-                        stringResource(R.string.propuesta11_kcal_of, totals.kcal.roundToInt(), target.kcal)
-                    } else {
-                        stringResource(R.string.propuesta11_kcal, totals.kcal.roundToInt())
-                    },
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
-                )
-                Text(
-                    stringResource(if (custom) R.string.propuesta11_target_custom else R.string.propuesta11_target_recommended),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Panel {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                KcalRing(totals.kcal, target?.kcal)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        if (target != null) {
+                            stringResource(R.string.propuesta11_kcal_of, totals.kcal.roundToInt(), target.kcal)
+                        } else {
+                            stringResource(R.string.propuesta11_kcal, totals.kcal.roundToInt())
+                        },
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+                    )
+                    Text(
+                        stringResource(if (custom) R.string.propuesta11_target_custom else R.string.propuesta11_target_recommended),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = onEditTarget) { Icon(Icons.Default.Edit, stringResource(R.string.propuesta11_target_edit)) }
             }
-            IconButton(onClick = onEditTarget) { Icon(Icons.Default.Edit, stringResource(R.string.propuesta11_target_edit)) }
+            if (!custom) RecommendationNote(recommendation)
         }
-        target?.let { LinearProgressIndicator(progress = { (totals.kcal / it.kcal).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth()) }
-        MacroRow(stringResource(R.string.propuesta11_protein), totals.proteinG, target?.proteinG)
-        MacroRow(stringResource(R.string.propuesta11_carbs), totals.carbsG, target?.carbsG)
-        MacroRow(stringResource(R.string.propuesta11_fat), totals.fatG, target?.fatG)
-        if (!custom) RecommendationNote(recommendation)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val tile = Modifier.weight(1f).fillMaxHeight()
+            MacroTile(stringResource(R.string.propuesta11_protein), totals.proteinG, target?.proteinG, tile)
+            MacroTile(stringResource(R.string.propuesta11_carbs), totals.carbsG, target?.carbsG, tile)
+            MacroTile(stringResource(R.string.propuesta11_fat), totals.fatG, target?.fatG, tile)
+        }
     }
 }
 
+/** Anillo de las kcal del día: lo que queda en el centro (o lo que sobra); sin objetivo, lo comido. */
 @Composable
-private fun MacroRow(label: String, grams: Double, target: Int?) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Text(
-                if (target != null) stringResource(R.string.propuesta11_grams_of, grams.roundToInt(), target) else stringResource(R.string.propuesta11_grams, grams.roundToInt()),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-            )
+private fun KcalRing(eaten: Double, target: Int?) {
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val fill = FOOD_COLOR
+    val left = target?.let { it - eaten.roundToInt() }
+    val number = when {
+        left == null -> eaten.roundToInt()
+        left >= 0 -> left
+        else -> -left
+    }
+    val label = when {
+        left == null -> stringResource(R.string.food_eaten_label)
+        left >= 0 -> stringResource(R.string.food_left_label)
+        else -> stringResource(R.string.food_over_label)
+    }
+    val spoken = "$number kcal $label"
+    Box(Modifier.size(RING_SIZE).semantics { contentDescription = spoken }, contentAlignment = Alignment.Center) {
+        val progress = target?.takeIf { it > 0 }?.let { (eaten / it).toFloat().coerceIn(0f, 1f) } ?: 0f
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            val stroke = 11.dp.toPx()
+            val inset = stroke / 2
+            val arc = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+            val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
+            val cap = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawArc(track, 0f, 360f, false, topLeft, arc, style = cap)
+            if (progress > 0f) drawArc(fill, -90f, 360f * progress, false, topLeft, arc, style = cap)
         }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$number", fontFamily = com.bestrong.mobile.ui.theme.FigureFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
+    }
+}
+
+/** Un macro en su tesela: nombre, gramos (frente al objetivo) y su barra. */
+@Composable
+private fun MacroTile(label: String, grams: Double, target: Int?, modifier: Modifier = Modifier) {
+    Panel(modifier, contentPadding = 14.dp) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            if (target != null) stringResource(R.string.propuesta11_grams_of, grams.roundToInt(), target) else stringResource(R.string.propuesta11_grams, grams.roundToInt()),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+            maxLines = 2,
+        )
         if (target != null && target > 0) {
             LinearProgressIndicator(
                 progress = { (grams / target).toFloat().coerceIn(0f, 1f) },
-                Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.tertiary,
+                Modifier.fillMaxWidth().height(6.dp).clip(androidx.compose.foundation.shape.CircleShape),
+                color = FOOD_COLOR,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                drawStopIndicator = {},
             )
         }
     }
 }
+
+/** Color de la comida en Bento (ámbar): ni la acción ni lo hecho ni los récords. */
+private val FOOD_COLOR = com.bestrong.designsystem.BeStrongPalette.Amber
+
+private val RING_SIZE = 112.dp
 
 /** Por qué no hay objetivo recomendado, o el aviso de que es orientativo. */
 @Composable

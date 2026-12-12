@@ -2,4 +2,7 @@
 <!-- Rediseño Bento: pestaña Comida en el menú. -->
 <resources>
     <string name="food_kicker">Kcal e macros do día</string>
+    <string name="food_left_label">quedan</string>
+    <string name="food_over_label">de máis</string>
+    <string name="food_eaten_label">comidas</string>
 </resources>
