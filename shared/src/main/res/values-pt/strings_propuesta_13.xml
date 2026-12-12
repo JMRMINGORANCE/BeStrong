@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposta #13: colar uma rotina como texto e descanso conforme o esforço. -->
+<resources>
+    <string name="propuesta13_paste">Colar</string>
+    <string name="propuesta13_title">Colar uma rotina</string>
+    <string name="propuesta13_body">Cola a tua rotina das notas, de uma mensagem ou de outra app: um exercício por linha, com séries × repetições e, se quiseres, o peso. Uma linha sem séries, como «Dia 1», começa outra rotina.</string>
+    <string name="propuesta13_placeholder">Dia 1\nSupino 4x8 60 kg\nElevações 3x10\nPrancha 3x30s</string>
+    <string name="propuesta13_nothing">Não encontrámos exercícios. Escreve um por linha, por exemplo «Agachamento 5x5 80 kg».</string>
+    <string name="propuesta13_new_exercise">novo exercício personalizado</string>
+    <string name="propuesta13_import">Importar</string>
+    <string name="propuesta13_default_name">Rotina importada</string>
+    <plurals name="propuesta13_import_count">
+        <item quantity="one">Importar %d rotina</item>
+        <item quantity="other">Importar %d rotinas</item>
+    </plurals>
+    <plurals name="propuesta13_imported">
+        <item quantity="one">%d rotina importada</item>
+        <item quantity="other">%d rotinas importadas</item>
+    </plurals>
+</resources>

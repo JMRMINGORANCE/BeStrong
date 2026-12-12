@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vorschlag #13: Routine als Text einfügen und Pause nach Anstrengung. -->
+<resources>
+    <string name="propuesta13_paste">Einfügen</string>
+    <string name="propuesta13_title">Routine einfügen</string>
+    <string name="propuesta13_body">Füge deine Routine aus Notizen, einer Nachricht oder einer anderen App ein: eine Übung pro Zeile, mit Sätzen × Wiederholungen und, wenn du willst, dem Gewicht. Eine Zeile ohne Sätze, wie „Tag 1“, beginnt eine neue Routine.</string>
+    <string name="propuesta13_placeholder">Tag 1\nBankdrücken 4x8 60 kg\nKlimmzüge 3x10\nPlank 3x30s</string>
+    <string name="propuesta13_nothing">Keine Übungen gefunden. Schreib eine pro Zeile, zum Beispiel „Kniebeuge 5x5 80 kg“.</string>
+    <string name="propuesta13_new_exercise">neue eigene Übung</string>
+    <string name="propuesta13_import">Importieren</string>
+    <string name="propuesta13_default_name">Importierte Routine</string>
+    <plurals name="propuesta13_import_count">
+        <item quantity="one">%d Routine importieren</item>
+        <item quantity="other">%d Routinen importieren</item>
+    </plurals>
+    <plurals name="propuesta13_imported">
+        <item quantity="one">%d Routine importiert</item>
+        <item quantity="other">%d Routinen importiert</item>
+    </plurals>
+</resources>

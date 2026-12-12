@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposition #13 : coller une routine en texte et repos selon l’effort. -->
+<resources>
+    <string name="propuesta13_paste">Coller</string>
+    <string name="propuesta13_title">Coller une routine</string>
+    <string name="propuesta13_body">Colle ta routine depuis tes notes, un message ou une autre app : un exercice par ligne, avec séries × répétitions et, si tu veux, la charge. Une ligne sans séries, comme « Jour 1 », commence une autre routine.</string>
+    <string name="propuesta13_placeholder">Jour 1\nDéveloppé couché 4x8 60 kg\nTractions 3x10\nGainage 3x30s</string>
+    <string name="propuesta13_nothing">Aucun exercice trouvé. Écris-en un par ligne, par exemple « Squat 5x5 80 kg ».</string>
+    <string name="propuesta13_new_exercise">nouvel exercice perso</string>
+    <string name="propuesta13_import">Importer</string>
+    <string name="propuesta13_default_name">Routine importée</string>
+    <plurals name="propuesta13_import_count">
+        <item quantity="one">Importer %d routine</item>
+        <item quantity="other">Importer %d routines</item>
+    </plurals>
+    <plurals name="propuesta13_imported">
+        <item quantity="one">%d routine importée</item>
+        <item quantity="other">%d routines importées</item>
+    </plurals>
+</resources>
