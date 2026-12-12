@@ -19,6 +19,7 @@ import com.bestrong.mobile.ui.components.LocalWeightUnit
 import com.bestrong.mobile.ui.components.label
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
+import com.bestrong.mobile.ui.theme.kickerCase
 
 /** Secciones de la ficha del ejercicio (Historia es la 0). */
 internal const val SECTION_TECHNIQUE = 1
@@ -29,7 +30,7 @@ internal const val SECTION_RECORDS = 2
 internal fun ExerciseHeaderSegments(exercise: Exercise, selected: Int, onSelect: (Int) -> Unit) {
     Column(Modifier.padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            "${exercise.primaryMuscle.label()} · ${exercise.equipment.label()}".uppercase(),
+            "${exercise.primaryMuscle.label()} · ${exercise.equipment.label()}".kickerCase(),
             style = KickerStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -54,7 +55,7 @@ internal fun EstimatedOneRepMax(progress: List<ExerciseProgressPoint>, factor: I
     val first = withRm.firstOrNull { it.dateEpochMs >= since }
     val change = first?.takeIf { it !== last }?.let { (last.bestOneRepMax - it.bestOneRepMax) * factor }
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.enf_lib_e1rm).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.enf_lib_e1rm).kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(unit.format(last.bestOneRepMax * factor), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, fontFamily = FigureFont)
             Text(unit.label, style = MaterialTheme.typography.titleMedium, fontFamily = FigureFont, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))

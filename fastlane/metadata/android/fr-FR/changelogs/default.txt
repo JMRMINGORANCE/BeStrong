@@ -1,6 +1,6 @@
 - Nouveau design Bento : tuiles graphite et citron vert, police Space Grotesk et menu flottant. L’ancien style reste dans les réglages.
 - Repas a son propre onglet : cherche un aliment ou scanne son code-barres et suis tes kcal et macros.
-- Pendant la séance, l’exercice en cours affiche son image en grand.
+- Séance : grande image de l’exercice et chaque série en un geste.
 - Crée ton programme avec ton matériel précis.
 - Nouveau programme de reprise après une pause ou une blessure.
 - Corrigé : l’import depuis Hevy.

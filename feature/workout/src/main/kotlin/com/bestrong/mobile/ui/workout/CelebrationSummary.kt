@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -67,6 +69,7 @@ import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
 import com.bestrong.mobile.ui.theme.LocalScreenColor
 import com.bestrong.mobile.ui.theme.enfoque
+import com.bestrong.mobile.ui.theme.kickerCase
 import com.bestrong.mobile.ui.theme.statusColors
 
 /**
@@ -107,7 +110,7 @@ fun WorkoutSummaryDialog(
                 // Etiquetas para el diario (Historial → Diario)
                 onTags?.let { set ->
                     SummaryCard {
-                        Text(stringResource(R.string.diary_tags).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.diary_tags).kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         com.bestrong.mobile.ui.components.TagEditor(w.tags, tagSuggestions + com.bestrong.mobile.ui.components.defaultTagSuggestions(), set)
                     }
                 }
@@ -136,7 +139,7 @@ private fun SummaryHeader(summary: FinishedSummary) {
     }
     // Rediseño Bento: el entreno terminado en el bloque de acción
     com.bestrong.mobile.ui.components.HeroBlock(Modifier.padding(top = 8.dp)) {
-        Text(stringResource(R.string.enf_wo_finished).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.enf_wo_finished).kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             w.name,
             style = MaterialTheme.typography.headlineLarge,
@@ -161,7 +164,10 @@ private fun GoalsAndAchievements(summary: FinishedSummary) {
     }
     summary.achievements.forEach { id ->
         com.bestrong.mobile.ui.components.achievementLabelRes(id)?.let { res ->
-            Text("🏅 " + stringResource(R.string.achievement_unlocked, stringResource(res)), fontWeight = FontWeight.Bold, color = enfoque.record)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.EmojiEvents, null, tint = enfoque.record)
+                Text(stringResource(R.string.achievement_unlocked, stringResource(res)), fontWeight = FontWeight.Bold, color = enfoque.record)
+            }
         }
     }
 }
@@ -201,10 +207,12 @@ private fun SummaryActions(onShare: () -> Unit, onDone: () -> Unit) {
             onClick = onShare,
             modifier = Modifier.weight(1f).heightIn(min = 56.dp),
             shape = RoundedCornerShape(14.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface),
         ) {
             Icon(Icons.Default.Share, null)
-            Text(stringResource(R.string.share_workout), Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+            // Hasta dos líneas: «Compartir imagen» ya no se corta en móviles estrechos o con letra grande
+            Text(stringResource(R.string.share_workout), Modifier.padding(start = 8.dp), maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
         }
         Button(
             onClick = onDone,
@@ -222,7 +230,7 @@ private fun NextTimeCard(summary: FinishedSummary, dumbbellTotal: Boolean) {
     val unit = LocalWeightUnit.current
     val w = summary.workout
     SummaryCard {
-        Text(stringResource(R.string.summary_next_time).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.summary_next_time).kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         summary.nextTime.take(6).forEach { n ->
             val arrow = when {
                 n.direction > 0 -> "▲"
@@ -279,13 +287,16 @@ private fun comparedVolume(summary: FinishedSummary): Double {
 
 @Composable
 private fun Kpi(value: String, label: String, sub: String?, up: Boolean?, modifier: Modifier) {
-    val shape = RoundedCornerShape(12.dp)
+    // Bento: tesela lisa; los demás estilos, con borde fino
+    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO
+    val shape = if (bento) MaterialTheme.shapes.large else RoundedCornerShape(12.dp)
     Column(
-        modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+        modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
+            .then(if (bento) Modifier else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape))
             .clearAndSetSemantics { contentDescription = listOfNotNull(label, value, sub).joinToString(", ") }
-            .padding(10.dp),
+            .padding(if (bento) 14.dp else 10.dp),
     ) {
-        Text(label.uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label.kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(value, fontFamily = FigureFont, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
         sub?.let {
             Text(

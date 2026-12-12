@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,6 +32,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -129,6 +131,7 @@ import com.bestrong.mobile.ui.components.spokenAs
 import com.bestrong.mobile.ui.components.uiLanguage
 import com.bestrong.mobile.ui.help.TipCard
 import com.bestrong.mobile.ui.rememberFoldPosture
+import com.bestrong.mobile.ui.theme.enfoque
 import com.bestrong.mobile.ui.theme.statusColors
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -340,6 +343,13 @@ fun ActiveWorkoutScreen(
                             RestTimerBar(r, vm::adjustRest, vm::skipRest, next = nextSetLabel(w, dumbbellTotal).takeIf { _ -> r.workoutId == null || r.workoutId == w.id })
                         }
                     }
+                }
+                // Un toque y al alcance del pulgar (también desplegado): completar la serie que toca sin buscarla
+                val upcoming = WorkoutEditor.upcomingSet(w)
+                val upcomingExercise = upcoming?.let { w.exercises.getOrNull(it.first) }
+                val listMode = rest == null && !gymMode && posture != FoldPosture.TABLETOP
+                if (listMode && upcomingExercise != null && upcomingExercise.exercise.tracking in ONE_TAP_TRACKING) {
+                    NextSetBar(nextSetLabel(w, dumbbellTotal).orEmpty()) { vm.toggleSet(upcomingExercise.id, upcoming.second.id) }
                 }
             }
         },
@@ -891,7 +901,7 @@ private fun ExerciseCard(
             // Nota fija del ejercicio (se guarda para siempre, no solo en este entreno)
             if (pinnedNote.isNotBlank()) {
                 Text(
-                    "📌 $pinnedNote",
+                    "◆ $pinnedNote",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.padding(horizontal = 12.dp).minimumInteractiveComponentSize().clickable { editPinned = true }.spokenAs(pinnedNote),
@@ -907,9 +917,9 @@ private fun ExerciseCard(
                 if (pending.isNotEmpty()) {
                     val first = s.sets.first()
                     val icon = when (s.kind) {
-                        SuggestionKind.INCREASE_WEIGHT -> "📈"
-                        SuggestionKind.DELOAD -> "🔻"
-                        else -> "💡"
+                        SuggestionKind.INCREASE_WEIGHT -> "▲"
+                        SuggestionKind.DELOAD -> "▼"
+                        else -> "→"
                     }
                     // Con «suma de las dos mancuernas», igual que en las filas
                     val chipFactor = if (we.exercise.equipment == Equipment.DUMBBELL && vm.settings.collectAsStateWithLifecycle().value.dumbbellTotal) 2 else 1
@@ -1268,3 +1278,36 @@ private fun pairFactor(exercise: com.bestrong.core.model.Exercise?, dumbbellTota
 
 /** Alto de la imagen grande del ejercicio en curso. */
 private val EXERCISE_BANNER_HEIGHT = 168.dp
+
+/** Series que se apuntan con un toque desde la barra de abajo (las de tiempo llevan su cronómetro). */
+private val ONE_TAP_TRACKING = setOf(TrackingType.WEIGHT_REPS, TrackingType.REPS_ONLY)
+
+/**
+ * Barra de abajo con la serie que toca («Hecha · Press banca · 80 kg × 8»): se completa con un toque y la vibración
+ * de confirmación, sin buscarla en la lista; abajo, donde llega el pulgar con el móvil en una mano o desplegado.
+ */
+@Composable
+private fun NextSetBar(label: String, onDone: () -> Unit) {
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val done = stringResource(R.string.enf_wo_done)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .heightIn(min = 60.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(enfoque.action)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = done) {
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                onDone()
+            }
+            .padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Icons.Default.Check, null, tint = enfoque.onAction)
+        Text(done, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = enfoque.onAction)
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = enfoque.onAction, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}

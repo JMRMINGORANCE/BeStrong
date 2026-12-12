@@ -1,6 +1,6 @@
 - New Bento design: graphite tiles with lime, Space Grotesk type and a floating menu. The previous style is still in Settings → Appearance.
 - Food has its own tab: search for a food or scan its barcode and track your kcal and macros.
-- During a workout, the current exercise shows its image in large.
+- Workouts: big exercise image and log each set with one tap.
 - Build your program with your exact equipment.
 - New back-to-training program after a break or an injury.
 - Fixed importing from Hevy.

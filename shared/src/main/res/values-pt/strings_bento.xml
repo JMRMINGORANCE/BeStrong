@@ -4,4 +4,9 @@
     <string name="food_kicker">Kcal e macros do dia</string>
     <string name="food_left_label">restam</string>
     <string name="food_over_label">a mais</string>
+    <string name="focus_type_value">Escrever %1$s</string>
+    <string name="quick_programs_title">Começa com um programa pronto</string>
+    <string name="quick_program_days">%1$d dias por semana</string>
+    <string name="quick_program_add">Adicionar programa</string>
+    <string name="week_rest_today">Objetivo cumprido: hoje, descanso</string>
 </resources>

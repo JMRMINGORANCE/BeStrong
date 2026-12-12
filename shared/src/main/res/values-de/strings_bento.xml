@@ -4,4 +4,9 @@
     <string name="food_kicker">Kalorien und Makros des Tages</string>
     <string name="food_left_label">übrig</string>
     <string name="food_over_label">zu viel</string>
+    <string name="focus_type_value">%1$s eingeben</string>
+    <string name="quick_programs_title">Starte mit einem fertigen Programm</string>
+    <string name="quick_program_days">%1$d Tage pro Woche</string>
+    <string name="quick_program_add">Programm hinzufügen</string>
+    <string name="week_rest_today">Ziel erreicht: heute Pause</string>
 </resources>

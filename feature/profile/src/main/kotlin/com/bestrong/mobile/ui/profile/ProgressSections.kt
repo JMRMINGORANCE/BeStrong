@@ -50,6 +50,7 @@ import com.bestrong.mobile.ui.components.SettingsGroup
 import com.bestrong.mobile.ui.components.SettingsNavRow
 import com.bestrong.mobile.ui.components.SettingsRow
 import com.bestrong.mobile.ui.components.formatShortDate
+import com.bestrong.mobile.ui.theme.kickerCase
 import java.time.format.DateTimeFormatter
 
 /**
@@ -213,7 +214,7 @@ internal fun FigureTile(label: String, value: String, modifier: Modifier = Modif
             .padding(horizontal = 14.dp, vertical = if (bento) 14.dp else 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(label.uppercase(), style = com.bestrong.mobile.ui.theme.KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Text(label.kickerCase(), style = com.bestrong.mobile.ui.theme.KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         androidx.compose.foundation.text.BasicText(
             value,
             style = MaterialTheme.typography.titleMedium.copy(

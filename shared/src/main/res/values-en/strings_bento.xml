@@ -4,4 +4,9 @@
     <string name="food_kicker">Today’s calories and macros</string>
     <string name="food_left_label">left</string>
     <string name="food_over_label">over</string>
+    <string name="focus_type_value">Type %1$s</string>
+    <string name="quick_programs_title">Start with a ready-made program</string>
+    <string name="quick_program_days">%1$d days a week</string>
+    <string name="quick_program_add">Add program</string>
+    <string name="week_rest_today">Goal reached: rest today</string>
 </resources>

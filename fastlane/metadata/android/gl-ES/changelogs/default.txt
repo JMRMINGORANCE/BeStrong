@@ -1,6 +1,6 @@
 - Novo deseño Bento: tarxetas grafito con lima, letra Space Grotesk e menú flotante. O estilo anterior segue en Axustes → Aparencia.
 - Comida ten lapela propia: busca o alimento ou escanea o código de barras e segue as kcal e macros.
-- No adestramento, o exercicio en curso amosa a súa imaxe en grande.
+- No adestramento: imaxe grande do exercicio e cada serie cun toque.
 - Crea o teu programa co teu material concreto.
 - Novo programa de volta tras un parón ou unha lesión.
 - Arranxada a importación desde Hevy.

@@ -1,6 +1,6 @@
 - Neues Bento-Design: Graphit-Kacheln mit Limette, Space-Grotesk-Schrift und schwebendes Menü. Der alte Stil bleibt in den Einstellungen.
 - Essen hat einen eigenen Tab: Lebensmittel suchen oder Barcode scannen, kcal und Makros verfolgen.
-- Im Training zeigt die aktuelle Übung ihr Bild groß.
+- Training: großes Übungsbild und jeder Satz mit einem Tipp.
 - Programm mit deiner genauen Ausrüstung erstellen.
 - Neues Wiedereinstiegsprogramm nach Pause oder Verletzung.
 - Behoben: Import aus Hevy.

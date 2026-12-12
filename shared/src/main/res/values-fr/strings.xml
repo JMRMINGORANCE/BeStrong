@@ -322,8 +322,8 @@
     <string name="muscle_triceps">Triceps</string>
     <string name="muscles_worked">Muscles sollicités</string>
     <plurals name="n_records">
-        <item quantity="one">🏆 %1$d record</item>
-        <item quantity="other">🏆 %1$d records</item>
+        <item quantity="one">★ %1$d record</item>
+        <item quantity="other">★ %1$d records</item>
     </plurals>
     <plurals name="n_reps">
         <item quantity="one">%1$d rep</item>
@@ -346,7 +346,7 @@
     <string name="nav_train">Entraîner</string>
     <string name="new_exercise">Nouvel exercice</string>
     <string name="new_measurement">Nouvelle mesure</string>
-    <string name="new_records">🏆 Nouveaux records</string>
+    <string name="new_records">★ Nouveaux records</string>
     <string name="next">Suivant</string>
     <string name="no_data_body">Termine des séries de cet exercice pour voir ta progression.</string>
     <string name="no_data_title">Pas encore de données</string>
@@ -690,7 +690,7 @@
 • Glossaire, FAQ et tutoriel</string>
     <string name="widget_description">Série de jours, entraînements de la semaine et accès rapide à tes routines</string>
     <string name="widget_start">Lancer %1$s</string>
-    <string name="widget_streak">🔥 %1$d sem.</string>
+    <string name="widget_streak">%1$d sem.</string>
     <plurals name="widget_week">
         <item quantity="one">%1$d entraînement cette semaine</item>
         <item quantity="other">%1$d entraînements cette semaine</item>
@@ -811,8 +811,8 @@
     <string name="muscle_trend_hint">Séries efficaces par semaine (secondaires pour moitié). Recommandé : %1$d–%2$d.</string>
     <string name="stat_average_workout">Séance moyenne : %1$s · %2$d séries · %3$s</string>
     <plurals name="weekly_goal_reached">
-        <item quantity="one">🎯 Objectif hebdomadaire atteint ! (%1$d jour)</item>
-        <item quantity="other">🎯 Objectif hebdomadaire atteint ! (%1$d jours)</item>
+        <item quantity="one">Objectif hebdomadaire atteint ! (%1$d jour)</item>
+        <item quantity="other">Objectif hebdomadaire atteint ! (%1$d jours)</item>
     </plurals>
     <string name="tool_share_week">Partager la semaine (texte pour ton coach)</string>
     <string name="share_week_title">Mes séances des 7 derniers jours (BeStrong)</string>
@@ -834,8 +834,8 @@
     <string name="notif_progress_eta">%1$d/%2$d séries · ≈ %3$d min, fin %4$s</string>
     <string name="rest_use_real_done">Routine mise à jour : repos de %1$s</string>
     <plurals name="record_hint">
-        <item quantity="one">🏆 %1$d rep à %2$s = record</item>
-        <item quantity="other">🏆 %1$d reps à %2$s = record</item>
+        <item quantity="one">★ %1$d rep à %2$s = record</item>
+        <item quantity="other">★ %1$d reps à %2$s = record</item>
     </plurals>
     <string name="share_as_text">Partager en texte</string>
     <string name="routine_muscles_title">Séries par muscle</string>
@@ -848,7 +848,7 @@
     <string name="year_title">Ton année %1$d</string>
     <string name="year_volume">Volume total : %1$s</string>
     <string name="year_top_muscle">Muscle le plus travaillé : %1$s</string>
-    <string name="year_gain">📈 %1$s : 1RM %2$s → %3$s</string>
+    <string name="year_gain">▲ %1$s : 1RM %2$s → %3$s</string>
     <plurals name="year_streak">
         <item quantity="one">meilleure série : %1$d semaine</item>
         <item quantity="other">meilleure série : %1$d semaines</item>
@@ -869,8 +869,8 @@
         <item quantity="other">%1$d jours</item>
     </plurals>
     <plurals name="year_records_n">
-        <item quantity="one">🏆 %1$d record</item>
-        <item quantity="other">🏆 %1$d records</item>
+        <item quantity="one">★ %1$d record</item>
+        <item quantity="other">★ %1$d records</item>
     </plurals>
     <string name="routine_not_found">Cette routine n\'existe plus</string>
     <string name="export_failed">Impossible d\'exporter</string>
@@ -881,10 +881,10 @@
     <string name="goal_set">Fixer un objectif</string>
     <string name="goal_hint">Fixe un objectif de 1RM (ex. 100) pour voir ce qui te manque et quand tu l\'atteindrais à ce rythme.</string>
     <string name="goal_field">1RM visé (%1$s)</string>
-    <string name="goal_reached">🎯 Objectif de %1$s atteint !</string>
+    <string name="goal_reached">Objectif de %1$s atteint !</string>
     <string name="rpe_trend_title">Effort (RPE moyen par séance)</string>
     <string name="rpe_trend_rising">⚠ C\'est de plus en plus dur sans progrès du 1RM : peut-être de la fatigue. Envisage une semaine de décharge.</string>
-    <string name="goal_reached_live">🎯 %1$s : objectif de %2$s atteint !</string>
+    <string name="goal_reached_live">%1$s : objectif de %2$s atteint !</string>
     <string name="goal_remove">Retirer l\'objectif</string>
     <string name="chart_summary">Graphique : de %1$s (%2$s) à %3$s (%4$s), max %5$s, %6$s</string>
     <string name="chart_trend_up">en hausse</string>
@@ -892,7 +892,7 @@
     <string name="chart_trend_flat">stable</string>
     <string name="weight_goal_title">Poids cible</string>
     <string name="weight_goal_none">Pas de poids cible</string>
-    <string name="weight_goal_reached">🎯 Poids cible de %1$s atteint</string>
+    <string name="weight_goal_reached">Poids cible de %1$s atteint</string>
     <string name="weight_goal_left">Encore %1$s pour %2$s</string>
     <string name="weight_goal_eta">Encore %1$s pour %2$s · à ce rythme, vers le %3$s</string>
     <string name="goal_field_reps">Répétitions en une série</string>
@@ -952,7 +952,7 @@
     <string name="enter_weight_first">Indique d\'abord le poids de la série</string>
     <string name="gym_collars">Colliers, les deux (%1$s)</string>
     <string name="target_rpe">RPE visé :</string>
-    <string name="target_rpe_line">🎯 RPE visé %1$s sur les séries de travail</string>
+    <string name="target_rpe_line">RPE visé %1$s sur les séries de travail</string>
     <string name="waist_goal_title">Tour de taille visé (cm)</string>
     <string name="waist_goal_none">Pas d’objectif de tour de taille</string>
     <string name="waist_goal_reached">Objectif de tour de taille (%1$s cm) atteint 🎉</string>

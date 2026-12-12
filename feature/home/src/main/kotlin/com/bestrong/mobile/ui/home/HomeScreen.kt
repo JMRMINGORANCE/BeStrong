@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -27,7 +26,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -36,10 +34,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -176,7 +172,16 @@ fun HomeScreen(
                     RoutineSearchField(routines.size, routineQuery, nothingShown = shownRoutines.isEmpty()) { routineQuery = it }
                 }
             }
-            if (routines.none { !it.archived }) item(span = full) { NoRoutines(onPrograms = { showPrograms = true }, onNew = { onEditRoutine(null) }) }
+            if (routines.none { !it.archived }) {
+                item(span = full) {
+                    NoRoutines(
+                        quick = remember { QUICK_PROGRAM_IDS.mapNotNull { id -> vm.programs.firstOrNull { it.id == id } } },
+                        onQuick = vm::addProgram,
+                        onPrograms = { showPrograms = true },
+                        onNew = { onEditRoutine(null) },
+                    )
+                }
+            }
             // Buscando, todo abierto (también las archivadas, cuya clave en el conjunto significa «abierta»), y
             // tocar una cabecera no cambia las carpetas de verdad
             routineItems(
@@ -255,32 +260,42 @@ private fun ActionTile(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     }
 }
 
-/** Sin rutinas: la ilustración de la bienvenida y los dos caminos para empezar. */
+/**
+ * Sin rutinas (rediseño Bento): tres programas listos para empezar con un toque (los más elegidos) y, debajo, ver
+ * todos o crear una rutina desde cero. Antes, una ilustración ocupaba media pantalla.
+ */
 @Composable
-private fun NoRoutines(onPrograms: () -> Unit, onNew: () -> Unit) {
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 24.dp) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().wrapContentWidth().widthIn(max = 480.dp)) {
-            com.bestrong.mobile.ui.help.BrandIllustration(
-                Icons.Default.CalendarMonth,
-                listOf(Icons.Default.Repeat, Icons.Default.Star, Icons.Default.Today),
-                MaterialTheme.colorScheme.secondary,
-                Modifier.size(140.dp),
-                animated = false,
-            )
-            Text(
-                stringResource(R.string.home_no_routines),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            Button(onClick = onPrograms, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Icon(Icons.Default.Star, null)
-                Text(stringResource(R.string.home_browse_programs), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+private fun NoRoutines(quick: List<com.bestrong.core.library.TrainingProgram>, onQuick: (com.bestrong.core.library.TrainingProgram) -> Unit, onPrograms: () -> Unit, onNew: () -> Unit) {
+    val language = com.bestrong.mobile.ui.components.appLanguage()
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.home_no_routines), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.quick_programs_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        quick.forEach { program ->
+            Row(
+                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(R.string.quick_program_add)) { onQuick(program) }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(program.name(language), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.quick_program_days, program.daysPerWeek), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.onPrimary)
+                }
             }
-            OutlinedButton(onClick = onNew, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.home_new_routine)) }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick = onPrograms, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.home_browse_programs), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            OutlinedButton(onClick = onNew, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.home_new_routine), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
         }
     }
 }
+
+/** Los programas que se ofrecen sin rutinas: los más elegidos para 3, 4 y 6 días. */
+private val QUICK_PROGRAM_IDS = listOf("full_body_3", "upper_lower_4", "ppl_6")
 
 /** Cabecera de la sección de rutinas: «Rutinas», y a la derecha Buscar y Nueva (sin rutinas ya está el botón grande). */
 @Composable
@@ -555,9 +570,10 @@ private fun GymChip(vm: HomeViewModel) {
     if (settings.gyms.size < 2 || active != null) return
     var open by remember { mutableStateOf(false) }
     TextButton(onClick = { open = true }, modifier = Modifier.widthIn(max = GYM_CHIP_MAX_WIDTH)) {
-        // Con letra grande sobra el emoji: se deja sitio al nombre
+        // Con letra grande sobra el icono: se deja sitio al nombre
         val big = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
-        Text((if (big) "" else "🏋️ ") + settings.activeGym.name, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        if (!big) Icon(Icons.Default.FitnessCenter, null, Modifier.padding(end = 6.dp).size(18.dp))
+        Text(settings.activeGym.name, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
     if (open) com.bestrong.mobile.ui.components.GymPickerDialog(settings.gyms, settings.activeGym.id, vm::setActiveGym) { open = false }
 }

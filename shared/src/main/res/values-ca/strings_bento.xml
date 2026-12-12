@@ -4,4 +4,9 @@
     <string name="food_kicker">Kcal i macros del dia</string>
     <string name="food_left_label">queden</string>
     <string name="food_over_label">de més</string>
+    <string name="focus_type_value">Escriure %1$s</string>
+    <string name="quick_programs_title">Comença amb un programa fet</string>
+    <string name="quick_program_days">%1$d dies a la setmana</string>
+    <string name="quick_program_add">Afegir programa</string>
+    <string name="week_rest_today">Objectiu complert: avui, descans</string>
 </resources>

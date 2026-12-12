@@ -63,6 +63,7 @@ import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
 import com.bestrong.mobile.ui.theme.LocalAppearance
 import com.bestrong.mobile.ui.theme.enfoque
+import com.bestrong.mobile.ui.theme.kickerCase
 
 /**
  * Tarjeta de «Enfoque»: superficie lisa y esquinas suaves, sin degradados. En Bento es una tesela (más redonda y sin
@@ -91,7 +92,7 @@ internal fun EnfoqueCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? =
 /** Etiqueta pequeña en mayúsculas encima de un título. */
 @Composable
 internal fun Kicker(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), modifier, style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text.kickerCase(), modifier, style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Minutos que se tarda, más o menos, en una rutina (series × 40 s + descansos). */

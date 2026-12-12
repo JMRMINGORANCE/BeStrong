@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
+import com.bestrong.mobile.ui.theme.kickerCase
 
 /**
  * Cabecera de las pestañas de «Enfoque»: una etiqueta pequeña encima («MARTES 3 NOV»), el título grande y, a la
@@ -50,7 +51,7 @@ fun EnfoqueHeader(
 ) {
     Row(modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f)) {
-            Text(kicker.uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(kicker.kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 title,
                 style = MaterialTheme.typography.headlineMedium,

@@ -1,6 +1,6 @@
 - Novo design Bento: blocos grafite com lima, letra Space Grotesk e menu flutuante. O estilo anterior continua nas Definições.
 - Comida tem separador próprio: procura o alimento ou lê o código de barras e acompanha as kcal e macros.
-- No treino, o exercício em curso mostra a imagem em grande.
+- No treino: imagem grande do exercício e cada série com um toque.
 - Cria o teu programa com o teu material concreto.
 - Novo programa de regresso após uma pausa ou uma lesão.
 - Corrigida a importação do Hevy.

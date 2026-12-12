@@ -322,8 +322,8 @@
     <string name="muscle_triceps">Triceps</string>
     <string name="muscles_worked">Muscles worked</string>
     <plurals name="n_records">
-        <item quantity="one">🏆 %1$d record</item>
-        <item quantity="other">🏆 %1$d records</item>
+        <item quantity="one">★ %1$d record</item>
+        <item quantity="other">★ %1$d records</item>
     </plurals>
     <plurals name="n_reps">
         <item quantity="one">%1$d rep</item>
@@ -346,7 +346,7 @@
     <string name="nav_train">Train</string>
     <string name="new_exercise">New exercise</string>
     <string name="new_measurement">New measurement</string>
-    <string name="new_records">🏆 New records</string>
+    <string name="new_records">★ New records</string>
     <string name="next">Next</string>
     <string name="no_data_body">Complete sets of this exercise to see your progress.</string>
     <string name="no_data_title">No data yet</string>
@@ -690,7 +690,7 @@
 • Glossary, FAQ and tutorial</string>
     <string name="widget_description">Streak, weekly workouts and quick access to your routines</string>
     <string name="widget_start">Start %1$s</string>
-    <string name="widget_streak">🔥 %1$d wk</string>
+    <string name="widget_streak">%1$d wk</string>
     <plurals name="widget_week">
         <item quantity="one">%1$d workout this week</item>
         <item quantity="other">%1$d workouts this week</item>
@@ -811,8 +811,8 @@
     <string name="muscle_trend_hint">Effective sets per week (secondary muscles count half). Recommended: %1$d–%2$d.</string>
     <string name="stat_average_workout">Average workout: %1$s · %2$d sets · %3$s</string>
     <plurals name="weekly_goal_reached">
-        <item quantity="one">🎯 Weekly goal reached! (%1$d day)</item>
-        <item quantity="other">🎯 Weekly goal reached! (%1$d days)</item>
+        <item quantity="one">Weekly goal reached! (%1$d day)</item>
+        <item quantity="other">Weekly goal reached! (%1$d days)</item>
     </plurals>
     <string name="tool_share_week">Share the week (text for your coach)</string>
     <string name="share_week_title">My workouts from the last 7 days (BeStrong)</string>
@@ -834,8 +834,8 @@
     <string name="notif_progress_eta">%1$d/%2$d sets · ≈ %3$d min, done %4$s</string>
     <string name="rest_use_real_done">Routine updated: %1$s rest</string>
     <plurals name="record_hint">
-        <item quantity="one">🏆 %1$d rep at %2$s = new record</item>
-        <item quantity="other">🏆 %1$d reps at %2$s = new record</item>
+        <item quantity="one">★ %1$d rep at %2$s = new record</item>
+        <item quantity="other">★ %1$d reps at %2$s = new record</item>
     </plurals>
     <string name="share_as_text">Share as text</string>
     <string name="routine_muscles_title">Sets per muscle</string>
@@ -848,7 +848,7 @@
     <string name="year_title">Your %1$d</string>
     <string name="year_volume">Total volume: %1$s</string>
     <string name="year_top_muscle">Most trained muscle: %1$s</string>
-    <string name="year_gain">📈 %1$s: 1RM %2$s → %3$s</string>
+    <string name="year_gain">▲ %1$s: 1RM %2$s → %3$s</string>
     <plurals name="year_streak">
         <item quantity="one">best streak: %1$d week</item>
         <item quantity="other">best streak: %1$d weeks</item>
@@ -869,8 +869,8 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <plurals name="year_records_n">
-        <item quantity="one">🏆 %1$d record</item>
-        <item quantity="other">🏆 %1$d records</item>
+        <item quantity="one">★ %1$d record</item>
+        <item quantity="other">★ %1$d records</item>
     </plurals>
     <string name="routine_not_found">That routine no longer exists</string>
     <string name="export_failed">Couldn\'t export</string>
@@ -881,10 +881,10 @@
     <string name="goal_set">Set goal</string>
     <string name="goal_hint">Set a 1RM target (e.g. 100) to see how far you are and when you\'d get there at this pace.</string>
     <string name="goal_field">Target 1RM (%1$s)</string>
-    <string name="goal_reached">🎯 %1$s goal reached!</string>
+    <string name="goal_reached">%1$s goal reached!</string>
     <string name="rpe_trend_title">Effort (average RPE per session)</string>
     <string name="rpe_trend_rising">⚠ It\'s getting harder without your 1RM going up: possibly fatigue. Consider a deload week.</string>
-    <string name="goal_reached_live">🎯 %1$s: %2$s goal reached!</string>
+    <string name="goal_reached_live">%1$s: %2$s goal reached!</string>
     <string name="goal_remove">Remove goal</string>
     <string name="chart_summary">Chart: from %1$s (%2$s) to %3$s (%4$s), max %5$s, %6$s</string>
     <string name="chart_trend_up">going up</string>
@@ -892,7 +892,7 @@
     <string name="chart_trend_flat">steady</string>
     <string name="weight_goal_title">Target weight</string>
     <string name="weight_goal_none">No target weight</string>
-    <string name="weight_goal_reached">🎯 Target weight of %1$s reached</string>
+    <string name="weight_goal_reached">Target weight of %1$s reached</string>
     <string name="weight_goal_left">%1$s to go to %2$s</string>
     <string name="weight_goal_eta">%1$s to go to %2$s · at this pace, around %3$s</string>
     <string name="goal_field_reps">Reps in one set</string>
@@ -952,7 +952,7 @@
     <string name="enter_weight_first">Enter the set\'s weight first</string>
     <string name="gym_collars">Collars, both (%1$s)</string>
     <string name="target_rpe">Target RPE:</string>
-    <string name="target_rpe_line">🎯 Target RPE %1$s on working sets</string>
+    <string name="target_rpe_line">Target RPE %1$s on working sets</string>
     <string name="waist_goal_title">Waist goal (cm)</string>
     <string name="waist_goal_none">No waist goal</string>
     <string name="waist_goal_reached">Waist goal (%1$s cm) reached 🎉</string>

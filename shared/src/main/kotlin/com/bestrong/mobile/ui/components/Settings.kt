@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.bestrong.mobile.shared.R
+import com.bestrong.mobile.ui.theme.kickerCase
 
 /*
  * Piezas de los Ajustes: grupos con título, filas con su icono de color, interruptores y opciones en chips. Todas las
@@ -79,7 +80,7 @@ fun SettingsGroup(title: String?, modifier: Modifier = Modifier, footer: String?
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         title?.let {
             Text(
-                it.uppercase(),
+                it.kickerCase(),
                 Modifier.padding(start = 4.dp).semantics { heading() },
                 style = com.bestrong.mobile.ui.theme.KickerStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

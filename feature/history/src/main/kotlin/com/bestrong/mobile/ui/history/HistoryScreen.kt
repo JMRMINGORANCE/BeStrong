@@ -92,6 +92,7 @@ import com.bestrong.mobile.ui.components.formatDate
 import com.bestrong.mobile.ui.components.formatShortDate
 import com.bestrong.mobile.ui.components.label
 import com.bestrong.mobile.ui.components.spokenAs
+import com.bestrong.mobile.ui.theme.kickerCase
 import com.bestrong.mobile.ui.workout.describeSet
 import com.bestrong.mobile.ui.workout.setRemark
 import kotlinx.coroutines.launch
@@ -324,7 +325,7 @@ private fun WorkoutCard(w: Workout, records: Int, modifier: Modifier = Modifier)
             ) {
                 Text("${date.dayOfMonth}", style = MaterialTheme.typography.titleLarge, fontFamily = com.bestrong.mobile.ui.theme.FigureFont, fontWeight = FontWeight.Bold)
                 Text(
-                    date.month.getDisplayName(java.time.format.TextStyle.SHORT, androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).uppercase(),
+                    date.month.getDisplayName(java.time.format.TextStyle.SHORT, androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).kickerCase(),
                     style = com.bestrong.mobile.ui.theme.KickerStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -697,7 +698,12 @@ private fun GymFilterRow(vm: HistoryViewModel) {
     if (shown.size < 2 && selected == null) return
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         shown.forEach { g ->
-            FilterChip(selected = selected == g, onClick = { vm.gymFilter.value = if (selected == g) null else g }, label = { Text("🏋️ $g", Modifier.spokenAs(g)) })
+            FilterChip(
+                selected = selected == g,
+                onClick = { vm.gymFilter.value = if (selected == g) null else g },
+                label = { Text(g) },
+                leadingIcon = { Icon(Icons.Default.FitnessCenter, null, Modifier.size(18.dp)) },
+            )
         }
     }
 }
@@ -719,14 +725,14 @@ private fun RoutineFilterRow(vm: HistoryViewModel) {
     }
 }
 
-/** «🏋️ Hotel» (con varios gimnasios): tocarlo deja corregir dónde se hizo (p. ej. si se guardó con otro activo). */
+/** «◆ Hotel» (con varios gimnasios): tocarlo deja corregir dónde se hizo (p. ej. si se guardó con otro activo). */
 @Composable
 private fun WorkoutGymLine(w: Workout, vm: HistoryViewModel) {
     val gyms by vm.gymProfileNames.collectAsStateWithLifecycle()
     if (w.gymName == null && gyms.size < 2) return
     var picking by remember(w.id) { mutableStateOf(false) }
     Text(
-        "🏋️ " + (w.gymName ?: stringResource(R.string.history_gym_unknown)),
+        "◆ " + (w.gymName ?: stringResource(R.string.history_gym_unknown)),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         // Zona de toque de 48 dp: la línea sola mide unos 16

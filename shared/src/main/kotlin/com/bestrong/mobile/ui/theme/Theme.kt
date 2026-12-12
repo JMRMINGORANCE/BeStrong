@@ -69,11 +69,19 @@ val FigureFont: FontFamily
     @Composable @ReadOnlyComposable
     get() = styleBodyFont(LocalAppearance.current.style)?.takeIf { LocalAppearance.current.font == AppFont.SYSTEM } ?: FontFamily.Monospace
 
+/**
+ * Mayúsculas de las etiquetas pequeñas: en Bento se dejan como están escritas (en minúscula gris leen mejor); en los
+ * demás estilos, en mayúsculas con aire.
+ */
+@Composable
+@ReadOnlyComposable
+fun String.kickerCase(): String = if (LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO) this else uppercase()
+
 /** Etiqueta pequeña en mayúsculas con aire («HOY TOCA · SEMANA 2»), en la letra de las cifras. */
 val KickerStyle: TextStyle
     @Composable @ReadOnlyComposable
     get() = if (LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO) {
-        TextStyle(fontFamily = FigureFont, fontWeight = FontWeight.Medium, fontSize = 11.sp, letterSpacing = 1.sp)
+        TextStyle(fontFamily = FigureFont, fontWeight = FontWeight.Medium, fontSize = 12.sp, letterSpacing = 0.2.sp)
     } else {
         TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 2.sp)
     }

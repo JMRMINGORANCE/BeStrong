@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -62,7 +63,6 @@ import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.LocalWeightUnit
 import com.bestrong.mobile.ui.components.displayName
 import com.bestrong.mobile.ui.components.label
-import com.bestrong.mobile.ui.components.spokenAs
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.enfoque
 import java.time.DayOfWeek
@@ -87,6 +87,15 @@ fun WeekStrip(week: WeekProgress, canChangeGoal: Boolean, onGoalChange: (Int) ->
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     DayOfWeek.entries.forEach { d -> DayCircle(d, week, locale) }
+                }
+                // Objetivo cumplido: no entrenar hoy no es un fallo, es el descanso que toca
+                if (week.trainedDays.size >= week.goal && week.today !in week.trainedDays) {
+                    Text(
+                        stringResource(R.string.week_rest_today),
+                        Modifier.padding(top = 8.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = enfoque.done,
+                    )
                 }
             }
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -213,7 +222,10 @@ private fun CardioWeekProgress(week: HomeViewModel.CardioWeek) {
         goalKm != null -> stringResource(R.string.cardio_week_goal, com.bestrong.core.util.formatKmLike(km, goalKm), com.bestrong.core.util.formatGoalKm(goalKm)) to (km / goalKm).toFloat()
         else -> stringResource(R.string.cardio_week, "%.1f".format(km)) to null
     }
-    Text("🏃 $text", Modifier.spokenAs(text), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.DirectionsRun, null, Modifier.size(18.dp), tint = enfoque.action)
+        Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+    }
     progress?.let { p -> LinearProgressIndicator(progress = { p.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth()) }
     val extra = listOfNotNull(
         stringResource(R.string.cardio_streak, week.streak).takeIf { week.streak >= 2 },

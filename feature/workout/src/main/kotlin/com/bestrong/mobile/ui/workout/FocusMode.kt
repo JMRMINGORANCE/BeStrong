@@ -33,13 +33,16 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -68,6 +71,7 @@ import com.bestrong.mobile.ui.components.displayName
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
 import com.bestrong.mobile.ui.theme.enfoque
+import com.bestrong.mobile.ui.theme.kickerCase
 import com.bestrong.mobile.ui.theme.statusColors
 
 /**
@@ -131,7 +135,7 @@ internal fun FocusSetView(
             SetValues(we, set, vm, inputs)
             SetChips(we.sets, set.id, we.exercise, pairFactor(we.exercise, inputs.dumbbellTotal)) { picked = it }
         }
-        DoneFooter(we, set, vm, onShowList) { picked = null }
+        DoneFooter(we, set, vm, pairFactor(we.exercise, inputs.dumbbellTotal), onShowList) { picked = null }
     }
 }
 
@@ -148,7 +152,7 @@ private fun SetHeader(we: WorkoutExercise, set: WorkoutSet, pinnedNote: String?)
         Modifier.padding(top = 8.dp).fillMaxWidth().height(FOCUS_IMAGE_HEIGHT).clip(MaterialTheme.shapes.large),
     )
     Text(
-        stringResource(R.string.enf_wo_set_of, setIndex + 1, we.sets.size).uppercase(),
+        stringResource(R.string.enf_wo_set_of, setIndex + 1, we.sets.size).kickerCase(),
         style = KickerStyle,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp),
@@ -191,13 +195,32 @@ internal fun GymChip(text: String, modifier: Modifier = Modifier) {
 private fun SetValues(we: WorkoutExercise, set: WorkoutSet, vm: ActiveWorkoutViewModel, inputs: GymInputs) {
     val unit = LocalWeightUnit.current
     val factor = pairFactor(we.exercise, inputs.dumbbellTotal)
+    // Tocar el número abre el teclado numérico para escribirlo de golpe (los ± siguen para ajustes pequeños)
+    var typing by remember(set.id) { mutableStateOf<TypedField?>(null) }
+    typing?.let { field ->
+        val weight = field == TypedField.WEIGHT
+        ValueInputDialog(
+            label = if (weight) unit.label else stringResource(R.string.rd_reps),
+            initial = if (weight) unit.format(set.weightKg * factor) else "${set.reps}",
+            decimal = weight,
+            onSave = { text ->
+                if (weight) {
+                    unit.parseToKg(text)?.let { kg -> vm.updateSet(we.id, set.id, weightKg = (kg / factor).coerceAtLeast(0.0)) }
+                } else {
+                    text.trim().toIntOrNull()?.let { r -> vm.updateSet(we.id, set.id, reps = r.coerceAtLeast(0)) }
+                }
+                typing = null
+            },
+            onDismiss = { typing = null },
+        )
+    }
     when (we.exercise.tracking) {
         TrackingType.WEIGHT_REPS, TrackingType.REPS_ONLY -> {
             if (we.exercise.tracking == TrackingType.WEIGHT_REPS) {
-                BigValue(unit.format(set.weightKg * factor), unit.label, { vm.stepWeight(we.id, set.id, -1) }, { vm.stepWeight(we.id, set.id, 1) })
+                BigValue(unit.format(set.weightKg * factor), unit.label, { vm.stepWeight(we.id, set.id, -1) }, { vm.stepWeight(we.id, set.id, 1) }) { typing = TypedField.WEIGHT }
                 GymDivider()
             }
-            BigValue("${set.reps}", stringResource(R.string.rd_reps), { vm.stepReps(we.id, set.id, -1) }, { vm.stepReps(we.id, set.id, 1) })
+            BigValue("${set.reps}", stringResource(R.string.rd_reps), { vm.stepReps(we.id, set.id, -1) }, { vm.stepReps(we.id, set.id, 1) }) { typing = TypedField.REPS }
             val setIndex = we.sets.indexOfFirst { it.id == set.id }
             val prev = WorkoutEditor.previousMatch(we.sets, setIndex, inputs.previous(we.exercise.id))
             PreviousLine(prev, set, we, factor, inputs.bestOneRepMax(we.exercise.id)) { p -> vm.updateSet(we.id, set.id, weightKg = p.weightKg, reps = p.reps) }
@@ -213,10 +236,14 @@ private fun GymDivider() {
 
 /** Número enorme en el centro con − y + circulares a los lados. */
 @Composable
-private fun BigValue(value: String, label: String, onMinus: () -> Unit, onPlus: () -> Unit) {
+private fun BigValue(value: String, label: String, onMinus: () -> Unit, onPlus: () -> Unit, onType: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         StepButton(Icons.Default.Remove, stringResource(R.string.rd_focus_less, label), onMinus)
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        val typeLabel = stringResource(R.string.focus_type_value, label)
+        Column(
+            Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClickLabel = typeLabel, onClick = onType),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             BasicText(
                 value,
                 style = MaterialTheme.typography.displayLarge.copy(
@@ -293,7 +320,7 @@ private fun RecordChip(set: WorkoutSet, bestOneRepMax: Double) {
 
 /** El botón enorme «Hecha» y, debajo, el acceso a todas las series. */
 @Composable
-private fun DoneFooter(we: WorkoutExercise, set: WorkoutSet, vm: ActiveWorkoutViewModel, onShowList: () -> Unit, onDone: () -> Unit) {
+private fun DoneFooter(we: WorkoutExercise, set: WorkoutSet, vm: ActiveWorkoutViewModel, factor: Int, onShowList: () -> Unit, onDone: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val doneLabel = stringResource(if (set.completed) R.string.enf_wo_undo else R.string.enf_wo_done)
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -312,10 +339,16 @@ private fun DoneFooter(we: WorkoutExercise, set: WorkoutSet, vm: ActiveWorkoutVi
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!set.completed) Icon(Icons.Default.Check, null, tint = fg, modifier = Modifier.size(30.dp))
-            Text(doneLabel, color = fg, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
+            Column(Modifier.padding(start = 10.dp)) {
+                Text(doneLabel, color = fg, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                // Lo que se va a apuntar, para confirmarlo de un vistazo antes del toque
+                if (!set.completed && we.exercise.tracking == TrackingType.WEIGHT_REPS) {
+                    Text("${LocalWeightUnit.current.format(set.weightKg * factor, withUnit = true)} × ${set.reps}", color = fg, style = MaterialTheme.typography.labelLarge, fontFamily = FigureFont)
+                }
+            }
         }
         TextButton(onClick = onShowList) {
-            Text("↔ " + stringResource(R.string.enf_wo_all_sets).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("↔ " + stringResource(R.string.enf_wo_all_sets).kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -371,3 +404,34 @@ private const val SWIPE_PX = 120f
 
 /** Alto de la imagen del ejercicio en el modo enfoque. */
 private val FOCUS_IMAGE_HEIGHT = 140.dp
+
+/** El número que se está escribiendo en el modo enfoque. */
+private enum class TypedField { WEIGHT, REPS }
+
+/** Escribir el peso o las reps con el teclado numérico (se abre con el foco puesto). */
+@Composable
+private fun ValueInputDialog(label: String, initial: String, decimal: Boolean, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(initial, androidx.compose.ui.text.TextRange(0, initial.length))) }
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(label) },
+        text = {
+            androidx.compose.material3.OutlinedTextField(
+                text,
+                { text = it },
+                singleLine = true,
+                textStyle = MaterialTheme.typography.headlineMedium.copy(fontFamily = FigureFont, fontWeight = FontWeight.Bold),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = if (decimal) androidx.compose.ui.text.input.KeyboardType.Decimal else androidx.compose.ui.text.input.KeyboardType.Number,
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { onSave(text.text) }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            )
+        },
+        confirmButton = { androidx.compose.material3.Button(onClick = { onSave(text.text) }) { Text(stringResource(R.string.action_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
