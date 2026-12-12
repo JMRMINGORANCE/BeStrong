@@ -12,6 +12,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,7 +33,7 @@ import com.bestrong.mobile.ui.components.displayName
 fun PasteRoutineDialog(vm: HomeViewModel, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val parsed = remember(text) { if (text.isBlank()) emptyList() else vm.parseRoutineText(text) }
-    val unit = vm.settings.value.unit
+    val unit = vm.settings.collectAsState().value.unit
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.propuesta13_title)) },
