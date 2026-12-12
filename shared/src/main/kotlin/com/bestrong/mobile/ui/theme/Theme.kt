@@ -61,11 +61,22 @@ val enfoque: EnfoqueColors
     @Composable @ReadOnlyComposable
     get() = MaterialTheme.colorScheme.let { EnfoqueColors(it.primary, it.onPrimary, it.tertiary, it.secondary, it.onSecondary) }
 
-/** Letra de las cifras (peso, reps, tiempos): monoespaciada y tabular, para que no bailen al cambiar. */
-val FigureFont: FontFamily = FontFamily.Monospace
+/**
+ * Letra de las cifras (peso, reps, tiempos): monoespaciada, para que no bailen al cambiar. En Bento, la del estilo
+ * (Space Grotesk), que es parte de su carácter.
+ */
+val FigureFont: FontFamily
+    @Composable @ReadOnlyComposable
+    get() = styleBodyFont(LocalAppearance.current.style)?.takeIf { LocalAppearance.current.font == AppFont.SYSTEM } ?: FontFamily.Monospace
 
 /** Etiqueta pequeña en mayúsculas con aire («HOY TOCA · SEMANA 2»), en la letra de las cifras. */
-val KickerStyle: TextStyle = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 2.sp)
+val KickerStyle: TextStyle
+    @Composable @ReadOnlyComposable
+    get() = if (LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO) {
+        TextStyle(fontFamily = FigureFont, fontWeight = FontWeight.Medium, fontSize = 11.sp, letterSpacing = 1.sp)
+    } else {
+        TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 2.sp)
+    }
 
 val LocalAppearance = staticCompositionLocalOf { Appearance() }
 
@@ -177,7 +188,9 @@ fun BeStrongTheme(appearance: Appearance = Appearance(), content: @Composable ()
         MaterialTheme(
             colorScheme = scheme.copy(background = Color.Transparent, surface = Color.Transparent),
             // La letra accesible (si se eligió) manda sobre la del estilo
-            typography = beStrongTypography().withDisplayFont(if (family == null) styleDisplayFont(appearance.style) else null).withFont(family),
+            typography = beStrongTypography()
+                .withDisplayFont(if (family == null) styleDisplayFont(appearance.style) else null)
+                .withFont(family ?: styleBodyFont(appearance.style)),
             shapes = styleShapes(appearance.style),
         ) {
             ScreenBackdrop { content() }

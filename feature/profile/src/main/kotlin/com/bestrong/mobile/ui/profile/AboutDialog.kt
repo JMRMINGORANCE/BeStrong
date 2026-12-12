@@ -30,6 +30,7 @@ private val OPEN_SOURCE = listOf(
     "ZXing" to "Apache 2.0",
     "Atkinson Hyperlegible (Braille Institute)" to "SIL Open Font License 1.1",
     "OpenDyslexic (Abbie Gonzalez)" to "SIL Open Font License 1.1",
+    "Space Grotesk (Florian Karsten)" to "SIL Open Font License 1.1",
 )
 
 /** «Acerca de»: versión, créditos de contenido, licencias y apoyo opcional con un café. */

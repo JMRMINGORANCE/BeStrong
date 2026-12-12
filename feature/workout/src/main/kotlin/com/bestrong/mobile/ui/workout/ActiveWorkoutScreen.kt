@@ -640,6 +640,8 @@ private fun ExerciseList(
     // Los ejercicios terminados se pliegan (menos el último hecho: su RPE y «añadir serie» siguen a mano)
     var reopened by rememberSaveable { mutableStateOf(setOf<String>()) }
     val lastDoneId = w.exercises.maxByOrNull { we -> we.sets.maxOfOrNull { it.completedAtEpochMs ?: 0L } ?: 0L }?.id
+    // El ejercicio en curso (el primero con series por hacer) lleva su imagen en grande
+    val currentId = w.exercises.firstOrNull { we -> we.sets.isEmpty() || we.sets.any { !it.completed } }?.id
     LazyColumn(modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
         // Entreno vacío: en vez de un botón pequeño, cómo se registra un entreno (sobre todo la primera vez)
         if (w.exercises.isEmpty()) {
@@ -659,7 +661,7 @@ private fun ExerciseList(
             val folded = we.supersetId == null && we.sets.isNotEmpty() && we.sets.all { it.completed } && we.id != lastDoneId && we.id !in reopened
             // Al saltar, mover o plegar, la tarjeta se desliza a su sitio en vez de aparecer de golpe (no se pierde de vista)
             androidx.compose.foundation.layout.Box(Modifier.animateItem()) {
-                if (folded) DoneExerciseRow(we) { reopened = reopened + we.id } else ExerciseItem(w, we, index, groupIndex, previous, suggestions, vm)
+                if (folded) DoneExerciseRow(we) { reopened = reopened + we.id } else ExerciseItem(w, we, index, groupIndex, previous, suggestions, vm, current = we.id == currentId)
             }
         }
         item {
@@ -681,6 +683,7 @@ private fun ExerciseItem(
     previous: (String) -> List<WorkoutSet>,
     suggestions: Map<String, ProgressionSuggestion>,
     vm: ActiveWorkoutViewModel,
+    current: Boolean,
 ) {
     ExerciseCard(
         we = we,
@@ -693,6 +696,7 @@ private fun ExerciseItem(
         supersetColor = groupIndex?.let { supersetColors[it % supersetColors.size] },
         nextInSuperset = w.exercises.getOrNull(index + 1)?.supersetId?.let { it == we.supersetId } == true,
         vm = vm,
+        current = current,
     )
 }
 
@@ -708,6 +712,7 @@ private fun ExerciseCard(
     supersetColor: Color?,
     nextInSuperset: Boolean,
     vm: ActiveWorkoutViewModel,
+    current: Boolean = false,
 ) {
     val unit = LocalWeightUnit.current
     var menu by remember { mutableStateOf(false) }
@@ -752,8 +757,15 @@ private fun ExerciseCard(
         // Barra lateral de color para las superseries
         Box(Modifier.width(4.dp).fillMaxHeight().background(supersetColor ?: Color.Transparent))
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            // Rediseño Bento: el ejercicio en curso enseña su imagen en grande para ver la técnica de un vistazo
+            if (current) {
+                com.bestrong.mobile.ui.components.ExerciseImage(
+                    we.exercise,
+                    Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp).fillMaxWidth().height(EXERCISE_BANNER_HEIGHT).clip(MaterialTheme.shapes.large),
+                )
+            }
             Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 54.dp, Modifier.padding(end = 12.dp))
+                if (!current) com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 54.dp, Modifier.padding(end = 12.dp))
                 Column(Modifier.weight(1f)) {
                     // El color solo en la barra lateral: el ámbar o el turquesa como texto no se leen sobre fondo claro
                     supersetLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold) }
@@ -1253,3 +1265,6 @@ private fun DoneExerciseRow(we: WorkoutExercise, onOpen: () -> Unit) {
 /** 2 con «suma de las dos mancuernas» en un ejercicio con mancuernas (como en las filas); si no, 1. */
 private fun pairFactor(exercise: com.bestrong.core.model.Exercise?, dumbbellTotal: Boolean): Int =
     if (dumbbellTotal && exercise?.equipment == Equipment.DUMBBELL) 2 else 1
+
+/** Alto de la imagen grande del ejercicio en curso. */
+private val EXERCISE_BANNER_HEIGHT = 168.dp

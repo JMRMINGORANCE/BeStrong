@@ -18,11 +18,13 @@ import com.bestrong.mobile.shared.R
 
 /**
  * Los estilos visuales que el usuario puede elegir (Ajustes → Apariencia, o al empezar):
+ * - Bento (el de serie): teselas grafito con lima y récords en violeta.
  * - Carbono: negro mate y rojo de acción.
  * - Titanio Blanco: titanio claro con naranja internacional.
- * En los dos el color significa algo: primary = acción, tertiary = hecho, secondary = récord (ver [enfoque]).
+ * En todos el color significa algo: primary = acción, tertiary = hecho, secondary = récord (ver [enfoque]).
  */
 internal fun styleScheme(style: VisualStyle): ColorScheme = when (style) {
+    VisualStyle.BENTO -> BentoScheme
     VisualStyle.CARBONO -> darkColorScheme(
         primary = Color(0xFFE10600),
         onPrimary = Color.White,
@@ -80,6 +82,37 @@ internal fun styleScheme(style: VisualStyle): ColorScheme = when (style) {
     )
 }
 
+/** Bento: teselas grafito sobre casi negro; lima para la acción y lo hecho, violeta para los récords. */
+private val BentoScheme = darkColorScheme(
+    primary = Color(0xFFC8F25A),
+    onPrimary = Color(0xFF141A00),
+    primaryContainer = Color(0xFF26301A),
+    onPrimaryContainer = Color(0xFFE2FF9A),
+    secondary = Color(0xFFCDBEF7),
+    onSecondary = Color(0xFF1E1533),
+    secondaryContainer = Color(0xFFC8F25A),
+    onSecondaryContainer = Color(0xFF141A00),
+    tertiary = Color(0xFFB4E35A),
+    onTertiary = Color(0xFF141A00),
+    tertiaryContainer = Color(0xFF26301A),
+    onTertiaryContainer = Color(0xFFE2FF9A),
+    background = Color(0xFF0C0D0F),
+    onBackground = Color(0xFFF3F4F6),
+    surface = Color(0xFF0C0D0F),
+    onSurface = Color(0xFFF3F4F6),
+    surfaceVariant = Color(0xFF212429),
+    onSurfaceVariant = Color(0xFFA1A6AF),
+    surfaceContainerLowest = Color(0xFF08090A),
+    surfaceContainerLow = Color(0xFF131518),
+    surfaceContainer = Color(0xFF17191C),
+    surfaceContainerHigh = Color(0xFF212429),
+    surfaceContainerHighest = Color(0xFF2B2F35),
+    outline = Color(0xFF3A3F46),
+    outlineVariant = Color(0xFF2B2F35),
+    error = Color(0xFFFF8F8F),
+    onError = Color(0xFF3A0A0A),
+)
+
 /** Tonos de un acento: el color, el texto encima, su contenedor y el texto del contenedor. */
 private class AccentTones(val main: Long, val on: Long, val container: Long, val onContainer: Long)
 
@@ -119,9 +152,23 @@ fun accentSwatch(style: VisualStyle, accent: AccentColor): Color = styleScheme(s
 
 /** Letra de los títulos y las cifras grandes de cada estilo (el cuerpo sigue con la del sistema, más legible). */
 internal fun styleDisplayFont(style: VisualStyle): FontFamily = when (style) {
+    VisualStyle.BENTO -> BentoFont
     VisualStyle.CARBONO -> FontFamily(Font(R.font.style_carbono_bold, FontWeight.Bold), Font(R.font.style_carbono_black, FontWeight.Black))
     VisualStyle.TITANIO_BLANCO -> FontFamily(Font(R.font.style_titanio_semibold, FontWeight.SemiBold), Font(R.font.style_titanio_extrabold, FontWeight.ExtraBold))
 }
+
+/** Space Grotesk: la letra de Bento, en títulos y también en el cuerpo (grotesca geométrica, cifras claras). */
+private val BentoFont = FontFamily(
+    Font(R.font.style_bento_regular, FontWeight.Normal),
+    Font(R.font.style_bento_medium, FontWeight.Medium),
+    Font(R.font.style_bento_bold, FontWeight.SemiBold),
+    Font(R.font.style_bento_bold, FontWeight.Bold),
+    Font(R.font.style_bento_bold, FontWeight.ExtraBold),
+    Font(R.font.style_bento_bold, FontWeight.Black),
+)
+
+/** Letra del cuerpo del estilo: solo Bento lleva la suya en todo; los demás, la del sistema (null). */
+internal fun styleBodyFont(style: VisualStyle): FontFamily? = if (style == VisualStyle.BENTO) BentoFont else null
 
 /** Pone la letra del estilo en los títulos (display, headline y title). */
 internal fun Typography.withDisplayFont(family: FontFamily?): Typography {
@@ -138,8 +185,9 @@ internal fun Typography.withDisplayFont(family: FontFamily?): Typography {
     )
 }
 
-/** Esquinas: Carbono más secas (instrumento); Titanio Blanco algo más suaves. */
+/** Esquinas: Bento muy redondeadas (teselas); Carbono más secas (instrumento); Titanio Blanco algo más suaves. */
 internal fun styleShapes(style: VisualStyle): Shapes = when (style) {
+    VisualStyle.BENTO -> shapes(10, 14, 18, 24, 28)
     VisualStyle.CARBONO -> shapes(6, 8, 10, 12, 16)
     VisualStyle.TITANIO_BLANCO -> shapes(8, 10, 14, 18, 24)
 }

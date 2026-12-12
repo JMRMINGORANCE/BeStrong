@@ -4,10 +4,12 @@ package com.bestrong.mobile.data
 enum class AppFont { SYSTEM, LEGIBLE, DYSLEXIA }
 
 /**
- * Estilo visual de toda la app (y del reloj): colores, letra de los títulos y forma de las esquinas. Se elige entre
- * Carbono (oscuro, negro mate y rojo racing) y Titanio Blanco (claro, titanio y naranja internacional).
+ * Estilo visual de toda la app (y del reloj): colores, letra y forma de las esquinas. Se elige entre Bento (oscuro,
+ * teselas grafito con lima; el de serie), Carbono (oscuro, negro mate y rojo racing) y Titanio Blanco (claro, titanio y
+ * naranja internacional).
  */
 enum class VisualStyle(val dark: Boolean) {
+    BENTO(true),
     CARBONO(true),
     TITANIO_BLANCO(false),
 }
@@ -24,6 +26,6 @@ data class Appearance(
     val highContrast: Boolean = false,
     val colorblind: Boolean = false,
     val font: AppFont = AppFont.SYSTEM,
-    val style: VisualStyle = VisualStyle.CARBONO,
+    val style: VisualStyle = VisualStyle.BENTO,
     val accent: AccentColor = AccentColor.ORIGINAL,
 )

@@ -1,5 +1,7 @@
-- Nuevo apartado Comida en Progreso: busca el alimento o escanea su código de barras y sigue tus kcal y macros frente a un objetivo diario.
-- Crea tu programa con tu material concreto (banco, barra Z, soporte, barra de dominadas…).
+- Nuevo diseño Bento: tarjetas grafito con lima, letra Space Grotesk y menú flotante. El estilo anterior sigue en Ajustes → Apariencia.
+- Comida con pestaña propia: busca el alimento o escanea su código de barras y sigue tus kcal y macros.
+- En el entreno, el ejercicio en curso enseña su imagen en grande.
+- Crea tu programa con tu material concreto.
 - Nuevo programa de vuelta al entreno tras un parón o una lesión.
-- Arreglada la importación de entrenamientos desde Hevy.
+- Arreglada la importación desde Hevy.
 Todo a petición de la comunidad.

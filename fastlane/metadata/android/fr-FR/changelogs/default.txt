@@ -1,5 +1,7 @@
-- Nouvelle section Repas dans Progrès : cherche un aliment ou scanne son code-barres et suis tes kcal et macros face à un objectif quotidien.
-- Crée ton programme avec ton matériel précis (banc, barre EZ, rack, barre de traction…).
+- Nouveau design Bento : tuiles graphite et citron vert, police Space Grotesk et menu flottant. L’ancien style reste dans les réglages.
+- Repas a son propre onglet : cherche un aliment ou scanne son code-barres et suis tes kcal et macros.
+- Pendant la séance, l’exercice en cours affiche son image en grand.
+- Crée ton programme avec ton matériel précis.
 - Nouveau programme de reprise après une pause ou une blessure.
-- Corrigé : l’import des séances depuis Hevy.
+- Corrigé : l’import depuis Hevy.
 Tout cela à la demande de la communauté.

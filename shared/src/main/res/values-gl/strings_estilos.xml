@@ -5,6 +5,8 @@
     <string name="style_footer">Cambia as cores, a letra dos títulos e as esquinas no móbil e o acento no reloxo.</string>
     <string name="style_onb_title">Escolle o teu estilo</string>
     <string name="style_onb_body">Así se verán a app e o reloxo. Toca un para probalo: podes cambialo cando queiras en Axustes → Aparencia.</string>
+    <string name="style_bento">Bento</string>
+    <string name="style_bento_desc">Escuro: teselas grafito con lima e letra Space Grotesk. O de serie.</string>
     <string name="style_carbono">Carbono</string>
     <string name="style_carbono_desc">Escuro: negro mate e vermello racing, como a telemetría da F1.</string>
     <string name="style_titanio_blanco">Titanio Branco</string>

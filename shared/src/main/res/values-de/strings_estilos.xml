@@ -5,6 +5,8 @@
     <string name="style_footer">Ändert Farben, Überschriftenschrift und Ecken auf dem Handy und den Akzent auf der Uhr.</string>
     <string name="style_onb_title">Wähle deinen Stil</string>
     <string name="style_onb_body">So sehen App und Uhr aus. Tippe einen an, um ihn auszuprobieren – du kannst ihn jederzeit unter Einstellungen → Darstellung ändern.</string>
+    <string name="style_bento">Bento</string>
+    <string name="style_bento_desc">Dunkel: Graphit-Kacheln mit Limette und Space-Grotesk-Schrift. Standard.</string>
     <string name="style_carbono">Carbon</string>
     <string name="style_carbono_desc">Dunkel: Mattschwarz und Rennrot, wie F1-Telemetrie.</string>
     <string name="style_titanio_blanco">Titan Weiß</string>

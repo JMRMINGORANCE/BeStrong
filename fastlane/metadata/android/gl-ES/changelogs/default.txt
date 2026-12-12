@@ -1,5 +1,7 @@
-- Novo apartado Comida en Progreso: busca o alimento ou escanea o código de barras e segue as túas kcal e macros fronte a un obxectivo diario.
-- Crea o teu programa co teu material concreto (banco, barra Z, soporte, barra de dominadas…).
-- Novo programa de volta ao adestramento tras un parón ou unha lesión.
-- Arranxada a importación de adestramentos desde Hevy.
+- Novo deseño Bento: tarxetas grafito con lima, letra Space Grotesk e menú flotante. O estilo anterior segue en Axustes → Aparencia.
+- Comida ten lapela propia: busca o alimento ou escanea o código de barras e segue as kcal e macros.
+- No adestramento, o exercicio en curso amosa a súa imaxe en grande.
+- Crea o teu programa co teu material concreto.
+- Novo programa de volta tras un parón ou unha lesión.
+- Arranxada a importación desde Hevy.
 Todo a petición da comunidade.

@@ -21,7 +21,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Los dos estilos (Ajustes → Apariencia): el selector, Inicio y Perfil con sus colores y su letra. */
+/** Los tres estilos (Ajustes → Apariencia): el selector, Inicio y Perfil con sus colores y su letra. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "es-w411dp-h891dp-xxhdpi")
@@ -57,7 +57,7 @@ class StylesScreenshotTest {
     fun styles() {
         compose.mainClock.autoAdvance = false
         settle()
-        listOf("Titanio Blanco", "Carbono").forEachIndexed { i, name ->
+        listOf("Titanio Blanco", "Carbono", "Bento").forEachIndexed { i, name ->
             openAppearance()
             compose.mainClock.autoAdvance = true
             compose.onNode(hasText(name)).performScrollTo()
