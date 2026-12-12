@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -168,7 +169,9 @@ fun HomeScreen(
             item(span = full) { WeekStrip(week, canChangeGoal = today == null, onGoalChange = vm::setWeeklyGoal) { CardioWeekLine(vm) } }
             item(span = full) {
                 Column {
-                    RoutinesHeader(hasRoutines = routines.any { !it.archived }, onSearch = onOpenSearch, onNew = { onEditRoutine(null) })
+                    var pasting by rememberSaveable { mutableStateOf(false) }
+                    if (pasting) PasteRoutineDialog(vm) { pasting = false }
+                    RoutinesHeader(hasRoutines = routines.any { !it.archived }, onSearch = onOpenSearch, onNew = { onEditRoutine(null) }, onPaste = { pasting = true })
                     RoutineSearchField(routines.size, routineQuery, nothingShown = shownRoutines.isEmpty()) { routineQuery = it }
                 }
             }
@@ -261,7 +264,7 @@ private fun NoRoutines(onPrograms: () -> Unit, onNew: () -> Unit) {
 
 /** Cabecera de la sección de rutinas: «Rutinas», y a la derecha Buscar y Nueva (sin rutinas ya está el botón grande). */
 @Composable
-private fun RoutinesHeader(hasRoutines: Boolean, onSearch: () -> Unit, onNew: () -> Unit) {
+private fun RoutinesHeader(hasRoutines: Boolean, onSearch: () -> Unit, onNew: () -> Unit, onPaste: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.enf_home_routines),
@@ -272,6 +275,11 @@ private fun RoutinesHeader(hasRoutines: Boolean, onSearch: () -> Unit, onNew: ()
         TextButton(onClick = onSearch) {
             Icon(Icons.Default.Search, null, Modifier.size(16.dp))
             Text(stringResource(R.string.enf_home_search), Modifier.padding(start = 4.dp), fontFamily = FigureFont, style = MaterialTheme.typography.labelMedium)
+        }
+        // Pegar una rutina escrita en otro sitio (notas, un mensaje, otra app)
+        TextButton(onClick = onPaste) {
+            Icon(Icons.Default.ContentPaste, null, Modifier.size(16.dp))
+            Text(stringResource(R.string.propuesta13_paste), Modifier.padding(start = 4.dp), fontFamily = FigureFont, style = MaterialTheme.typography.labelMedium)
         }
         if (hasRoutines) {
             TextButton(onClick = onNew) {
