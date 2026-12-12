@@ -14,25 +14,25 @@ UNA APP QUE CREIX AMB TU
 • Versions noves molt sovint, amb el que demana la comunitat.
 
 ENTRENA
-• Taula de sèries amb pes × repeticions, només repeticions o temps, i la columna «Anterior» amb el que vas fer l’última vegada.
+• Sèries amb pes × repeticions, només repeticions o temps, i la columna «Anterior» amb la darrera vegada.
 • Sèries d’escalfament, normals, drop i fins a la fallada, RPE, notes i tempo per exercici.
-• Descans automàtic en completar cada sèrie, també a la notificació amb la pantalla apagada, amb vibració o un so discret en acabar.
+• Descans automàtic en completar cada sèrie, més llarg després d’una sèrie molt dura (RPE), també a la notificació amb la pantalla apagada, amb vibració o un so discret en acabar.
 • Escalfament automàtic i calculadora de discos (kg o lb).
 • Superseries i circuits, mode focus, «següent exercici» amb compte enrere i canvi ràpid d’exercici si no tens el material o et molesta una zona.
 
 PROGRAMES I RUTINES
 • Programes a punt per començar: Full Body, Push / Pull / Legs, Tors / Cama, 5×5 Força, Glutis i cama, Recomposició i més, o un pla a mida segons el teu objectiu, el teu material (banc, barra Z, suport, barra de dominades…) i les zones que vols cuidar o reforçar, també per tornar després d’una aturada.
 • Programes amb progressió automàtica: 5/3/1 Boring But Big i GZCLP.
-• Sobrecàrrega progressiva: et proposa pujar pes quan completes totes les sèries, i una descàrrega quan t’estanques.
+• Sobrecàrrega progressiva: proposa pujar pes si completes totes les sèries, i una descàrrega si t’estanques.
 • «Avui toca» a l’inici, amb les càrregues ja calculades.
-• Crea, duplica i reordena les teves rutines, o desa un entrenament com a rutina.
+• Crea, duplica i reordena les teves rutines, desa un entrenament com a rutina o enganxa la teva com a text.
 
 EL TEU PROGRÉS
 • Rècords personals que es celebren en acabar l’entrenament.
-• Gràfiques per exercici: 1RM estimat, pes màxim, volum i repeticions.
-• Mapa muscular setmanal amb les sèries efectives per múscul i equilibri de patrons de moviment.
+• Gràfiques per exercici: 1RM estimat, pes màxim, volum i reps.
+• Mapa muscular setmanal amb sèries efectives per múscul i equilibri de moviments.
 • Historial amb calendari, comparar dos entrenaments i diari amb etiquetes.
-• Mesures corporals amb gràfica de pes, i Menjar: apunta el que menges (cerca’l o escaneja el codi de barres) i segueix les teves kcal i macros davant d’un objectiu diari.
+• Mesures corporals amb gràfica de pes, i Menjar: apunta el que menges (cerca’l o escaneja’n el codi de barres) i segueix les kcal i macros davant d’un objectiu diari.
 • Comparteix l’entrenament com a imatge.
 
 RELLOTGES WEAR OS

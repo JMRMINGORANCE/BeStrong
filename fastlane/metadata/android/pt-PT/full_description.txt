@@ -16,7 +16,7 @@ UMA APP QUE CRESCE CONTIGO
 TREINA
 • Tabela de séries com peso × repetições, só repetições ou tempo, e a coluna «Anterior» com o que fizeste da última vez.
 • Séries de aquecimento, normais, drop e até à falha, RPE, notas e tempo por exercício.
-• Descanso automático ao completar cada série, também na notificação com o ecrã desligado, com vibração ou um som discreto no fim.
+• Descanso automático ao completar cada série, mais longo após uma série muito dura (RPE), também na notificação com o ecrã desligado, com vibração ou um som discreto no fim.
 • Aquecimento automático e calculadora de discos (kg ou lb).
 • Supersséries e circuitos, modo foco, «próximo exercício» com contagem decrescente e troca rápida de exercício se não tiveres o material ou tiveres um incómodo.
 
@@ -25,7 +25,7 @@ PROGRAMAS E ROTINAS
 • Programas com progressão automática: 5/3/1 Boring But Big e GZCLP.
 • Sobrecarga progressiva: propõe subir o peso quando completas todas as séries, e uma descarga quando estagnas.
 • «Hoje» no início, com as cargas já calculadas.
-• Cria, duplica e reordena as tuas rotinas, ou guarda um treino como rotina.
+• Cria, duplica e reordena as tuas rotinas, guarda um treino como rotina ou cola a tua como texto.
 
 O TEU PROGRESSO
 • Recordes pessoais celebrados no fim do treino.
@@ -40,7 +40,7 @@ RELÓGIOS WEAR OS
 • Treina a partir do relógio ou do telemóvel: o treino é partilhado em direto e podes mudar de um para o outro.
 • Frequência cardíaca em direto e calorias, descanso com vibração e guia de tempo.
 • Completa a série com o botão físico e ajusta o peso com o bisel ou a coroa.
-• Tiles no relógio: «Hoje», com a rotina do dia e um botão para a começar, e a tua semana, com treinos, sequência e botão para treinar. E complicações para o mostrador.
+• Tiles no relógio: «Hoje», com a rotina do dia pronta a começar, e a tua semana, com treinos e sequência. E complicações para o mostrador.
 
 DOBRÁVEIS
 • Pensada para o Galaxy Z Fold: lista e detalhe lado a lado, painel lateral no treino e modo mesa.

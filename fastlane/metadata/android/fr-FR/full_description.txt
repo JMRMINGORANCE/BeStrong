@@ -16,16 +16,16 @@ UNE APP QUI GRANDIT AVEC TOI
 ENTRAÎNE-TOI
 • Séries en poids × répétitions, répétitions seules ou durée, et la colonne « Précédent » avec ta dernière séance.
 • Séries d’échauffement, normales, dégressives et jusqu’à l’échec, RPE, notes et tempo par exercice.
-• Repos automatique après chaque série, même écran éteint (notification), avec vibration ou son discret à la fin.
-• Échauffement automatique et calculateur de disques (kg ou lb).
-• Supersets, circuits, mode concentration, « exercice suivant » avec compte à rebours et remplacement rapide d’un exercice sans le matériel ou en cas de gêne.
+• Repos automatique après chaque série, plus long après une série très dure (RPE), même écran éteint, avec vibration ou son discret à la fin.
+• Échauffement automatique, calculateur de disques (kg ou lb).
+• Supersets, circuits, mode concentration, « exercice suivant » avec compte à rebours et changement rapide d’exercice sans le matériel ou si ça gêne.
 
 PROGRAMMES ET ROUTINES
-• Programmes prêts à l’emploi : Full Body, Push / Pull / Legs, Haut / Bas du corps, 5×5 Force, Fessiers et jambes, Recomposition et plus, ou un plan sur mesure selon ton objectif, ton matériel (banc, barre EZ, rack, barre de traction…) et les zones à ménager ou renforcer, aussi pour reprendre après une pause.
+• Programmes prêts : Full Body, Push / Pull / Legs, Haut / Bas du corps, 5×5 Force, Fessiers et jambes, Recomposition et plus, ou un plan sur mesure selon ton objectif, ton matériel (banc, barre EZ, rack, barre de traction…) et les zones à ménager ou renforcer, aussi pour reprendre après une pause.
 • Programmes à progression automatique : 5/3/1 Boring But Big et GZCLP.
-• Surcharge progressive : propose d’augmenter la charge quand tu réussis toutes les séries, et une décharge quand tu stagnes.
-• « Aujourd’hui » sur l’accueil, avec les charges déjà calculées.
-• Crée, duplique et réorganise tes routines, ou enregistre une séance comme routine.
+• Surcharge progressive : plus de charge quand tu réussis toutes les séries, une décharge quand tu stagnes.
+• « Aujourd’hui » sur l’accueil, charges déjà calculées.
+• Crée, duplique et réorganise tes routines, enregistre une séance comme routine ou colle la tienne en texte.
 
 TES PROGRÈS
 • Records personnels célébrés à la fin de la séance.

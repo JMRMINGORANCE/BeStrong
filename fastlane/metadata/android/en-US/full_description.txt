@@ -16,7 +16,7 @@ AN APP THAT GROWS WITH YOU
 TRAIN
 • Set table with weight × reps, reps only or time, plus the “Previous” column showing what you did last time.
 • Warm-up, normal, drop and failure sets, RPE, notes and tempo for each exercise.
-• Automatic rest timer when you complete a set, also in the notification with the screen off, with a vibration or a subtle sound when it ends.
+• Automatic rest timer when you complete a set, longer after a very hard set (RPE), also in the notification with the screen off, with a vibration or a subtle sound when it ends.
 • Automatic warm-up and plate calculator (kg or lb).
 • Supersets and circuits, focus mode, “next exercise” with a countdown and a quick exercise swap when you don’t have the equipment or something hurts.
 
@@ -25,7 +25,7 @@ PROGRAMS AND ROUTINES
 • Programs with automatic progression: 5/3/1 Boring But Big and GZCLP.
 • Progressive overload: suggests adding weight when you complete every set, and a deload when you stall.
 • “Today” on the home screen, with the loads already worked out.
-• Create, duplicate and reorder your routines, or save a workout as a routine.
+• Create, duplicate and reorder your routines, save a workout as a routine or paste yours as text.
 
 YOUR PROGRESS
 • Personal records, celebrated when you finish your workout.
