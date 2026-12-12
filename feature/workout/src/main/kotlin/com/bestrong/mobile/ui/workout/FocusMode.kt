@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -141,6 +142,11 @@ private fun pairFactor(exercise: Exercise, dumbbellTotal: Boolean): Int = if (du
 @Composable
 private fun SetHeader(we: WorkoutExercise, set: WorkoutSet, pinnedNote: String?) {
     val setIndex = we.sets.indexOfFirst { it.id == set.id }
+    // Rediseño Bento: la imagen del ejercicio arriba, para ver la técnica también en el modo enfoque
+    com.bestrong.mobile.ui.components.ExerciseImage(
+        we.exercise,
+        Modifier.padding(top = 8.dp).fillMaxWidth().height(FOCUS_IMAGE_HEIGHT).clip(MaterialTheme.shapes.large),
+    )
     Text(
         stringResource(R.string.enf_wo_set_of, setIndex + 1, we.sets.size).uppercase(),
         style = KickerStyle,
@@ -362,3 +368,6 @@ private fun AllDone(onFinish: () -> Unit, onShowList: () -> Unit, modifier: Modi
 
 /** Lo que hay que arrastrar para pasar de serie. */
 private const val SWIPE_PX = 120f
+
+/** Alto de la imagen del ejercicio en el modo enfoque. */
+private val FOCUS_IMAGE_HEIGHT = 140.dp

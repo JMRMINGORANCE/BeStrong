@@ -245,7 +245,7 @@ private fun KcalRing(eaten: Double, target: Int?) {
         else -> -left
     }
     val label = when {
-        left == null -> stringResource(R.string.food_eaten_label)
+        left == null -> "kcal"
         left >= 0 -> stringResource(R.string.food_left_label)
         else -> stringResource(R.string.food_over_label)
     }

@@ -4,5 +4,4 @@
     <string name="food_kicker">Today’s calories and macros</string>
     <string name="food_left_label">left</string>
     <string name="food_over_label">over</string>
-    <string name="food_eaten_label">eaten</string>
 </resources>

@@ -4,5 +4,4 @@
     <string name="food_kicker">Kcal y macros del día</string>
     <string name="food_left_label">quedan</string>
     <string name="food_over_label">de más</string>
-    <string name="food_eaten_label">comidas</string>
 </resources>

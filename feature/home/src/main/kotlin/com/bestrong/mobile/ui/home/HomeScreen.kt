@@ -239,9 +239,13 @@ private fun ActionTile(icon: androidx.compose.ui.graphics.vector.ImageVector, la
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
         Icon(icon, null, Modifier.size(22.dp), tint = if (highlighted) scheme.onPrimary else scheme.primary)
+        // Letra algo menor y guion al partir: «Entrenamiento» no cabe entero en un tercio de pantalla
         Text(
             label,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium.copy(
+                hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+                lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph,
+            ),
             fontWeight = FontWeight.SemiBold,
             color = if (highlighted) scheme.onPrimary else scheme.onSurface,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,

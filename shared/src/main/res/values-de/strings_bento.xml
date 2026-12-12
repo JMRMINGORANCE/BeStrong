@@ -4,5 +4,4 @@
     <string name="food_kicker">Kalorien und Makros des Tages</string>
     <string name="food_left_label">übrig</string>
     <string name="food_over_label">zu viel</string>
-    <string name="food_eaten_label">gegessen</string>
 </resources>
