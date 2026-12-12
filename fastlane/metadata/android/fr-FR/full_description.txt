@@ -18,7 +18,7 @@ ENTRAÎNE-TOI
 • Séries d’échauffement, normales, dégressives et jusqu’à l’échec, RPE, notes et tempo par exercice.
 • Repos automatique après chaque série, même écran éteint (notification), avec vibration ou son discret à la fin.
 • Échauffement automatique et calculateur de disques (kg ou lb).
-• Supersets et circuits, mode concentration et « exercice suivant » avec compte à rebours.
+• Supersets, circuits, mode concentration, « exercice suivant » avec compte à rebours et remplacement rapide d’un exercice sans le matériel ou en cas de gêne.
 
 PROGRAMMES ET ROUTINES
 • Programmes prêts à l’emploi : Full Body, Push / Pull / Legs, Haut / Bas du corps, 5×5 Force, Fessiers et jambes, Recomposition et plus, ou un plan sur mesure selon ton objectif, ton matériel (banc, barre EZ, rack, barre de traction…) et les zones à ménager ou renforcer, aussi pour reprendre après une pause.
@@ -30,16 +30,16 @@ PROGRAMMES ET ROUTINES
 TES PROGRÈS
 • Records personnels célébrés à la fin de la séance.
 • Graphiques par exercice : 1RM estimé, charge maximale, volume et répétitions.
-• Carte musculaire hebdomadaire : séries efficaces par muscle et équilibre des schémas de mouvement.
-• Historique avec calendrier, comparaison de séances et journal avec étiquettes.
+• Carte musculaire de la semaine : séries efficaces par muscle et équilibre des mouvements.
+• Historique avec calendrier, comparaison de séances et journal étiqueté.
 • Mensurations, graphique du poids et Repas : note ce que tu manges (recherche ou code-barres) et suis tes kcal et macros.
 • Partage ta séance en image.
 
 MONTRES WEAR OS
-• Compatible avec toutes les montres Wear OS 3 ou plus récentes : Galaxy Watch, Pixel Watch et bien d’autres.
-• Entraîne-toi depuis la montre ou le téléphone : la séance est partagée en direct et tu peux passer de l’un à l’autre.
-• Fréquence cardiaque et calories en direct, repos avec vibration et guide de tempo.
-• Valide la série avec le bouton physique, règle la charge avec la lunette ou la couronne.
+• Compatible avec toute montre Wear OS 3 ou plus : Galaxy Watch, Pixel Watch et bien d’autres.
+• Entraîne-toi sur la montre ou le téléphone : la séance est partagée en direct, passe de l’un à l’autre.
+• Pouls et calories en direct, repos avec vibration et guide de tempo.
+• Valide la série avec le bouton, règle la charge avec la lunette ou la couronne.
 • Tuiles « Aujourd’hui », avec la routine du jour prête à lancer, et « Ta semaine », avec séances et série. Et complications pour le cadran.
 
 PLIABLES

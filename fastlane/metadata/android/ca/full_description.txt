@@ -18,7 +18,7 @@ ENTRENA
 • Sèries d’escalfament, normals, drop i fins a la fallada, RPE, notes i tempo per exercici.
 • Descans automàtic en completar cada sèrie, també a la notificació amb la pantalla apagada, amb vibració o un so discret en acabar.
 • Escalfament automàtic i calculadora de discos (kg o lb).
-• Superseries i circuits, mode focus i «següent exercici» amb compte enrere.
+• Superseries i circuits, mode focus, «següent exercici» amb compte enrere i canvi ràpid d’exercici si no tens el material o et molesta una zona.
 
 PROGRAMES I RUTINES
 • Programes a punt per començar: Full Body, Push / Pull / Legs, Tors / Cama, 5×5 Força, Glutis i cama, Recomposició i més, o un pla a mida segons el teu objectiu, el teu material (banc, barra Z, suport, barra de dominades…) i les zones que vols cuidar o reforçar, també per tornar després d’una aturada.
@@ -40,7 +40,7 @@ RELLOTGES WEAR OS
 • Entrena des del rellotge o des del mòbil: l’entrenament es comparteix en directe i pots canviar d’un a l’altre.
 • Pols en directe i calories, descans amb vibració i guia de tempo.
 • Completa la sèrie amb el botó físic i ajusta el pes amb el bisell o la corona.
-• Tiles al rellotge: «Avui toca», amb la rutina del dia i un botó per començar-la, i la teva setmana, amb entrenaments, ratxa i botó per entrenar. I complicacions per a l’esfera.
+• Tiles al rellotge: «Avui toca», amb la rutina del dia a punt per començar, i la teva setmana, amb entrenaments i ratxa. I complicacions per a l’esfera.
 
 PLEGABLES
 • Pensada per al Galaxy Z Fold: llista i detall de costat, panell lateral a l’entrenament i mode taula.
