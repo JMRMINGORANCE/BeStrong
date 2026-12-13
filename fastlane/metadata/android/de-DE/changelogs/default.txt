@@ -1,4 +1,7 @@
-- Füge deine Routine als Text aus Notizen, einer Nachricht oder einer anderen App ein: Tippe neben deinen Routinen auf „Einfügen“ und die Routine wird erstellt.
-- Beim Übung tauschen wählst du den Grund (dir fehlt das Equipment oder eine Stelle schmerzt) und siehst, mit welchem Gewicht du startest.
-- Die Pause wird nach einem sehr harten Satz je nach RPE länger und nach einem leichten etwas kürzer.
-Alles auf Wunsch der Community.
+- Neues Bento-Design: Graphit-Kacheln mit Limette und schwebendes Menü, auch in Hell. Der alte Stil bleibt in den Einstellungen.
+- Essen hat einen eigenen Tab.
+- Training: großes Übungsbild und jeder Satz mit einem Tipp.
+- Füge deine Routine als Text ein: Tippe neben deinen Routinen auf „Einfügen“.
+- Beim Übung tauschen wählst du den Grund: Equipment fehlt oder eine Stelle schmerzt.
+- Die Pause passt sich deiner Anstrengung (RPE) an.
+Die letzten drei auf Wunsch der Community.

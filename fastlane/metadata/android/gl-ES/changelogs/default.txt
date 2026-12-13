@@ -1,4 +1,7 @@
-- Pega a túa rutina como texto desde as notas, unha mensaxe ou outra app: toca «Pegar» xunto ás túas rutinas e créase a rutina.
-- Ao cambiar por outro exercicio, escolle o motivo (non tes ese material ou moléstache unha zona) e mira con que peso comezar.
-- O descanso alóngase tras unha serie moi dura segundo o teu RPE e acúrtase un pouco tras unha doada.
-Todo a petición da comunidade.
+- Novo deseño Bento: tarxetas grafito con lima e menú flotante, tamén en versión clara. O estilo anterior segue en Axustes → Aparencia.
+- Comida ten lapela propia.
+- No adestramento: imaxe grande do exercicio e cada serie cun toque.
+- Pega a túa rutina como texto: toca «Pegar» xunto ás túas rutinas.
+- Ao cambiar por outro exercicio, escolle o motivo: sen ese material ou se che molesta unha zona.
+- O descanso axústase ao teu esforzo (RPE).
+As tres últimas, a petición da comunidade.

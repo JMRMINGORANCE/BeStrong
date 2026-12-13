@@ -1,4 +1,7 @@
-- Paste your routine as text from your notes, a message or another app: tap "Paste" next to your routines and the routine is created.
-- When you swap an exercise, pick the reason (you don't have that equipment or an area bothers you) and see what weight to start with.
-- Rest gets longer after a very hard set based on your RPE, and a bit shorter after an easy one.
-All requested by the community.
+- New Bento design: graphite tiles with lime and a floating menu, also in a light version. The previous style is still in Settings → Appearance.
+- Food has its own tab.
+- Workouts: big exercise image and log each set with one tap.
+- Paste your routine as text: tap "Paste" next to your routines.
+- When you swap an exercise, pick the reason: no equipment for it or an area bothers you.
+- Rest adapts to your effort (RPE).
+The last three were requested by the community.
