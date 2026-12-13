@@ -1,7 +1,7 @@
-- Neues Bento-Design: Graphit-Kacheln mit Limette, Space-Grotesk-Schrift und schwebendes Menü. Der alte Stil bleibt in den Einstellungen.
-- Essen hat einen eigenen Tab: Lebensmittel suchen oder Barcode scannen, kcal und Makros verfolgen.
+- Neues Bento-Design: Graphit-Kacheln mit Limette und schwebendes Menü, auch in Hell. Der alte Stil bleibt in den Einstellungen.
+- Essen hat einen eigenen Tab.
 - Training: großes Übungsbild und jeder Satz mit einem Tipp.
-- Programm mit deiner genauen Ausrüstung erstellen.
-- Neues Wiedereinstiegsprogramm nach Pause oder Verletzung.
-- Behoben: Import aus Hevy.
-Alles auf Wunsch der Community.
+- Füge deine Routine als Text ein: Tippe neben deinen Routinen auf „Einfügen“.
+- Beim Übung tauschen wählst du den Grund: Equipment fehlt oder eine Stelle schmerzt.
+- Die Pause passt sich deiner Anstrengung (RPE) an.
+Die letzten drei auf Wunsch der Community.

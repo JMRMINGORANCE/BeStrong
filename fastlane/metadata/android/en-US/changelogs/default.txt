@@ -1,7 +1,7 @@
-- New Bento design: graphite tiles with lime, Space Grotesk type and a floating menu. The previous style is still in Settings → Appearance.
-- Food has its own tab: search for a food or scan its barcode and track your kcal and macros.
+- New Bento design: graphite tiles with lime and a floating menu, also in a light version. The previous style is still in Settings → Appearance.
+- Food has its own tab.
 - Workouts: big exercise image and log each set with one tap.
-- Build your program with your exact equipment.
-- New back-to-training program after a break or an injury.
-- Fixed importing from Hevy.
-All requested by the community.
+- Paste your routine as text: tap "Paste" next to your routines.
+- When you swap an exercise, pick the reason: no equipment for it or an area bothers you.
+- Rest adapts to your effort (RPE).
+The last three were requested by the community.
