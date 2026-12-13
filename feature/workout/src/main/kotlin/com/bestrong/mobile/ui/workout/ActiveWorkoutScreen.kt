@@ -347,7 +347,8 @@ fun ActiveWorkoutScreen(
                 // Un toque y al alcance del pulgar (también desplegado): completar la serie que toca sin buscarla
                 val upcoming = WorkoutEditor.upcomingSet(w)
                 val upcomingExercise = upcoming?.let { w.exercises.getOrNull(it.first) }
-                val listMode = rest == null && !gymMode && posture != FoldPosture.TABLETOP
+                // Con la lista a la vista: plegado sin modo gimnasio, o desplegado (que siempre enseña la lista)
+                val listMode = rest == null && (!gymMode || expanded) && posture != FoldPosture.TABLETOP
                 if (listMode && upcomingExercise != null && upcomingExercise.exercise.tracking in ONE_TAP_TRACKING) {
                     NextSetBar(nextSetLabel(w, dumbbellTotal).orEmpty()) { vm.toggleSet(upcomingExercise.id, upcoming.second.id) }
                 }
