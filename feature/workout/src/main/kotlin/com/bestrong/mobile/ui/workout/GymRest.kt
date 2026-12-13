@@ -61,6 +61,7 @@ import com.bestrong.mobile.ui.components.rememberSecondsLeft
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
 import com.bestrong.mobile.ui.theme.enfoque
+import com.bestrong.mobile.ui.theme.kickerCase
 
 /**
  * Barra de arriba del modo gimnasio: tiempo del entreno, pulso del reloj, un tramo por serie (verde las hechas,
@@ -131,7 +132,7 @@ internal fun GymRestView(w: Workout, rest: RestState, vm: ActiveWorkoutViewModel
             }
             NextSetCard(w, inputs)
             Text(
-                stringResource(R.string.enf_wo_auto_next).uppercase(),
+                stringResource(R.string.enf_wo_auto_next).kickerCase(),
                 style = KickerStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -168,7 +169,7 @@ private fun LastDonePill(w: Workout, dumbbellTotal: Boolean) {
             )
         }
         Text(
-            we.exercise.displayName().uppercase(),
+            we.exercise.displayName().kickerCase(),
             style = KickerStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -201,7 +202,7 @@ private fun RestRing(rest: RestState) {
             drawArc(arc, -90f, 360f * fraction, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.enf_wo_rest).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.enf_wo_rest).kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(leftText, fontSize = 62.sp, fontWeight = FontWeight.Black, style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"))
             Text(
                 stringResource(R.string.enf_wo_rest_of, formatDuration(rest.totalSeconds.toLong())),
@@ -238,7 +239,7 @@ private fun NextSetCard(w: Workout, inputs: GymInputs) {
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(stringResource(R.string.rd_focus_next).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.rd_focus_next).kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(we.exercise.displayName(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             stringResource(R.string.enf_wo_next_line, describeSet(set, we.exercise, unit, factor), we.sets.indexOf(set) + 1, we.sets.size),

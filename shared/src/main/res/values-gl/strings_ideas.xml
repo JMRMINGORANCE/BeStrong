@@ -46,7 +46,7 @@
         <item quantity="other">%d ideas da comunidade xa están na app</item>
     </plurals>
     <plurals name="whats_new_ideas">
-        <item quantity="one">💡 %d idea da comunidade xa está en BeStrong. Tes outra?</item>
-        <item quantity="other">💡 %d ideas da comunidade xa están en BeStrong. Tes outra?</item>
+        <item quantity="one">%d idea da comunidade xa está en BeStrong. Tes outra?</item>
+        <item quantity="other">%d ideas da comunidade xa están en BeStrong. Tes outra?</item>
     </plurals>
 </resources>

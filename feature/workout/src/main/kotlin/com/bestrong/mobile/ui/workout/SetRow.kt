@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
@@ -49,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -165,13 +167,16 @@ fun SetRow(
         haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
         onToggle()
     }
+    val tips = com.bestrong.mobile.ui.help.LocalTips.current
     val dismissState = rememberSwipeToDismissBoxState(confirmValueChange = {
-        // Deslizar a la izquierda borra; a la derecha completa (o desmarca) la serie
+        // Deslizar a la izquierda borra; a la derecha completa (o desmarca) la serie. Quien ya desliza no necesita el
+        // consejo de deslizar: se quita para siempre
         when (it) {
             SwipeToDismissBoxValue.EndToStart -> onDelete()
             SwipeToDismissBoxValue.StartToEnd -> toggle()
             else -> Unit
         }
+        if (it != SwipeToDismissBoxValue.Settled && SWIPE_TIP_ID !in tips.dismissed) tips.onDismiss(SWIPE_TIP_ID)
         false
     })
     // Campo con el foco: muestra la barra de ajuste rápido (±) debajo de la fila
@@ -242,7 +247,7 @@ fun SetRow(
                     ) {
                         Text(label + (if (set.note.isNotBlank()) " ✎" else "") + (if (set.assisted) " ⚑" else ""), fontWeight = FontWeight.Bold, color = labelColor, textAlign = TextAlign.Center)
                         // Récord en vivo, al momento de marcar la serie
-                        if (isRecord) Text("🏆", style = MaterialTheme.typography.labelSmall)
+                        if (isRecord) Icon(Icons.Default.EmojiEvents, stringResource(R.string.set_new_record), Modifier.size(14.dp), tint = com.bestrong.mobile.ui.theme.enfoque.record)
                         set.rpe?.let { Text("@${com.bestrong.core.util.formatRpe(it)}", style = MaterialTheme.typography.labelSmall) }
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -404,10 +409,23 @@ fun SetRow(
                         timing = true
                     }) { Icon(Icons.Default.Timer, stringResource(R.string.timed_set_start)) }
                 }
+                // Al completarla, la marca da un pequeño salto (con «reducir animaciones» del sistema no se nota)
+                val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+                var seen by remember { mutableStateOf(set.completed) }
+                LaunchedEffect(set.completed) {
+                    if (set.completed && !seen) {
+                        pop.animateTo(POP_SCALE, androidx.compose.animation.core.tween(POP_MS))
+                        pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f))
+                    }
+                    seen = set.completed
+                }
                 FilledIconToggleButton(
                     checked = set.completed,
                     onCheckedChange = { toggle() },
-                    modifier = Modifier.semantics { stateDescription = stateText },
+                    modifier = Modifier.semantics { stateDescription = stateText }.graphicsLayer {
+                        scaleX = pop.value
+                        scaleY = pop.value
+                    },
                 ) {
                     Icon(Icons.Default.Check, stringResource(R.string.set_complete, label))
                 }
@@ -571,3 +589,10 @@ private fun CardioElapsed(startedAtEpochMs: Long, modifier: Modifier) {
         style = MaterialTheme.typography.titleMedium,
     )
 }
+
+/** El salto de la marca al completar una serie: cuánto crece y cuánto tarda en crecer. */
+private const val POP_SCALE = 1.25f
+private const val POP_MS = 110
+
+/** El consejo de deslizar las series (se quita solo en cuanto se usa el gesto o tras unas series). */
+internal const val SWIPE_TIP_ID = "swipe_sets"

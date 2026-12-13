@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
+import com.bestrong.mobile.ui.theme.kickerCase
 
 /**
  * Cabecera de las pestañas de «Enfoque»: una etiqueta pequeña encima («MARTES 3 NOV»), el título grande y, a la
@@ -50,7 +51,7 @@ fun EnfoqueHeader(
 ) {
     Row(modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f)) {
-            Text(kicker.uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(kicker.kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 title,
                 style = MaterialTheme.typography.headlineMedium,
@@ -69,9 +70,20 @@ fun EnfoqueHeader(
 @Composable
 fun ProfileAvatar(onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick = onClick, modifier = modifier) {
-        Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
             Icon(Icons.Default.Person, contentDescription = stringResource(R.string.nav_you), modifier = Modifier.size(20.dp))
         }
+    }
+}
+
+/** Fondo y texto de un segmento: el elegido en blanco en Bento, resaltado en los demás estilos. */
+@Composable
+private fun segmentColors(on: Boolean, bento: Boolean): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> {
+    val scheme = MaterialTheme.colorScheme
+    return when {
+        on && bento -> scheme.onSurface to scheme.surfaceContainerLowest
+        on -> scheme.surfaceContainerHighest to scheme.onSurface
+        else -> scheme.surfaceContainer to scheme.onSurfaceVariant
     }
 }
 
@@ -81,19 +93,24 @@ fun ProfileAvatar(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun EnfoqueSegments(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(12.dp)
+    // Bento: una píldora con el elegido en blanco (sin borde); los demás estilos, la pista con su borde
+    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isBento
+    val shape = if (bento) CircleShape else RoundedCornerShape(12.dp)
+    val itemShape = if (bento) CircleShape else RoundedCornerShape(9.dp)
     Row(
-        modifier.fillMaxWidth().clip(shape).background(scheme.surfaceContainer).border(1.dp, scheme.outlineVariant, shape).padding(3.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        modifier.fillMaxWidth().clip(shape).background(scheme.surfaceContainer)
+            .then(if (bento) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
+            .padding(if (bento) 4.dp else 3.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(if (bento) 4.dp else 3.dp),
     ) {
         options.forEachIndexed { i, label ->
             val on = i == selected
             Box(
                 Modifier
                     .weight(1f)
-                    .heightIn(min = 40.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(if (on) scheme.surfaceContainerHighest else scheme.surfaceContainer)
+                    .heightIn(min = if (bento) 44.dp else 40.dp)
+                    .clip(itemShape)
+                    .background(segmentColors(on, bento).first)
                     .selectable(selected = on, role = Role.Tab, onClick = { onSelect(i) }),
                 contentAlignment = Alignment.Center,
             ) {
@@ -102,7 +119,7 @@ fun EnfoqueSegments(options: List<String>, selected: Int, onSelect: (Int) -> Uni
                     fontFamily = FigureFont,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (on) scheme.onSurface else scheme.onSurfaceVariant,
+                    color = segmentColors(on, bento).second,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

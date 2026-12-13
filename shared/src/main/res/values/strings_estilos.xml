@@ -5,6 +5,10 @@
     <string name="style_footer">Cambia colores, letra de los títulos y esquinas en el móvil y el acento en el reloj.</string>
     <string name="style_onb_title">Elige tu estilo</string>
     <string name="style_onb_body">Así se verán la app y el reloj. Toca uno para probarlo: puedes cambiarlo cuando quieras en Ajustes → Apariencia.</string>
+    <string name="style_bento">Bento</string>
+    <string name="style_bento_desc">Oscuro: teselas grafito con lima, letra Space Grotesk. El de serie.</string>
+    <string name="style_bento_claro">Bento claro</string>
+    <string name="style_bento_claro_desc">Claro: teselas blancas sobre hueso, bloques oliva con lima.</string>
     <string name="style_carbono">Carbono</string>
     <string name="style_carbono_desc">Oscuro: negro mate y rojo racing, como la telemetría de F1.</string>
     <string name="style_titanio_blanco">Titanio Blanco</string>

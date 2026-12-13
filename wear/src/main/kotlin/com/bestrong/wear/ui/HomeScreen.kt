@@ -1,11 +1,13 @@
 package com.bestrong.wear.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -158,11 +160,18 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
 /** «HOY TOCA / Torso A / 6 ejercicios»: lo primero que se ve; EMPEZAR va en el borde inferior. */
 @Composable
 private fun TodayHero(routine: com.bestrong.core.model.Routine) {
+    // Rediseño Bento: «Toca hoy» en el bloque del color de acción, como en el móvil
+    val scheme = MaterialTheme.colorScheme
     androidx.compose.foundation.layout.Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 4.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
+            .background(scheme.primary)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.tile_today).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.tile_today), style = KickerStyle, color = scheme.onPrimary.copy(alpha = 0.75f))
         Text(
             routine.displayName,
             fontSize = 22.sp,
@@ -170,11 +179,12 @@ private fun TodayHero(routine: com.bestrong.core.model.Routine) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
+            color = scheme.onPrimary,
         )
         Text(
             pluralStringResource(R.plurals.n_exercises, routine.exercises.size, routine.exercises.size),
             style = KickerStyle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = scheme.onPrimary.copy(alpha = 0.75f),
         )
     }
 }

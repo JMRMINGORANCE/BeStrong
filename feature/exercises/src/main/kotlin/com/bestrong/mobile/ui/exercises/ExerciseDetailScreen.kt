@@ -62,7 +62,6 @@ import com.bestrong.mobile.ui.components.formatDate
 import com.bestrong.mobile.ui.components.formatShortDate
 import com.bestrong.mobile.ui.components.label
 import com.bestrong.mobile.ui.components.reasonText
-import com.bestrong.mobile.ui.components.spokenAs
 import com.bestrong.mobile.ui.workout.describeSet
 import com.bestrong.mobile.ui.workout.setRemark
 
@@ -124,10 +123,12 @@ fun ExerciseDetailScreen(vm: ExercisesViewModel, exerciseId: String, onBack: (()
             },
         )
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Rediseño Bento: la imagen del ejercicio arriba del todo, en todas las secciones
+            item { ExerciseMediaSection(vm, s.exercise) }
             item { ExerciseHeaderSegments(s.exercise, section) { section = it } }
             when (section) {
                 SECTION_TECHNIQUE -> {
-                    item { ExerciseMediaSection(vm, s.exercise) { ExerciseAbout(s.exercise) } }
+                    item { ExerciseAbout(s.exercise) }
                     // Técnica: nota fija, fotos y vídeos (los de las series del entreno y los propios), en un solo sitio
                     item { TechniqueSection(vm, s.exercise) }
                     if (s.exercise.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS) item { RepRangeCard(vm, s.exercise.id) }
@@ -501,7 +502,7 @@ private fun ExerciseAbout(exercise: com.bestrong.core.model.Exercise) {
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         )
         exercise.secondaryMuscles.forEach { com.bestrong.mobile.ui.components.MetaPill(it.label()) }
-        com.bestrong.mobile.ui.components.MetaPill("🏋️ " + exercise.equipment.label(), Modifier.spokenAs(exercise.equipment.label()))
+        com.bestrong.mobile.ui.components.MetaPill(exercise.equipment.label())
     }
     howTo?.let {
         com.bestrong.mobile.ui.components.Panel(Modifier.padding(top = 8.dp)) {

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,6 +32,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -129,6 +131,7 @@ import com.bestrong.mobile.ui.components.spokenAs
 import com.bestrong.mobile.ui.components.uiLanguage
 import com.bestrong.mobile.ui.help.TipCard
 import com.bestrong.mobile.ui.rememberFoldPosture
+import com.bestrong.mobile.ui.theme.enfoque
 import com.bestrong.mobile.ui.theme.statusColors
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -340,6 +343,14 @@ fun ActiveWorkoutScreen(
                             RestTimerBar(r, vm::adjustRest, vm::skipRest, next = nextSetLabel(w, dumbbellTotal).takeIf { _ -> r.workoutId == null || r.workoutId == w.id })
                         }
                     }
+                }
+                // Un toque y al alcance del pulgar (también desplegado): completar la serie que toca sin buscarla
+                val upcoming = WorkoutEditor.upcomingSet(w)
+                val upcomingExercise = upcoming?.let { w.exercises.getOrNull(it.first) }
+                // Con la lista a la vista: plegado sin modo gimnasio, o desplegado (que siempre enseña la lista)
+                val listMode = rest == null && (!gymMode || expanded) && posture != FoldPosture.TABLETOP
+                if (listMode && upcomingExercise != null && upcomingExercise.exercise.tracking in ONE_TAP_TRACKING) {
+                    NextSetBar(nextSetLabel(w, dumbbellTotal).orEmpty()) { vm.toggleSet(upcomingExercise.id, upcoming.second.id) }
                 }
             }
         },
@@ -604,24 +615,49 @@ private fun SummaryPanel(w: Workout, previous: (String) -> List<WorkoutSet>, met
                 }
             }
         }
-        // Siguiente serie pendiente, visible de un vistazo
-        // La que toca de verdad (superseries, fuera de orden), con su «anterior» del mismo tipo y el peso del par
+        // La serie que toca, en el bloque de acción (rediseño Bento): imagen grande del ejercicio, la serie, lo que se
+        // hizo la vez anterior serie a serie y el ejercicio de después. Así el panel del Fold desplegado no queda vacío
         WorkoutEditor.upcomingSet(w)?.let { (i, set) ->
             val we = w.exercises[i]
-            val prev = WorkoutEditor.previousMatch(we.sets, we.sets.indexOf(set), previous(we.exercise.id))
+            val history = previous(we.exercise.id)
+            val prev = WorkoutEditor.previousMatch(we.sets, we.sets.indexOf(set), history)
             val factor = pairFactor(we.exercise, dumbbellTotal)
-            com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-                Column(Modifier.padding(12.dp)) {
-                    // Es la serie que toca ahora (la primera sin hacer), no la de después
-                    Text(stringResource(R.string.current_set_label), style = MaterialTheme.typography.labelMedium)
-                    Text(we.exercise.displayName(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(describeSet(set, we.exercise, unit, factor), style = MaterialTheme.typography.headlineMedium)
-                    prev?.let { Text(stringResource(R.string.previous_value, describeSet(it, we.exercise, unit, factor)), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            com.bestrong.mobile.ui.components.HeroBlock {
+                com.bestrong.mobile.ui.components.ExerciseImage(
+                    we.exercise,
+                    Modifier.fillMaxWidth().height(PANEL_IMAGE_HEIGHT).clip(MaterialTheme.shapes.large),
+                )
+                Text(stringResource(R.string.current_set_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(we.exercise.displayName(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(describeSet(set, we.exercise, unit, factor), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                prev?.let { Text(stringResource(R.string.previous_value, describeSet(it, we.exercise, unit, factor)), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            if (history.isNotEmpty()) {
+                com.bestrong.mobile.ui.components.Panel(contentPadding = 16.dp) {
+                    Text(stringResource(R.string.panel_last_time), fontWeight = FontWeight.SemiBold)
+                    history.filter { it.completed }.take(PANEL_HISTORY_SETS).forEachIndexed { n, s ->
+                        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                            Text("${n + 1}", Modifier.width(28.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = com.bestrong.mobile.ui.theme.FigureFont)
+                            Text(describeSet(s, we.exercise, unit, factor), fontFamily = com.bestrong.mobile.ui.theme.FigureFont)
+                        }
+                    }
+                }
+            }
+            w.exercises.drop(i + 1).firstOrNull { next -> next.sets.any { !it.completed } }?.let { next ->
+                com.bestrong.mobile.ui.components.Panel(contentPadding = 12.dp) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.bestrong.mobile.ui.components.ExerciseThumb(next.exercise, 48.dp, Modifier.padding(end = 12.dp), enlargeOnTap = false)
+                        Text(stringResource(R.string.pip_next, next.exercise.displayName()), Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }
     }
 }
+
+/** Alto de la imagen del ejercicio en el panel del Fold desplegado, y series de la vez anterior que se enseñan. */
+private val PANEL_IMAGE_HEIGHT = 180.dp
+private const val PANEL_HISTORY_SETS = 6
 
 /** Colores para distinguir superseries (A, B, C…). */
 private val supersetColors = listOf(Color(0xFF7C4DFF), Color(0xFF00BFA5), Color(0xFFFFAB00), Color(0xFFFF4081))
@@ -640,6 +676,11 @@ private fun ExerciseList(
     // Los ejercicios terminados se pliegan (menos el último hecho: su RPE y «añadir serie» siguen a mano)
     var reopened by rememberSaveable { mutableStateOf(setOf<String>()) }
     val lastDoneId = w.exercises.maxByOrNull { we -> we.sets.maxOfOrNull { it.completedAtEpochMs ?: 0L } ?: 0L }?.id
+    // El ejercicio en curso (el primero con series por hacer) lleva su imagen en grande
+    val currentId = w.exercises.firstOrNull { we -> we.sets.isEmpty() || we.sets.any { !it.completed } }?.id
+    // Tras unas cuantas series ya se sabe cómo va: el consejo de deslizar no vuelve a salir
+    val tips = com.bestrong.mobile.ui.help.LocalTips.current
+    LaunchedEffect(w.completedSetCount >= SWIPE_TIP_SETS) { if (w.completedSetCount >= SWIPE_TIP_SETS && SWIPE_TIP_ID !in tips.dismissed) tips.onDismiss(SWIPE_TIP_ID) }
     LazyColumn(modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
         // Entreno vacío: en vez de un botón pequeño, cómo se registra un entreno (sobre todo la primera vez)
         if (w.exercises.isEmpty()) {
@@ -659,7 +700,7 @@ private fun ExerciseList(
             val folded = we.supersetId == null && we.sets.isNotEmpty() && we.sets.all { it.completed } && we.id != lastDoneId && we.id !in reopened
             // Al saltar, mover o plegar, la tarjeta se desliza a su sitio en vez de aparecer de golpe (no se pierde de vista)
             androidx.compose.foundation.layout.Box(Modifier.animateItem()) {
-                if (folded) DoneExerciseRow(we) { reopened = reopened + we.id } else ExerciseItem(w, we, index, groupIndex, previous, suggestions, vm)
+                if (folded) DoneExerciseRow(we) { reopened = reopened + we.id } else ExerciseItem(w, we, index, groupIndex, previous, suggestions, vm, current = we.id == currentId)
             }
         }
         item {
@@ -668,7 +709,7 @@ private fun ExerciseList(
                 Text(stringResource(R.string.add_exercises), Modifier.padding(start = 8.dp))
             }
         }
-        item { TipCard("swipe_sets", R.string.tip_swipe, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
+        item { TipCard(SWIPE_TIP_ID, R.string.tip_swipe, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
     }
 }
 
@@ -681,6 +722,7 @@ private fun ExerciseItem(
     previous: (String) -> List<WorkoutSet>,
     suggestions: Map<String, ProgressionSuggestion>,
     vm: ActiveWorkoutViewModel,
+    current: Boolean,
 ) {
     ExerciseCard(
         we = we,
@@ -693,6 +735,7 @@ private fun ExerciseItem(
         supersetColor = groupIndex?.let { supersetColors[it % supersetColors.size] },
         nextInSuperset = w.exercises.getOrNull(index + 1)?.supersetId?.let { it == we.supersetId } == true,
         vm = vm,
+        current = current,
     )
 }
 
@@ -708,6 +751,7 @@ private fun ExerciseCard(
     supersetColor: Color?,
     nextInSuperset: Boolean,
     vm: ActiveWorkoutViewModel,
+    current: Boolean = false,
 ) {
     val unit = LocalWeightUnit.current
     var menu by remember { mutableStateOf(false) }
@@ -752,8 +796,15 @@ private fun ExerciseCard(
         // Barra lateral de color para las superseries
         Box(Modifier.width(4.dp).fillMaxHeight().background(supersetColor ?: Color.Transparent))
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            // Rediseño Bento: el ejercicio en curso enseña su imagen en grande para ver la técnica de un vistazo
+            if (current) {
+                com.bestrong.mobile.ui.components.ExerciseImage(
+                    we.exercise,
+                    Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp).fillMaxWidth().height(EXERCISE_BANNER_HEIGHT).clip(MaterialTheme.shapes.large),
+                )
+            }
             Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 54.dp, Modifier.padding(end = 12.dp))
+                if (!current) com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 54.dp, Modifier.padding(end = 12.dp))
                 Column(Modifier.weight(1f)) {
                     // El color solo en la barra lateral: el ámbar o el turquesa como texto no se leen sobre fondo claro
                     supersetLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold) }
@@ -879,7 +930,7 @@ private fun ExerciseCard(
             // Nota fija del ejercicio (se guarda para siempre, no solo en este entreno)
             if (pinnedNote.isNotBlank()) {
                 Text(
-                    "📌 $pinnedNote",
+                    "◆ $pinnedNote",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.padding(horizontal = 12.dp).minimumInteractiveComponentSize().clickable { editPinned = true }.spokenAs(pinnedNote),
@@ -895,9 +946,9 @@ private fun ExerciseCard(
                 if (pending.isNotEmpty()) {
                     val first = s.sets.first()
                     val icon = when (s.kind) {
-                        SuggestionKind.INCREASE_WEIGHT -> "📈"
-                        SuggestionKind.DELOAD -> "🔻"
-                        else -> "💡"
+                        SuggestionKind.INCREASE_WEIGHT -> "▲"
+                        SuggestionKind.DELOAD -> "▼"
+                        else -> "→"
                     }
                     // Con «suma de las dos mancuernas», igual que en las filas
                     val chipFactor = if (we.exercise.equipment == Equipment.DUMBBELL && vm.settings.collectAsStateWithLifecycle().value.dumbbellTotal) 2 else 1
@@ -1253,3 +1304,42 @@ private fun DoneExerciseRow(we: WorkoutExercise, onOpen: () -> Unit) {
 /** 2 con «suma de las dos mancuernas» en un ejercicio con mancuernas (como en las filas); si no, 1. */
 private fun pairFactor(exercise: com.bestrong.core.model.Exercise?, dumbbellTotal: Boolean): Int =
     if (dumbbellTotal && exercise?.equipment == Equipment.DUMBBELL) 2 else 1
+
+/** Alto de la imagen grande del ejercicio en curso. */
+private val EXERCISE_BANNER_HEIGHT = 168.dp
+
+/** Series que se apuntan con un toque desde la barra de abajo (las de tiempo llevan su cronómetro). */
+private val ONE_TAP_TRACKING = setOf(TrackingType.WEIGHT_REPS, TrackingType.REPS_ONLY)
+
+/**
+ * Barra de abajo con la serie que toca («Hecha · Press banca · 80 kg × 8»): se completa con un toque y la vibración
+ * de confirmación, sin buscarla en la lista; abajo, donde llega el pulgar con el móvil en una mano o desplegado.
+ */
+@Composable
+private fun NextSetBar(label: String, onDone: () -> Unit) {
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val done = stringResource(R.string.enf_wo_done)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .heightIn(min = 60.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(enfoque.action)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = done) {
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                onDone()
+            }
+            .padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Icons.Default.Check, null, tint = enfoque.onAction)
+        Text(done, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = enfoque.onAction)
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = enfoque.onAction, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Series hechas tras las que el consejo de deslizar se da por aprendido. */
+private const val SWIPE_TIP_SETS = 3

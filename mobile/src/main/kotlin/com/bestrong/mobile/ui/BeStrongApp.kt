@@ -3,11 +3,17 @@ package com.bestrong.mobile.ui
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -80,6 +86,9 @@ import kotlinx.coroutines.flow.StateFlow
 enum class TopLevel(val route: String, @StringRes val label: Int, val icon: ImageVector) {
     TRAIN("train", R.string.nav_today, Icons.Default.Bolt),
     HISTORY("history", R.string.nav_progress, Icons.Default.BarChart),
+
+    /** Comida (rediseño Bento): con su sitio en el menú en vez de ir dentro de Progreso. */
+    FOOD("food", R.string.propuesta11_segment, Icons.Default.Restaurant),
     EXERCISES("exercises", R.string.nav_library, Icons.Default.Layers),
 
     /** Ideas: el buzón de propuestas a mano, con un punto si el equipo ha respondido. */
@@ -253,10 +262,12 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
             ),
         )
         com.bestrong.mobile.ui.theme.ScreenBackdrop {
-            // Con letra grande no caben las cuatro etiquetas: solo la de la pestaña elegida
+            // Con letra grande no caben las cinco etiquetas: solo la de la pestaña elegida
             val navLabels = androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.3f
+            // En el móvil en vertical, la barra flotante de Bento; en pantallas anchas, el raíl lateral de siempre
+            val floatingBar = layoutType == NavigationSuiteType.NavigationBar
             NavigationSuiteScaffold(
-                layoutType = layoutType,
+                layoutType = if (floatingBar) NavigationSuiteType.None else layoutType,
                 navigationSuiteColors = androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults.colors(
                     navigationBarContainerColor = scheme.surfaceContainerLow,
                     navigationRailContainerColor = scheme.surfaceContainerLow,
@@ -292,170 +303,198 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                     }
                 },
             ) {
-                NavHost(nav, startDestination = TopLevel.TRAIN.route) {
-                    composable(TopLevel.TRAIN.route) {
-                        HomeScreen(
-                            vm = home,
-                            onOpenWorkout = { nav.navigate(Routes.WORKOUT) { launchSingleTop = true } },
-                            // Un doble toque no abre dos editores (el de debajo pisaría lo guardado en el de arriba)
-                            onEditRoutine = { if (entry?.destination?.route == TopLevel.TRAIN.route) nav.navigate(Routes.routine(it)) { launchSingleTop = true } },
-                            onOpenSearch = { nav.navigate(Routes.SEARCH) { launchSingleTop = true } },
-                            onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
-                        )
-                    }
-                    composable(TopLevel.HISTORY.route) { historyEntry ->
-                        // Desde la búsqueda: abre ese entreno
-                        val openId by historyEntry.savedStateHandle.getStateFlow<String?>(KEY_OPEN_WORKOUT, null).collectAsStateWithLifecycle()
-                        HistoryScreen(
-                            hiltViewModel<HistoryViewModel>(),
-                            onWorkoutStarted = { nav.navigate(Routes.WORKOUT) { launchSingleTop = true } },
-                            onGoTrain = { nav.navigateTopLevel(TopLevel.TRAIN.route) },
-                            openWorkoutId = openId,
-                            onWorkoutOpened = { historyEntry.savedStateHandle[KEY_OPEN_WORKOUT] = null },
-                            onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
-                            // Progreso: junto al historial, el cuerpo (medidas) y la fuerza (récords y estadísticas)
-                            otherSegments = progressSegments(
-                                onOpenMeasurements = { nav.navigate(Routes.MEASUREMENTS) { launchSingleTop = true } },
-                                onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
-                                onGoTrain = { nav.navigateTopLevel(TopLevel.TRAIN.route) },
-                            ),
-                        )
-                    }
-                    composable(TopLevel.IDEAS.route) {
-                        com.bestrong.mobile.ui.profile.IdeasScreen(onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } })
-                    }
-                    composable(Routes.SEARCH) {
-                        com.bestrong.mobile.ui.home.UniversalSearchScreen(
-                            vm = home,
-                            onBack = { nav.popBackStack() },
-                            onOpenWorkout = {
-                                nav.popBackStack(Routes.SEARCH, inclusive = true)
-                                nav.navigate(Routes.WORKOUT) { launchSingleTop = true }
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
+                    androidx.compose.foundation.layout.Box(
+                        androidx.compose.ui.Modifier.weight(1f).fillMaxWidth().then(
+                            // La barra ya deja el hueco de la barra del sistema: las pantallas no lo repiten
+                            if (floatingBar) {
+                                androidx.compose.ui.Modifier.consumeWindowInsets(WindowInsets.navigationBars)
+                            } else {
+                                androidx.compose.ui.Modifier
                             },
-                            onEditRoutine = { nav.navigate(Routes.routine(it)) { launchSingleTop = true } },
-                            onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
-                            onOpenPastWorkout = { id ->
-                                nav.popBackStack(Routes.SEARCH, inclusive = true)
-                                nav.navigateTopLevel(TopLevel.HISTORY.route)
-                                nav.currentBackStackEntry?.savedStateHandle?.set(KEY_OPEN_WORKOUT, id)
+                        ),
+                    ) {
+                        NavHost(
+                            nav,
+                            startDestination = TopLevel.TRAIN.route,
+                            // Entre pestañas, un fundido corto; al entrar en un detalle, desliza desde el lado
+                            enterTransition = { navEnter(targetState.destination.route) },
+                            exitTransition = { navExit(targetState.destination.route) },
+                            popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(NAV_FADE_MS)) },
+                            popExitTransition = {
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(NAV_FADE_MS)) +
+                                    androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(NAV_SLIDE_MS)) { it / NAV_SLIDE_FRACTION }
                             },
-                            onOpenSettings = { page ->
-                                nav.popBackStack(Routes.SEARCH, inclusive = true)
-                                nav.navigate(Routes.PROFILE) { launchSingleTop = true }
-                                nav.currentBackStackEntry?.savedStateHandle?.set(KEY_OPEN_SETTINGS, page)
-                            },
-                        )
-                    }
-                    composable(TopLevel.EXERCISES.route) { entry ->
-                        val exercisesVm = hiltViewModel<ExercisesViewModel>()
-                        // Desde Inicio («vas corto de espalda»): la biblioteca se abre filtrada por ese músculo
-                        val muscle by entry.savedStateHandle.getStateFlow<String?>(KEY_MUSCLE_FILTER, null).collectAsStateWithLifecycle()
-                        LaunchedEffect(muscle) {
-                            muscle?.let { exercisesVm.showMuscle(it) }
-                            entry.savedStateHandle[KEY_MUSCLE_FILTER] = null
-                        }
-                        ExerciseLibraryScreen(
-                            exercisesVm,
-                            onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
-                            onEditRoutine = { nav.navigate(Routes.routine(it)) { launchSingleTop = true } },
-                        )
-                    }
-                    composable(Routes.PROFILE) { profileEntry ->
-                        val openPage by profileEntry.savedStateHandle.getStateFlow<String?>(KEY_OPEN_SETTINGS, null).collectAsStateWithLifecycle()
-                        ProfileScreen(
-                            openSettingsPage = openPage,
-                            onSettingsPageOpened = { profileEntry.savedStateHandle[KEY_OPEN_SETTINGS] = null },
-                            vm = hiltViewModel<ProfileViewModel>(),
-                            onOpenMeasurements = { nav.navigate(Routes.MEASUREMENTS) { launchSingleTop = true } },
-                            onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
-                            onBack = { nav.popBackStack() },
-                        )
-                    }
-                    composable(Routes.WORKOUT) { backStackEntry ->
-                        // Ligado a la Activity: el temporizador de descanso sigue al minimizar el entrenamiento
-                        val activity = LocalActivity.current as ComponentActivity
-                        val vm = hiltViewModel<ActiveWorkoutViewModel>(viewModelStoreOwner = activity)
-                        val picked by backStackEntry.savedStateHandle.getStateFlow<ArrayList<String>?>(Routes.PICKED, null).collectAsStateWithLifecycle()
-                        LaunchedEffect(picked) {
-                            picked?.let {
-                                vm.addExercises(it)
-                                backStackEntry.savedStateHandle[Routes.PICKED] = null
+                        ) {
+                            composable(TopLevel.TRAIN.route) {
+                                HomeScreen(
+                                    vm = home,
+                                    onOpenWorkout = { nav.navigate(Routes.WORKOUT) { launchSingleTop = true } },
+                                    // Un doble toque no abre dos editores (el de debajo pisaría lo guardado en el de arriba)
+                                    onEditRoutine = { if (entry?.destination?.route == TopLevel.TRAIN.route) nav.navigate(Routes.routine(it)) { launchSingleTop = true } },
+                                    onOpenSearch = { nav.navigate(Routes.SEARCH) { launchSingleTop = true } },
+                                    onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
+                                )
                             }
-                        }
-                        ActiveWorkoutScreen(
-                            vm = vm,
-                            onAddExercises = {
-                                // El selector marca los que ya están (para no duplicar sin querer)
-                                backStackEntry.savedStateHandle[Routes.EXISTING] = ArrayList(vm.workout.value?.exercises?.map { it.exercise.id }.orEmpty())
-                                nav.navigate(Routes.PICKER)
-                            },
-                            onBack = { nav.popBackStack() },
-                            // Se quita antes la pantalla del entreno: si no, Entrenar la restauraba vacía («sin entreno»)
-                            onFinished = {
-                                nav.popBackStack(Routes.WORKOUT, inclusive = true)
-                                nav.navigateTopLevel(TopLevel.HISTORY.route)
-                            },
-                            // Vuelta a Inicio sin restaurar estado guardado (si no, reaparecería la pantalla del entreno vacía)
-                            onDiscarded = { if (!nav.popBackStack(TopLevel.TRAIN.route, inclusive = false)) nav.navigate(TopLevel.TRAIN.route) },
-                        )
-                    }
-                    composable(Routes.PICKER) {
-                        ExercisePickerScreen(
-                            vm = hiltViewModel<ExercisesViewModel>(),
-                            existing = remember { nav.previousBackStackEntry?.savedStateHandle?.get<ArrayList<String>>(Routes.EXISTING)?.toSet().orEmpty() },
-                            onBack = { nav.popBackStack() },
-                            onPicked = { ids ->
-                                // Solo desde el selector visible: un segundo toque durante la animación cerraba también el editor
-                                if (nav.currentBackStackEntry?.destination?.route == Routes.PICKER) {
-                                    nav.previousBackStackEntry?.savedStateHandle?.set(Routes.PICKED, ArrayList(ids))
-                                    nav.popBackStack()
+                            composable(TopLevel.HISTORY.route) { historyEntry ->
+                                // Desde la búsqueda: abre ese entreno
+                                val openId by historyEntry.savedStateHandle.getStateFlow<String?>(KEY_OPEN_WORKOUT, null).collectAsStateWithLifecycle()
+                                HistoryScreen(
+                                    hiltViewModel<HistoryViewModel>(),
+                                    onWorkoutStarted = { nav.navigate(Routes.WORKOUT) { launchSingleTop = true } },
+                                    onGoTrain = { nav.navigateTopLevel(TopLevel.TRAIN.route) },
+                                    openWorkoutId = openId,
+                                    onWorkoutOpened = { historyEntry.savedStateHandle[KEY_OPEN_WORKOUT] = null },
+                                    onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
+                                    // Progreso: junto al historial, el cuerpo (medidas) y la fuerza (récords y estadísticas)
+                                    otherSegments = progressSegments(
+                                        onOpenMeasurements = { nav.navigate(Routes.MEASUREMENTS) { launchSingleTop = true } },
+                                        onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
+                                        onGoTrain = { nav.navigateTopLevel(TopLevel.TRAIN.route) },
+                                    ),
+                                )
+                            }
+                            composable(TopLevel.FOOD.route) {
+                                com.bestrong.mobile.ui.profile.FoodScreen(
+                                    hiltViewModel<com.bestrong.mobile.ui.profile.NutritionViewModel>(),
+                                    hiltViewModel<ProfileViewModel>(),
+                                    onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
+                                )
+                            }
+                            composable(TopLevel.IDEAS.route) {
+                                com.bestrong.mobile.ui.profile.IdeasScreen(onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } })
+                            }
+                            composable(Routes.SEARCH) {
+                                com.bestrong.mobile.ui.home.UniversalSearchScreen(
+                                    vm = home,
+                                    onBack = { nav.popBackStack() },
+                                    onOpenWorkout = {
+                                        nav.popBackStack(Routes.SEARCH, inclusive = true)
+                                        nav.navigate(Routes.WORKOUT) { launchSingleTop = true }
+                                    },
+                                    onEditRoutine = { nav.navigate(Routes.routine(it)) { launchSingleTop = true } },
+                                    onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
+                                    onOpenPastWorkout = { id ->
+                                        nav.popBackStack(Routes.SEARCH, inclusive = true)
+                                        nav.navigateTopLevel(TopLevel.HISTORY.route)
+                                        nav.currentBackStackEntry?.savedStateHandle?.set(KEY_OPEN_WORKOUT, id)
+                                    },
+                                    onOpenSettings = { page ->
+                                        nav.popBackStack(Routes.SEARCH, inclusive = true)
+                                        nav.navigate(Routes.PROFILE) { launchSingleTop = true }
+                                        nav.currentBackStackEntry?.savedStateHandle?.set(KEY_OPEN_SETTINGS, page)
+                                    },
+                                )
+                            }
+                            composable(TopLevel.EXERCISES.route) { entry ->
+                                val exercisesVm = hiltViewModel<ExercisesViewModel>()
+                                // Desde Inicio («vas corto de espalda»): la biblioteca se abre filtrada por ese músculo
+                                val muscle by entry.savedStateHandle.getStateFlow<String?>(KEY_MUSCLE_FILTER, null).collectAsStateWithLifecycle()
+                                LaunchedEffect(muscle) {
+                                    muscle?.let { exercisesVm.showMuscle(it) }
+                                    entry.savedStateHandle[KEY_MUSCLE_FILTER] = null
                                 }
-                            },
-                        )
-                    }
-                    composable(Routes.ROUTINE, arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true })) { backStackEntry ->
-                        val id = backStackEntry.arguments?.getString("id")
-                        val vm = hiltViewModel<RoutineEditorViewModel>()
-                        val picked by backStackEntry.savedStateHandle.getStateFlow<ArrayList<String>?>(Routes.PICKED, null).collectAsStateWithLifecycle()
-                        LaunchedEffect(picked) {
-                            picked?.let {
-                                vm.addExercises(it)
-                                backStackEntry.savedStateHandle[Routes.PICKED] = null
+                                ExerciseLibraryScreen(
+                                    exercisesVm,
+                                    onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
+                                    onEditRoutine = { nav.navigate(Routes.routine(it)) { launchSingleTop = true } },
+                                )
+                            }
+                            composable(Routes.PROFILE) { profileEntry ->
+                                val openPage by profileEntry.savedStateHandle.getStateFlow<String?>(KEY_OPEN_SETTINGS, null).collectAsStateWithLifecycle()
+                                ProfileScreen(
+                                    openSettingsPage = openPage,
+                                    onSettingsPageOpened = { profileEntry.savedStateHandle[KEY_OPEN_SETTINGS] = null },
+                                    vm = hiltViewModel<ProfileViewModel>(),
+                                    onOpenMeasurements = { nav.navigate(Routes.MEASUREMENTS) { launchSingleTop = true } },
+                                    onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
+                                    onBack = { nav.popBackStack() },
+                                )
+                            }
+                            composable(Routes.WORKOUT) { backStackEntry ->
+                                // Ligado a la Activity: el temporizador de descanso sigue al minimizar el entrenamiento
+                                val activity = LocalActivity.current as ComponentActivity
+                                val vm = hiltViewModel<ActiveWorkoutViewModel>(viewModelStoreOwner = activity)
+                                val picked by backStackEntry.savedStateHandle.getStateFlow<ArrayList<String>?>(Routes.PICKED, null).collectAsStateWithLifecycle()
+                                LaunchedEffect(picked) {
+                                    picked?.let {
+                                        vm.addExercises(it)
+                                        backStackEntry.savedStateHandle[Routes.PICKED] = null
+                                    }
+                                }
+                                ActiveWorkoutScreen(
+                                    vm = vm,
+                                    onAddExercises = {
+                                        // El selector marca los que ya están (para no duplicar sin querer)
+                                        backStackEntry.savedStateHandle[Routes.EXISTING] = ArrayList(vm.workout.value?.exercises?.map { it.exercise.id }.orEmpty())
+                                        nav.navigate(Routes.PICKER)
+                                    },
+                                    onBack = { nav.popBackStack() },
+                                    // Se quita antes la pantalla del entreno: si no, Entrenar la restauraba vacía («sin entreno»)
+                                    onFinished = {
+                                        nav.popBackStack(Routes.WORKOUT, inclusive = true)
+                                        nav.navigateTopLevel(TopLevel.HISTORY.route)
+                                    },
+                                    // Vuelta a Inicio sin restaurar estado guardado (si no, reaparecería la pantalla del entreno vacía)
+                                    onDiscarded = { if (!nav.popBackStack(TopLevel.TRAIN.route, inclusive = false)) nav.navigate(TopLevel.TRAIN.route) },
+                                )
+                            }
+                            composable(Routes.PICKER) {
+                                ExercisePickerScreen(
+                                    vm = hiltViewModel<ExercisesViewModel>(),
+                                    existing = remember { nav.previousBackStackEntry?.savedStateHandle?.get<ArrayList<String>>(Routes.EXISTING)?.toSet().orEmpty() },
+                                    onBack = { nav.popBackStack() },
+                                    onPicked = { ids ->
+                                        // Solo desde el selector visible: un segundo toque durante la animación cerraba también el editor
+                                        if (nav.currentBackStackEntry?.destination?.route == Routes.PICKER) {
+                                            nav.previousBackStackEntry?.savedStateHandle?.set(Routes.PICKED, ArrayList(ids))
+                                            nav.popBackStack()
+                                        }
+                                    },
+                                )
+                            }
+                            composable(Routes.ROUTINE, arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true })) { backStackEntry ->
+                                val id = backStackEntry.arguments?.getString("id")
+                                val vm = hiltViewModel<RoutineEditorViewModel>()
+                                val picked by backStackEntry.savedStateHandle.getStateFlow<ArrayList<String>?>(Routes.PICKED, null).collectAsStateWithLifecycle()
+                                LaunchedEffect(picked) {
+                                    picked?.let {
+                                        vm.addExercises(it)
+                                        backStackEntry.savedStateHandle[Routes.PICKED] = null
+                                    }
+                                }
+                                RoutineEditorScreen(
+                                    vm,
+                                    onAddExercises = {
+                                        backStackEntry.savedStateHandle[Routes.EXISTING] = ArrayList(vm.routine.value.exercises.map { it.exercise.id })
+                                        nav.navigate(Routes.PICKER)
+                                    },
+                                    onClose = { nav.popBackStack() },
+                                )
+                            }
+                            composable(Routes.EXERCISE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { backStackEntry ->
+                                val id = backStackEntry.arguments?.getString("id").orEmpty()
+                                ExerciseDetailScreen(hiltViewModel<ExercisesViewModel>(), id, onBack = { nav.popBackStack() })
+                            }
+                            composable(Routes.MEASUREMENTS) {
+                                MeasurementsScreen(hiltViewModel<ProfileViewModel>(), onBack = { nav.popBackStack() })
                             }
                         }
-                        RoutineEditorScreen(
-                            vm,
-                            onAddExercises = {
-                                backStackEntry.savedStateHandle[Routes.EXISTING] = ArrayList(vm.routine.value.exercises.map { it.exercise.id })
-                                nav.navigate(Routes.PICKER)
-                            },
-                            onClose = { nav.popBackStack() },
-                        )
                     }
-                    composable(Routes.EXERCISE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { backStackEntry ->
-                        val id = backStackEntry.arguments?.getString("id").orEmpty()
-                        ExerciseDetailScreen(hiltViewModel<ExercisesViewModel>(), id, onBack = { nav.popBackStack() })
-                    }
-                    composable(Routes.MEASUREMENTS) {
-                        MeasurementsScreen(hiltViewModel<ProfileViewModel>(), onBack = { nav.popBackStack() })
-                    }
+                    if (floatingBar) FloatingNavBar(topLevel, unreadReplies, navLabels) { nav.navigateTopLevel(it.route) }
                 }
             }
         }
     }
 }
 
-/** Cuerpo, Fuerza y Comida, los segmentos de Progreso que no son el historial (viven en :feature:profile). */
+/** Cuerpo y Fuerza, los segmentos de Progreso que no son el historial (viven en :feature:profile). Comida va en su pestaña. */
 @Composable
 private fun progressSegments(onOpenMeasurements: () -> Unit, onOpenExercise: (String) -> Unit, onGoTrain: () -> Unit): List<ProgressSegment> {
     val profileVm = hiltViewModel<ProfileViewModel>()
     return listOf(
         ProgressSegment(stringResource(R.string.enf_prog_body)) { BodySection(profileVm, onOpenMeasurements) },
         ProgressSegment(stringResource(R.string.enf_prog_strength)) { StrengthSection(profileVm, onOpenExercise, onGoTrain) },
-        // Propuesta #11: lo que comes, frente a un objetivo según tu peso y tu objetivo de entrenamiento
-        ProgressSegment(stringResource(R.string.propuesta11_segment)) {
-            com.bestrong.mobile.ui.profile.NutritionSection(hiltViewModel<com.bestrong.mobile.ui.profile.NutritionViewModel>(), profileVm)
-        },
     )
 }
 
@@ -476,3 +515,24 @@ private fun NavHostController.navigateTopLevel(route: String) = navigate(route) 
 }
 
 private val POUND_COUNTRIES = setOf("US", "LR", "MM")
+
+/** Duraciones de las transiciones (cortas: la app se usa con prisa) y cuánto se desplaza un detalle al entrar. */
+private const val NAV_FADE_MS = 180
+private const val NAV_SLIDE_MS = 260
+private const val NAV_SLIDE_FRACTION = 6
+
+private val TOP_LEVEL_ROUTES = TopLevel.entries.map { it.route }.toSet()
+
+/** Al ir a una pestaña, fundido; a un detalle, fundido y un poco de desplazamiento desde la derecha. */
+private fun navEnter(route: String?): androidx.compose.animation.EnterTransition {
+    val fade = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(NAV_FADE_MS))
+    return if (route in TOP_LEVEL_ROUTES) {
+        fade
+    } else {
+        fade + androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(NAV_SLIDE_MS)) { it / NAV_SLIDE_FRACTION }
+    }
+}
+
+/** La pantalla que se va, solo se desvanece (sin que se mueva a la vez que la nueva). */
+@Suppress("UNUSED_PARAMETER")
+private fun navExit(route: String?): androidx.compose.animation.ExitTransition = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(NAV_FADE_MS))

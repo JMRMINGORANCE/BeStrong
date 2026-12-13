@@ -23,7 +23,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Las cuatro pestañas en tema oscuro (el de la bienvenida), con capturas para revisar el diseño. */
+/** Las pestañas en tema oscuro (el de la bienvenida), con capturas para revisar el diseño. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "es-w411dp-h891dp-night-xxhdpi")
@@ -47,7 +47,7 @@ class TabsScreenshotTest {
         compose.mainClock.autoAdvance = false
         settle()
         shot("dark_train")
-        listOf("PROGRESO" to "dark_history", "BIBLIOTECA" to "dark_exercises").forEach { (tab, name) ->
+        listOf("PROGRESO" to "dark_history", "COMIDA" to "dark_food", "BIBLIOTECA" to "dark_exercises").forEach { (tab, name) ->
             compose.onAllNodesWithText(tab)[0].performClick()
             settle()
             shot(name)

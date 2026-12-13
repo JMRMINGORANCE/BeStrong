@@ -15,11 +15,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.TrackChanges
@@ -37,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bestrong.mobile.shared.R
 
@@ -48,34 +45,21 @@ import com.bestrong.mobile.shared.R
 @Composable
 fun CommunitySection(onPropose: () -> Unit, onMine: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        com.bestrong.mobile.ui.components.Panel {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                com.bestrong.mobile.ui.help.BrandIllustration(
-                    Icons.Default.Groups,
-                    listOf(Icons.Default.Lightbulb, Icons.Default.Forum, Icons.Default.AutoAwesome),
-                    modifier = Modifier.size(150.dp),
-                    animated = false,
-                )
-                Text(
-                    stringResource(R.string.community_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    stringResource(R.string.community_body),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                Button(onClick = onPropose, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Icon(Icons.Default.Lightbulb, null, Modifier.size(20.dp))
-                    Text(stringResource(R.string.proposals_open), Modifier.padding(start = 8.dp), fontWeight = FontWeight.Bold)
-                }
-                OutlinedButton(onClick = onMine, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.proposals_tab_mine))
-                }
+        // Rediseño Bento: proponer, lo más importante de la pestaña, en el bloque de acción
+        com.bestrong.mobile.ui.components.HeroBlock {
+            Text(
+                stringResource(R.string.community_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(R.string.community_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = onPropose, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Icon(Icons.Default.Lightbulb, null, Modifier.size(20.dp))
+                Text(stringResource(R.string.proposals_open), Modifier.padding(start = 8.dp), fontWeight = FontWeight.Bold)
+            }
+            OutlinedButton(onClick = onMine, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.proposals_tab_mine), color = androidx.compose.material3.LocalContentColor.current)
             }
         }
         com.bestrong.mobile.ui.components.Panel {
