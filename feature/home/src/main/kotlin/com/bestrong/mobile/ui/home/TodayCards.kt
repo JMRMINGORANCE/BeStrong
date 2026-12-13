@@ -27,6 +27,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,29 +60,38 @@ import com.bestrong.mobile.ui.components.rememberNow
 import com.bestrong.mobile.ui.components.spokenAs
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
+import com.bestrong.mobile.ui.theme.LocalAppearance
 import com.bestrong.mobile.ui.theme.enfoque
+import com.bestrong.mobile.ui.theme.kickerCase
 
-/** Tarjeta sobria de «Enfoque»: superficie, borde fino y esquinas suaves; sin degradados. */
+/**
+ * Tarjeta de «Enfoque»: superficie lisa y esquinas suaves, sin degradados. En Bento es una tesela (más redonda y sin
+ * borde). Con [hero], el bloque destacado del color de acción con el texto encima en su color (lo que toca hoy, el
+ * entreno abierto).
+ */
 @Composable
-internal fun EnfoqueCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun EnfoqueCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, hero: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(16.dp)
+    val bento = LocalAppearance.current.style.isBento
+    val shape = if (bento) MaterialTheme.shapes.extraLarge else RoundedCornerShape(16.dp)
     Column(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(scheme.surfaceContainer)
-            .border(1.dp, scheme.outlineVariant, shape)
+            .background(if (hero) scheme.primary else scheme.surfaceContainer)
+            .then(if (bento || hero) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(14.dp),
-        content = content,
-    )
+            .padding(if (bento) 18.dp else 14.dp),
+    ) {
+        val scope = this
+        if (hero) com.bestrong.mobile.ui.components.HeroColors { scope.content() } else content()
+    }
 }
 
 /** Etiqueta pequeña en mayúsculas encima de un título. */
 @Composable
 internal fun Kicker(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), modifier, style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text.kickerCase(), modifier, style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Minutos que se tarda, más o menos, en una rutina (series × 40 s + descansos). */
@@ -121,13 +131,13 @@ private fun TodayRoutineCard(
     onStartWatch: (() -> Unit)?,
     menu: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) {
-    EnfoqueCard {
+    EnfoqueCard(hero = true) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Kicker(kicker, Modifier.weight(1f))
             menu?.let { items -> CardMenu(items) }
         }
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)) {
-            Text(routine.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(routine.displayName, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             val minutes = remember(routine) { routine.estimatedMinutes() }
             if (minutes > 0) Text("≈ $minutes min", fontFamily = FigureFont, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -213,7 +223,8 @@ internal fun StartRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    // Del color del texto de alrededor: legible también sobre el bloque de acción
+                    contentColor = LocalContentColor.current,
                 ),
             ) { Icon(Icons.Default.Watch, stringResource(R.string.rd_home_start_watch)) }
         }
@@ -244,7 +255,7 @@ internal fun DoneTodayCard(done: Workout, next: Routine?, onStartNext: () -> Uni
 @Composable
 internal fun ActiveWorkoutCard(w: Workout, rest: RestState?, onOpenWorkout: () -> Unit) {
     val now = rememberNow()
-    EnfoqueCard(onClick = onOpenWorkout) {
+    EnfoqueCard(onClick = onOpenWorkout, hero = true) {
         Kicker(stringResource(R.string.enf_home_in_progress))
         Text(w.name, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(

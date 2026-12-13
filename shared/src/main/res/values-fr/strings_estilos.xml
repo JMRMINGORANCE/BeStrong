@@ -5,6 +5,10 @@
     <string name="style_footer">Change les couleurs, la police des titres et les coins sur le téléphone, et l\'accent sur la montre.</string>
     <string name="style_onb_title">Choisissez votre style</string>
     <string name="style_onb_body">Voici l\'allure de l\'app et de la montre. Touchez-en un pour l\'essayer : vous pourrez le changer dans Réglages → Apparence.</string>
+    <string name="style_bento">Bento</string>
+    <string name="style_bento_desc">Sombre : tuiles graphite avec citron vert et police Space Grotesk. Par défaut.</string>
+    <string name="style_bento_claro">Bento clair</string>
+    <string name="style_bento_claro_desc">Clair : tuiles blanches sur ivoire, blocs olive et citron vert.</string>
     <string name="style_carbono">Carbone</string>
     <string name="style_carbono_desc">Sombre : noir mat et rouge racing, comme la télémétrie de F1.</string>
     <string name="style_titanio_blanco">Titane Blanc</string>

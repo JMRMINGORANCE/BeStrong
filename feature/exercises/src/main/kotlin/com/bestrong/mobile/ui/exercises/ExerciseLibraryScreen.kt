@@ -396,7 +396,8 @@ private fun ExerciseCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(scheme.surfaceContainerHigh)) {
+            // Rediseño Bento: la imagen del ejercicio más grande, para reconocerlo de un vistazo
+            Box(Modifier.size(LIBRARY_IMAGE_SIZE).clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerHigh)) {
                 com.bestrong.mobile.ui.components.ExerciseImage(ex, Modifier.matchParentSize())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -597,3 +598,6 @@ private fun takenHint(taken: Boolean): (@Composable () -> Unit)? = if (taken) {
 } else {
     null
 }
+
+/** Lado de la imagen de cada ejercicio en la lista. */
+private val LIBRARY_IMAGE_SIZE = 60.dp

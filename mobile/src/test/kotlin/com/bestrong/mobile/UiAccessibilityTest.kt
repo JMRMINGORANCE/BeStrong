@@ -2,6 +2,7 @@ package com.bestrong.mobile
 
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -72,6 +73,38 @@ class UiAccessibilityTest {
         assertTrue("Elementos pulsables sin etiqueta: ${unlabeled.map { it.config }}", unlabeled.isEmpty())
     }
 
+    /**
+     * Zonas táctiles: todo lo pulsable que se ve entero mide al menos 40 dp de lado (Material pide 48; con 40 se
+     * detectan los botones claramente pequeños sin contar los que el desplazamiento deja a medias).
+     */
+    private fun assertTouchTargets(screen: String) {
+        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val density = compose.onRoot().fetchSemanticsNode().layoutInfo.density.density
+        val min = MIN_TOUCH_DP * density
+        val small = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { node ->
+            val b = node.boundsInRoot
+            val visible = b.width > 0f && b.height > 0f && b.top > root.top + EDGE && b.bottom < root.bottom - EDGE
+            val touch = node.touchBoundsInRoot
+            visible && (touch.width < min || touch.height < min)
+        }
+        assertTrue(
+            "$screen: zonas táctiles de menos de $MIN_TOUCH_DP dp: " +
+                small.map { "${it.config.getOrNull(SemanticsProperties.Text) ?: it.config.getOrNull(SemanticsProperties.ContentDescription)} ${it.touchBoundsInRoot.width / density}x${it.touchBoundsInRoot.height / density}" },
+            small.isEmpty(),
+        )
+    }
+
+    @Test
+    fun touch_targets_tabs() {
+        launch(1.0f)
+        assertTouchTargets("Hoy")
+        listOf("PROGRESO", "COMIDA", "BIBLIOTECA").forEach { tab ->
+            compose.onAllNodes(hasText(tab))[0].performClick()
+            settle()
+            assertTouchTargets(tab)
+        }
+    }
+
     @Test
     fun home_large_font() {
         launch(2.0f)
@@ -107,5 +140,12 @@ class UiAccessibilityTest {
         settle()
         shot("a11y_profile_font200")
         assertClickablesLabelled()
+    }
+
+    private companion object {
+        const val MIN_TOUCH_DP = 40f
+
+        /** Píxeles de margen con los bordes: lo que toca el borde está cortado por el desplazamiento. */
+        const val EDGE = 2f
     }
 }

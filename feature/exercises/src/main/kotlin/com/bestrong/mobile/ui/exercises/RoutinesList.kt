@@ -36,6 +36,7 @@ import com.bestrong.core.model.Routine
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
+import com.bestrong.mobile.ui.theme.kickerCase
 
 /**
  * Biblioteca → Rutinas: todas las rutinas agrupadas por carpeta (las sueltas primero). Tocar una la abre en el
@@ -63,7 +64,7 @@ fun RoutinesList(routines: List<Routine>, onEditRoutine: (String?) -> Unit, modi
             if (folder != null || byFolder.size > 1) {
                 item(key = "folder-$folder") {
                     Text(
-                        (folder ?: stringResource(R.string.enf_lib_no_folder)).uppercase(),
+                        (folder ?: stringResource(R.string.enf_lib_no_folder)).kickerCase(),
                         Modifier.padding(top = 16.dp, bottom = 4.dp),
                         style = KickerStyle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

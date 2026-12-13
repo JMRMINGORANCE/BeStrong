@@ -322,8 +322,8 @@
     <string name="muscle_triceps">Tríceps</string>
     <string name="muscles_worked">Músculos trabajados</string>
     <plurals name="n_records">
-        <item quantity="one">🏆 %1$d récord</item>
-        <item quantity="other">🏆 %1$d récords</item>
+        <item quantity="one">★ %1$d récord</item>
+        <item quantity="other">★ %1$d récords</item>
     </plurals>
     <plurals name="n_reps">
         <item quantity="one">%1$d rep</item>
@@ -346,7 +346,7 @@
     <string name="nav_train">Entrenar</string>
     <string name="new_exercise">Nuevo ejercicio</string>
     <string name="new_measurement">Nueva medida</string>
-    <string name="new_records">🏆 Nuevos récords</string>
+    <string name="new_records">★ Nuevos récords</string>
     <string name="next">Siguiente</string>
     <string name="no_data_body">Completa series de este ejercicio para ver tu progreso.</string>
     <string name="no_data_title">Aún no hay datos</string>
@@ -690,7 +690,7 @@
 • Glosario, preguntas frecuentes y tutorial</string>
     <string name="widget_description">Racha, entrenos de la semana y acceso rápido a tus rutinas</string>
     <string name="widget_start">Empezar %1$s</string>
-    <string name="widget_streak">🔥 %1$d sem</string>
+    <string name="widget_streak">%1$d sem</string>
     <plurals name="widget_week">
         <item quantity="one">%1$d entreno esta semana</item>
         <item quantity="other">%1$d entrenos esta semana</item>
@@ -811,8 +811,8 @@
     <string name="muscle_trend_hint">Series efectivas por semana (secundarios a la mitad). Recomendado: %1$d–%2$d.</string>
     <string name="stat_average_workout">Entreno medio: %1$s · %2$d series · %3$s</string>
     <plurals name="weekly_goal_reached">
-        <item quantity="one">🎯 ¡Objetivo semanal cumplido! (%1$d día)</item>
-        <item quantity="other">🎯 ¡Objetivo semanal cumplido! (%1$d días)</item>
+        <item quantity="one">¡Objetivo semanal cumplido! (%1$d día)</item>
+        <item quantity="other">¡Objetivo semanal cumplido! (%1$d días)</item>
     </plurals>
     <string name="tool_share_week">Compartir la semana (texto para tu entrenador)</string>
     <string name="share_week_title">Mis entrenos de los últimos 7 días (BeStrong)</string>
@@ -834,8 +834,8 @@
     <string name="notif_progress_eta">%1$d/%2$d series · ≈ %3$d min, fin %4$s</string>
     <string name="rest_use_real_done">Rutina actualizada: descanso de %1$s</string>
     <plurals name="record_hint">
-        <item quantity="one">🏆 %1$d rep con %2$s = récord</item>
-        <item quantity="other">🏆 %1$d reps con %2$s = récord</item>
+        <item quantity="one">★ %1$d rep con %2$s = récord</item>
+        <item quantity="other">★ %1$d reps con %2$s = récord</item>
     </plurals>
     <string name="share_as_text">Compartir como texto</string>
     <string name="routine_muscles_title">Series por músculo</string>
@@ -848,7 +848,7 @@
     <string name="year_title">Tu %1$d</string>
     <string name="year_volume">Volumen total: %1$s</string>
     <string name="year_top_muscle">Músculo más trabajado: %1$s</string>
-    <string name="year_gain">📈 %1$s: 1RM %2$s → %3$s</string>
+    <string name="year_gain">▲ %1$s: 1RM %2$s → %3$s</string>
     <plurals name="year_streak">
         <item quantity="one">mejor racha: %1$d semana</item>
         <item quantity="other">mejor racha: %1$d semanas</item>
@@ -869,8 +869,8 @@
         <item quantity="other">%1$d días</item>
     </plurals>
     <plurals name="year_records_n">
-        <item quantity="one">🏆 %1$d récord</item>
-        <item quantity="other">🏆 %1$d récords</item>
+        <item quantity="one">★ %1$d récord</item>
+        <item quantity="other">★ %1$d récords</item>
     </plurals>
     <string name="routine_not_found">La rutina ya no existe</string>
     <string name="export_failed">No se pudo exportar</string>
@@ -881,10 +881,10 @@
     <string name="goal_set">Poner objetivo</string>
     <string name="goal_hint">Ponte una meta de 1RM (p. ej. 100) y verás cuánto te falta y cuándo llegarías a este ritmo.</string>
     <string name="goal_field">1RM objetivo (%1$s)</string>
-    <string name="goal_reached">🎯 ¡Objetivo de %1$s conseguido!</string>
+    <string name="goal_reached">¡Objetivo de %1$s conseguido!</string>
     <string name="rpe_trend_title">Esfuerzo (RPE medio por sesión)</string>
     <string name="rpe_trend_rising">⚠ Cada vez te cuesta más sin subir tu 1RM: puede ser fatiga. Valora una semana de descarga.</string>
-    <string name="goal_reached_live">🎯 ¡%1$s: objetivo de %2$s conseguido!</string>
+    <string name="goal_reached_live">¡%1$s: objetivo de %2$s conseguido!</string>
     <string name="goal_remove">Quitar objetivo</string>
     <string name="chart_summary">Gráfica: de %1$s (%2$s) a %3$s (%4$s), máximo %5$s, %6$s</string>
     <string name="chart_trend_up">subiendo</string>
@@ -892,7 +892,7 @@
     <string name="chart_trend_flat">estable</string>
     <string name="weight_goal_title">Peso objetivo</string>
     <string name="weight_goal_none">Sin peso objetivo</string>
-    <string name="weight_goal_reached">🎯 Peso objetivo de %1$s alcanzado</string>
+    <string name="weight_goal_reached">Peso objetivo de %1$s alcanzado</string>
     <string name="weight_goal_left">Faltan %1$s para %2$s</string>
     <string name="weight_goal_eta">Faltan %1$s para %2$s · a este ritmo, hacia el %3$s</string>
     <string name="goal_field_reps">Repeticiones en una serie</string>
@@ -952,7 +952,7 @@
     <string name="enter_weight_first">Pon primero el peso de la serie</string>
     <string name="gym_collars">Cierres, los dos (%1$s)</string>
     <string name="target_rpe">RPE objetivo:</string>
-    <string name="target_rpe_line">🎯 RPE objetivo %1$s en las series efectivas</string>
+    <string name="target_rpe_line">RPE objetivo %1$s en las series efectivas</string>
     <string name="waist_goal_title">Cintura objetivo (cm)</string>
     <string name="waist_goal_none">Sin cintura objetivo</string>
     <string name="waist_goal_reached">Cintura objetivo (%1$s cm) conseguida 🎉</string>

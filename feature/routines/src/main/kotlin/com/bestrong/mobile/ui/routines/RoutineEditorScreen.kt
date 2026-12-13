@@ -503,7 +503,7 @@ private fun RoutineExerciseCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Tablero: asa para reordenar arrastrando (subir y bajar siguen en el menú, también para TalkBack)
                 if (reorderable) ReorderHandle(vm, re, index, routine.exercises.size)
-                com.bestrong.mobile.ui.components.ExerciseThumb(re.exercise, 48.dp, Modifier.padding(end = 12.dp))
+                com.bestrong.mobile.ui.components.ExerciseThumb(re.exercise, 56.dp, Modifier.padding(end = 12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(re.exercise.displayName(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                     Text(

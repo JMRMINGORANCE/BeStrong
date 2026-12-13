@@ -116,10 +116,33 @@ def update_listings(session):
         check(session.put(f"{API}/edits/{edit}/listings/{language}", json=listing_body(current, language, fields)))
         print(f"Ficha de Play actualizada: {language} ({', '.join(fields)})")
         changed = True
+    changed = update_screenshots(session, edit) or changed
     if changed:
         commit(session, edit)
     else:
         print("Ficha de Play sin cambios")
+
+
+def update_screenshots(session, edit):
+    """Capturas del móvil de cada idioma (fastlane/metadata/android/<idioma>/images/phoneScreenshots/*.png, por orden de
+    nombre). Solo se tocan los idiomas que tienen carpeta: se borran las de Play y se suben estas. Las genera el flujo
+    «Capturas de Play» a partir de PlayScreenshotsTest."""
+    changed = False
+    for folder in sorted(Path("fastlane/metadata/android").glob("*/images/phoneScreenshots")):
+        shots = sorted(folder.glob("*.png"))[:8]
+        if not shots:
+            continue
+        language = folder.parent.parent.name
+        check(session.delete(f"{API}/edits/{edit}/listings/{language}/phoneScreenshots"))
+        for shot in shots:
+            with open(shot, "rb") as f:
+                check(session.post(
+                    f"{UPLOAD}/edits/{edit}/listings/{language}/phoneScreenshots", params={"uploadType": "media"}, data=f,
+                    headers={"Content-Type": "image/png"}, timeout=120,
+                ))
+        print(f"Capturas de Play: {language} ({len(shots)})")
+        changed = True
+    return changed
 
 
 def check_listings(session):

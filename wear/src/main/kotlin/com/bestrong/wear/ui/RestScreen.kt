@@ -84,7 +84,8 @@ fun RestScreen(session: WorkoutSession) {
                 modifier = Modifier.fillMaxSize().padding(4.dp),
                 // «Enfoque»: anillo blanco; los últimos 10 s, en el color de acción (a punto de volver a la barra)
                 colors = ProgressIndicatorDefaults.colors(indicatorColor = if (remaining <= WARN_SECONDS) Brand else MaterialTheme.colorScheme.onSurface),
-                strokeWidth = 8.dp,
+                // Anillo grueso, como las esferas del rediseño Bento
+                strokeWidth = 12.dp,
             )
             val transition = workout?.takeIf { settings.nextExerciseCard }?.let(::nextExerciseTransition)
             if (transition != null) {

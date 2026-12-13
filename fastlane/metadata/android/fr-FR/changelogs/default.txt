@@ -1,4 +1,7 @@
-- Colle ta routine sous forme de texte depuis tes notes, un message ou une autre app : touche « Coller » à côté de tes routines et la routine est créée.
-- Pour remplacer un exercice, choisis la raison (tu n'as pas ce matériel ou une zone te gêne) et vois avec quel poids commencer.
-- Le repos s'allonge après une série très dure selon ton RPE et se raccourcit un peu après une série facile.
-Le tout à la demande de la communauté.
+- Nouveau design Bento : tuiles graphite et citron vert, menu flottant, aussi en version claire. L’ancien style reste dans les réglages.
+- Repas a son propre onglet.
+- Séance : grande image de l’exercice et chaque série en un geste.
+- Colle ta routine sous forme de texte : touche « Coller » à côté de tes routines.
+- Pour remplacer un exercice, choisis la raison : pas ce matériel ou une zone te gêne.
+- Le repos s’adapte à ton effort (RPE).
+Les trois dernières, à la demande de la communauté.

@@ -71,7 +71,7 @@ private fun Achievements(all: List<Achievement>) {
     val unlocked = all.filter { it.unlocked }
     SubHeader(stringResource(R.string.achievements) + " · " + stringResource(R.string.achievements_count, unlocked.size, all.size))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        unlocked.forEach { a -> com.bestrong.mobile.ui.components.MetaPill("🏆 ${achievementName(a)}") }
+        unlocked.forEach { a -> com.bestrong.mobile.ui.components.MetaPill("★ ${achievementName(a)}") }
         all.filter { !it.unlocked }.maxByOrNull { it.progress }?.let { a ->
             // El % con el formato del idioma («45 %» / «45%»)
             val percent = java.text.NumberFormat.getPercentInstance(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])

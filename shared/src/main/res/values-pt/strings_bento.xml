@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Bento: pestaña Comida en el menú. -->
+<resources>
+    <string name="food_kicker">Kcal e macros do dia</string>
+    <string name="food_left_label">restam</string>
+    <string name="food_over_label">a mais</string>
+    <string name="focus_type_value">Escrever %1$s</string>
+    <string name="quick_programs_title">Começa com um programa pronto</string>
+    <string name="quick_program_days">%1$d dias por semana</string>
+    <string name="quick_program_add">Adicionar programa</string>
+    <string name="week_rest_today">Objetivo cumprido: hoje, descanso</string>
+    <string name="panel_last_time">Da última vez</string>
+    <string name="gym_switch">Mudar de ginásio</string>
+    <string name="welcome_kicker">NOVIDADE</string>
+    <string name="welcome_title">O BeStrong tem novo design</string>
+    <string name="welcome_body">Blocos claros, o verde-lima para o importante e a imagem de cada exercício sempre à vista.</string>
+    <string name="welcome_tabs_title">Cinco separadores</string>
+    <string name="welcome_tabs_body">Hoje, Progresso, Comida, Biblioteca e Perfil: a comida já tem o seu lugar.</string>
+    <string name="welcome_community_title">Comunidade</string>
+    <string name="welcome_community_body">Propõe ideias e vota nas dos outros a partir do Perfil.</string>
+</resources>
