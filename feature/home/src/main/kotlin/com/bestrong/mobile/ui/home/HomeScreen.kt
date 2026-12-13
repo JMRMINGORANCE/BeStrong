@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -569,11 +570,30 @@ private fun GymChip(vm: HomeViewModel) {
     val active by vm.active.collectAsStateWithLifecycle()
     if (settings.gyms.size < 2 || active != null) return
     var open by remember { mutableStateOf(false) }
-    TextButton(onClick = { open = true }, modifier = Modifier.widthIn(max = GYM_CHIP_MAX_WIDTH)) {
+    // Rediseño Bento: una píldora bien visible (icono, nombre y flecha) en vez de un enlace de texto
+    Row(
+        Modifier
+            .widthIn(max = GYM_CHIP_MAX_WIDTH)
+            .heightIn(min = 48.dp)
+            .padding(vertical = 4.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(R.string.gym_switch)) { open = true }
+            .padding(start = 12.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         // Con letra grande sobra el icono: se deja sitio al nombre
         val big = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
-        if (!big) Icon(Icons.Default.FitnessCenter, null, Modifier.padding(end = 6.dp).size(18.dp))
-        Text(settings.activeGym.name, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        if (!big) Icon(Icons.Default.FitnessCenter, null, Modifier.padding(end = 6.dp).size(16.dp), tint = MaterialTheme.colorScheme.primary)
+        Text(
+            settings.activeGym.name,
+            Modifier.weight(1f, fill = false),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+        Icon(Icons.Default.ArrowDropDown, null, Modifier.size(20.dp))
     }
     if (open) com.bestrong.mobile.ui.components.GymPickerDialog(settings.gyms, settings.activeGym.id, vm::setActiveGym) { open = false }
 }

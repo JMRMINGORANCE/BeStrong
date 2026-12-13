@@ -52,7 +52,6 @@ import com.bestrong.core.session.WorkoutEditor
 import com.bestrong.core.training.ProgramSession
 import com.bestrong.core.util.WeightUnit
 import com.bestrong.core.util.formatDuration
-import com.bestrong.mobile.data.VisualStyle
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.LocalWeightUnit
 import com.bestrong.mobile.ui.components.RestState
@@ -73,7 +72,7 @@ import com.bestrong.mobile.ui.theme.kickerCase
 @Composable
 internal fun EnfoqueCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, hero: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val bento = LocalAppearance.current.style == VisualStyle.BENTO
+    val bento = LocalAppearance.current.style.isBento
     val shape = if (bento) MaterialTheme.shapes.extraLarge else RoundedCornerShape(16.dp)
     Column(
         modifier

@@ -94,7 +94,7 @@ private fun segmentColors(on: Boolean, bento: Boolean): Pair<androidx.compose.ui
 fun EnfoqueSegments(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     // Bento: una píldora con el elegido en blanco (sin borde); los demás estilos, la pista con su borde
-    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO
+    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isBento
     val shape = if (bento) CircleShape else RoundedCornerShape(12.dp)
     val itemShape = if (bento) CircleShape else RoundedCornerShape(9.dp)
     Row(

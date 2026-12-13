@@ -7,6 +7,8 @@
     <string name="style_onb_body">This is how the app and the watch will look. Tap one to try it: you can change it any time in Settings → Appearance.</string>
     <string name="style_bento">Bento</string>
     <string name="style_bento_desc">Dark: graphite tiles with lime and Space Grotesk type. The default.</string>
+    <string name="style_bento_claro">Bento light</string>
+    <string name="style_bento_claro_desc">Light: white tiles on bone, olive blocks with lime.</string>
     <string name="style_carbono">Carbon</string>
     <string name="style_carbono_desc">Dark: matte black and racing red, like F1 telemetry.</string>
     <string name="style_titanio_blanco">White Titanium</string>

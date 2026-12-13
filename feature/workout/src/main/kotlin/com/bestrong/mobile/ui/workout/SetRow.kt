@@ -167,13 +167,16 @@ fun SetRow(
         haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
         onToggle()
     }
+    val tips = com.bestrong.mobile.ui.help.LocalTips.current
     val dismissState = rememberSwipeToDismissBoxState(confirmValueChange = {
-        // Deslizar a la izquierda borra; a la derecha completa (o desmarca) la serie
+        // Deslizar a la izquierda borra; a la derecha completa (o desmarca) la serie. Quien ya desliza no necesita el
+        // consejo de deslizar: se quita para siempre
         when (it) {
             SwipeToDismissBoxValue.EndToStart -> onDelete()
             SwipeToDismissBoxValue.StartToEnd -> toggle()
             else -> Unit
         }
+        if (it != SwipeToDismissBoxValue.Settled && SWIPE_TIP_ID !in tips.dismissed) tips.onDismiss(SWIPE_TIP_ID)
         false
     })
     // Campo con el foco: muestra la barra de ajuste rápido (±) debajo de la fila
@@ -590,3 +593,6 @@ private fun CardioElapsed(startedAtEpochMs: Long, modifier: Modifier) {
 /** El salto de la marca al completar una serie: cuánto crece y cuánto tarda en crecer. */
 private const val POP_SCALE = 1.25f
 private const val POP_MS = 110
+
+/** El consejo de deslizar las series (se quita solo en cuanto se usa el gesto o tras unas series). */
+internal const val SWIPE_TIP_ID = "swipe_sets"

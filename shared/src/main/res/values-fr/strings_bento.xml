@@ -9,4 +9,13 @@
     <string name="quick_program_days">%1$d jours par semaine</string>
     <string name="quick_program_add">Ajouter le programme</string>
     <string name="week_rest_today">Objectif atteint : repos aujourd’hui</string>
+    <string name="panel_last_time">La dernière fois</string>
+    <string name="gym_switch">Changer de salle</string>
+    <string name="welcome_kicker">NOUVEAU</string>
+    <string name="welcome_title">BeStrong fait peau neuve</string>
+    <string name="welcome_body">Des tuiles claires, le vert citron pour l\'essentiel et l\'image de chaque exercice toujours visible.</string>
+    <string name="welcome_tabs_title">Cinq onglets</string>
+    <string name="welcome_tabs_body">Aujourd\'hui, Progrès, Repas, Bibliothèque et Profil : les repas ont leur place.</string>
+    <string name="welcome_community_title">Communauté</string>
+    <string name="welcome_community_body">Proposez des idées et votez pour celles des autres depuis Profil.</string>
 </resources>

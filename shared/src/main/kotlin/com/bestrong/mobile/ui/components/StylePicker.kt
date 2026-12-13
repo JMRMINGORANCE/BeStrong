@@ -42,6 +42,7 @@ import com.bestrong.mobile.ui.theme.styleTitleFont
 fun VisualStyle.label(): String = stringResource(
     when (this) {
         VisualStyle.BENTO -> R.string.style_bento
+        VisualStyle.BENTO_CLARO -> R.string.style_bento_claro
         VisualStyle.CARBONO -> R.string.style_carbono
         VisualStyle.TITANIO_BLANCO -> R.string.style_titanio_blanco
     },
@@ -52,6 +53,7 @@ fun VisualStyle.label(): String = stringResource(
 fun VisualStyle.description(): String = stringResource(
     when (this) {
         VisualStyle.BENTO -> R.string.style_bento_desc
+        VisualStyle.BENTO_CLARO -> R.string.style_bento_claro_desc
         VisualStyle.CARBONO -> R.string.style_carbono_desc
         VisualStyle.TITANIO_BLANCO -> R.string.style_titanio_blanco_desc
     },

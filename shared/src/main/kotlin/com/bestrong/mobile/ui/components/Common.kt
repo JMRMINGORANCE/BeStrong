@@ -138,7 +138,7 @@ fun brandGradient(): Brush {
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val start = if (light) lerp(primary, androidx.compose.ui.graphics.Color.Black, 0.15f) else primary
     // Bento no lleva degradados: el bloque destacado es del color de acción, liso
-    if (com.bestrong.mobile.ui.theme.LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO) {
+    if (com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isBento) {
         return androidx.compose.ui.graphics.SolidColor(primary)
     }
     return Brush.linearGradient(listOf(start, lerp(primary, MaterialTheme.colorScheme.secondary, 0.7f)))
@@ -171,7 +171,7 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, spoken
             .clip(MaterialTheme.shapes.medium)
             .background(
                 // En Bento, teselas lisas; en los demás estilos, un toque del acento arriba
-                if (com.bestrong.mobile.ui.theme.LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO) {
+                if (com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isBento) {
                     androidx.compose.ui.graphics.SolidColor(container)
                 } else {
                     Brush.verticalGradient(listOf(lerp(container, MaterialTheme.colorScheme.primary, 0.08f), container))

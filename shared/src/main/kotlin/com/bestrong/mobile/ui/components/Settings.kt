@@ -92,7 +92,7 @@ fun SettingsGroup(title: String?, modifier: Modifier = Modifier, footer: String?
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 // Bento: grupos como teselas lisas, sin borde
                 .then(
-                    if (com.bestrong.mobile.ui.theme.LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO) {
+                    if (com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isBento) {
                         Modifier
                     } else {
                         Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)

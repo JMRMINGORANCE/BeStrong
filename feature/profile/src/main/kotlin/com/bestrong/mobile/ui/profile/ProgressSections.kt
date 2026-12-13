@@ -203,7 +203,7 @@ fun BodyTiles(list: List<BodyMeasurement>, modifier: Modifier = Modifier) {
 @Composable
 internal fun FigureTile(label: String, value: String, modifier: Modifier = Modifier) {
     // Bento: tesela lisa y más redonda; los demás estilos, con su borde fino
-    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style == com.bestrong.mobile.data.VisualStyle.BENTO
+    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isBento
     val shape = if (bento) MaterialTheme.shapes.large else MaterialTheme.shapes.medium
     Column(
         modifier

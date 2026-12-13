@@ -54,7 +54,8 @@ private fun wearColors(style: String, accent: String): ColorScheme {
         surfaceContainer = Color(surface),
     )
     val titanio = style == "TITANIO_BLANCO"
-    val bento = style == "BENTO"
+    // El reloj siempre es oscuro: Bento claro se ve como Bento
+    val bento = style == "BENTO" || style == "BENTO_CLARO"
     val surface = when {
         titanio -> 0xFF222326
         bento -> 0xFF17191C

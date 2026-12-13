@@ -104,30 +104,36 @@ class BeStrongWidget : GlanceAppWidget() {
 
     @Composable
     private fun Content(context: Context, week: Int, streak: Int, routines: List<Routine>, cardio: String? = null) {
-        val brand = ColorProvider(Color(0xFFFF6B1A))
-        val onBrand = ColorProvider(Color.Black)
+        // Rediseño Bento: una tesela grafito con el lima de la app (fija: el widget se ve igual con cualquier fondo)
+        val lime = ColorProvider(Color(0xFFC8F25A))
+        val onLime = ColorProvider(Color(0xFF141A00))
+        val text = ColorProvider(Color(0xFFF3F4F6))
+        val muted = ColorProvider(Color(0xFFA1A6AF))
+        val tile = ColorProvider(Color(0xFF212429))
         Column(
-            modifier = GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(20.dp).padding(12.dp),
+            modifier = GlanceModifier.fillMaxSize().background(Color(0xFF0C0D0F)).cornerRadius(28.dp).padding(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
-                Text("BeStrong", style = TextStyle(color = brand, fontWeight = FontWeight.Bold, fontSize = 16.sp))
-                Spacer(GlanceModifier.defaultWeight())
-                Text(context.getString(R.string.widget_streak, streak), style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 13.sp))
+                Column(GlanceModifier.defaultWeight()) {
+                    Text("BeStrong", style = TextStyle(color = lime, fontWeight = FontWeight.Bold, fontSize = 16.sp))
+                    Text(context.resources.getQuantityString(R.plurals.widget_week, week, week), style = TextStyle(color = muted, fontSize = 12.sp), maxLines = 1)
+                }
+                Text(
+                    context.getString(R.string.widget_streak, streak),
+                    modifier = GlanceModifier.background(tile).cornerRadius(14.dp).padding(horizontal = 10.dp, vertical = 6.dp),
+                    style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp),
+                )
             }
-            Text(
-                context.resources.getQuantityString(R.plurals.widget_week, week, week),
-                style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
-            )
-            cardio?.let { Text(it, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp), maxLines = 1) }
-            Spacer(GlanceModifier.height(8.dp))
-            WidgetButton(context.getString(R.string.nav_train), context.getString(R.string.widget_start, context.getString(R.string.nav_train)), brand, onBrand, Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_START_EMPTY))
+            cardio?.let { Text(it, style = TextStyle(color = muted, fontSize = 12.sp), maxLines = 1) }
+            Spacer(GlanceModifier.height(10.dp))
+            WidgetButton(context.getString(R.string.nav_train), context.getString(R.string.widget_start, context.getString(R.string.nav_train)), lime, onLime, Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_START_EMPTY))
             routines.forEach { r ->
                 Spacer(GlanceModifier.height(6.dp))
                 WidgetButton(
                     r.name,
                     context.getString(R.string.widget_start, r.name),
-                    GlanceTheme.colors.secondaryContainer,
-                    GlanceTheme.colors.onSecondaryContainer,
+                    tile,
+                    text,
                     Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_START_ROUTINE).putExtra(MainActivity.EXTRA_ROUTINE_ID, r.id),
                 )
             }
@@ -137,12 +143,12 @@ class BeStrongWidget : GlanceAppWidget() {
     @Composable
     private fun WidgetButton(text: String, description: String, bg: ColorProvider, fg: ColorProvider, intent: Intent) {
         Row(
-            modifier = GlanceModifier.fillMaxWidth().background(bg).cornerRadius(14.dp).padding(horizontal = 12.dp, vertical = 8.dp)
+            modifier = GlanceModifier.fillMaxWidth().background(bg).cornerRadius(18.dp).padding(horizontal = 14.dp, vertical = 10.dp)
                 .clickable(actionStartActivity(intent))
                 .semantics { contentDescription = description },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("▶  $text", maxLines = 1, style = TextStyle(color = fg, fontWeight = FontWeight.Medium, fontSize = 14.sp))
+            Text("▶  $text", maxLines = 1, style = TextStyle(color = fg, fontWeight = FontWeight.Bold, fontSize = 14.sp))
         }
     }
 

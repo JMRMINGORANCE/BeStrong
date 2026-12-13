@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,6 +57,7 @@ fun OnboardingStyleDialog(vm: ProfileViewModel, onDone: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    WelcomeBento()
                     Text(
                         stringResource(R.string.style_onb_title),
                         style = MaterialTheme.typography.headlineMedium,
@@ -88,6 +90,37 @@ fun OnboardingStyleDialog(vm: ProfileViewModel, onDone: () -> Unit) {
                     Text(stringResource(R.string.onb_perm_continue), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             }
+        }
+    }
+}
+
+/** Bienvenida del rediseño Bento: qué es nuevo (estilo, cinco pestañas y comunidad) antes de elegir estilo. */
+@Composable
+private fun WelcomeBento() {
+    Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        com.bestrong.mobile.ui.components.HeroBlock(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.welcome_kicker), style = com.bestrong.mobile.ui.theme.KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.welcome_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(R.string.welcome_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            WelcomeTile(R.string.welcome_tabs_title, R.string.welcome_tabs_body, Modifier.weight(1f))
+            WelcomeTile(R.string.welcome_community_title, R.string.welcome_community_body, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun WelcomeTile(title: Int, body: Int, modifier: Modifier) {
+    Surface(modifier.fillMaxHeight(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

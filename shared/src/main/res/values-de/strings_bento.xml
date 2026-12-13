@@ -9,4 +9,13 @@
     <string name="quick_program_days">%1$d Tage pro Woche</string>
     <string name="quick_program_add">Programm hinzufügen</string>
     <string name="week_rest_today">Ziel erreicht: heute Pause</string>
+    <string name="panel_last_time">Letztes Mal</string>
+    <string name="gym_switch">Studio wechseln</string>
+    <string name="welcome_kicker">NEU</string>
+    <string name="welcome_title">BeStrong im neuen Look</string>
+    <string name="welcome_body">Klare Kacheln, Limettengrün für das Wichtige und das Bild jeder Übung immer im Blick.</string>
+    <string name="welcome_tabs_title">Fünf Tabs</string>
+    <string name="welcome_tabs_body">Heute, Fortschritt, Essen, Bibliothek und Profil: Essen hat jetzt einen eigenen Platz.</string>
+    <string name="welcome_community_title">Community</string>
+    <string name="welcome_community_body">Schlage Ideen vor und stimme im Profil für andere ab.</string>
 </resources>

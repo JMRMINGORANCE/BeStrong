@@ -615,24 +615,49 @@ private fun SummaryPanel(w: Workout, previous: (String) -> List<WorkoutSet>, met
                 }
             }
         }
-        // Siguiente serie pendiente, visible de un vistazo
-        // La que toca de verdad (superseries, fuera de orden), con su «anterior» del mismo tipo y el peso del par
+        // La serie que toca, en el bloque de acción (rediseño Bento): imagen grande del ejercicio, la serie, lo que se
+        // hizo la vez anterior serie a serie y el ejercicio de después. Así el panel del Fold desplegado no queda vacío
         WorkoutEditor.upcomingSet(w)?.let { (i, set) ->
             val we = w.exercises[i]
-            val prev = WorkoutEditor.previousMatch(we.sets, we.sets.indexOf(set), previous(we.exercise.id))
+            val history = previous(we.exercise.id)
+            val prev = WorkoutEditor.previousMatch(we.sets, we.sets.indexOf(set), history)
             val factor = pairFactor(we.exercise, dumbbellTotal)
-            com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-                Column(Modifier.padding(12.dp)) {
-                    // Es la serie que toca ahora (la primera sin hacer), no la de después
-                    Text(stringResource(R.string.current_set_label), style = MaterialTheme.typography.labelMedium)
-                    Text(we.exercise.displayName(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(describeSet(set, we.exercise, unit, factor), style = MaterialTheme.typography.headlineMedium)
-                    prev?.let { Text(stringResource(R.string.previous_value, describeSet(it, we.exercise, unit, factor)), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            com.bestrong.mobile.ui.components.HeroBlock {
+                com.bestrong.mobile.ui.components.ExerciseImage(
+                    we.exercise,
+                    Modifier.fillMaxWidth().height(PANEL_IMAGE_HEIGHT).clip(MaterialTheme.shapes.large),
+                )
+                Text(stringResource(R.string.current_set_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(we.exercise.displayName(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(describeSet(set, we.exercise, unit, factor), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                prev?.let { Text(stringResource(R.string.previous_value, describeSet(it, we.exercise, unit, factor)), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            if (history.isNotEmpty()) {
+                com.bestrong.mobile.ui.components.Panel(contentPadding = 16.dp) {
+                    Text(stringResource(R.string.panel_last_time), fontWeight = FontWeight.SemiBold)
+                    history.filter { it.completed }.take(PANEL_HISTORY_SETS).forEachIndexed { n, s ->
+                        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                            Text("${n + 1}", Modifier.width(28.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = com.bestrong.mobile.ui.theme.FigureFont)
+                            Text(describeSet(s, we.exercise, unit, factor), fontFamily = com.bestrong.mobile.ui.theme.FigureFont)
+                        }
+                    }
+                }
+            }
+            w.exercises.drop(i + 1).firstOrNull { next -> next.sets.any { !it.completed } }?.let { next ->
+                com.bestrong.mobile.ui.components.Panel(contentPadding = 12.dp) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.bestrong.mobile.ui.components.ExerciseThumb(next.exercise, 48.dp, Modifier.padding(end = 12.dp), enlargeOnTap = false)
+                        Text(stringResource(R.string.pip_next, next.exercise.displayName()), Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }
     }
 }
+
+/** Alto de la imagen del ejercicio en el panel del Fold desplegado, y series de la vez anterior que se enseñan. */
+private val PANEL_IMAGE_HEIGHT = 180.dp
+private const val PANEL_HISTORY_SETS = 6
 
 /** Colores para distinguir superseries (A, B, C…). */
 private val supersetColors = listOf(Color(0xFF7C4DFF), Color(0xFF00BFA5), Color(0xFFFFAB00), Color(0xFFFF4081))
@@ -653,6 +678,9 @@ private fun ExerciseList(
     val lastDoneId = w.exercises.maxByOrNull { we -> we.sets.maxOfOrNull { it.completedAtEpochMs ?: 0L } ?: 0L }?.id
     // El ejercicio en curso (el primero con series por hacer) lleva su imagen en grande
     val currentId = w.exercises.firstOrNull { we -> we.sets.isEmpty() || we.sets.any { !it.completed } }?.id
+    // Tras unas cuantas series ya se sabe cómo va: el consejo de deslizar no vuelve a salir
+    val tips = com.bestrong.mobile.ui.help.LocalTips.current
+    LaunchedEffect(w.completedSetCount >= SWIPE_TIP_SETS) { if (w.completedSetCount >= SWIPE_TIP_SETS && SWIPE_TIP_ID !in tips.dismissed) tips.onDismiss(SWIPE_TIP_ID) }
     LazyColumn(modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
         // Entreno vacío: en vez de un botón pequeño, cómo se registra un entreno (sobre todo la primera vez)
         if (w.exercises.isEmpty()) {
@@ -681,7 +709,7 @@ private fun ExerciseList(
                 Text(stringResource(R.string.add_exercises), Modifier.padding(start = 8.dp))
             }
         }
-        item { TipCard("swipe_sets", R.string.tip_swipe, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
+        item { TipCard(SWIPE_TIP_ID, R.string.tip_swipe, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
     }
 }
 
@@ -1312,3 +1340,6 @@ private fun NextSetBar(label: String, onDone: () -> Unit) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = enfoque.onAction, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+/** Series hechas tras las que el consejo de deslizar se da por aprendido. */
+private const val SWIPE_TIP_SETS = 3

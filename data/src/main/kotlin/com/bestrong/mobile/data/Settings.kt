@@ -168,7 +168,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         // Rediseño Bento (diciembre de 2026): todos pasan una vez al estilo nuevo. Quien prefiera el de antes lo vuelve a
         // elegir en Ajustes → Apariencia y ya no se toca
         if (!prefs.getBoolean(KEY_BENTO_MIGRATED, false)) {
-            if (_settings.value.appearance.style != VisualStyle.BENTO) {
+            if (!_settings.value.appearance.style.isBento) {
                 update { it.copy(appearance = it.appearance.copy(style = VisualStyle.BENTO)) }
             }
             prefs.edit { putBoolean(KEY_BENTO_MIGRATED, true) }

@@ -10,8 +10,15 @@ enum class AppFont { SYSTEM, LEGIBLE, DYSLEXIA }
  */
 enum class VisualStyle(val dark: Boolean) {
     BENTO(true),
+
+    /** Bento en claro: fondo hueso, teselas blancas y el mismo lima (con el texto en oscuro). */
+    BENTO_CLARO(false),
     CARBONO(true),
     TITANIO_BLANCO(false),
+    ;
+
+    /** Las dos variantes de Bento comparten letra, formas, teselas lisas y etiquetas en minúscula. */
+    val isBento: Boolean get() = this == BENTO || this == BENTO_CLARO
 }
 
 /**

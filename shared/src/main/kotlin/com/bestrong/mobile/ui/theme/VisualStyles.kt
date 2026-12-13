@@ -25,6 +25,7 @@ import com.bestrong.mobile.shared.R
  */
 internal fun styleScheme(style: VisualStyle): ColorScheme = when (style) {
     VisualStyle.BENTO -> BentoScheme
+    VisualStyle.BENTO_CLARO -> BentoLightScheme
     VisualStyle.CARBONO -> darkColorScheme(
         primary = Color(0xFFE10600),
         onPrimary = Color.White,
@@ -113,6 +114,40 @@ private val BentoScheme = darkColorScheme(
     onError = Color(0xFF3A0A0A),
 )
 
+/**
+ * Bento claro: fondo hueso con teselas blancas; los bloques de acción en oliva casi negro con el lima como texto (el
+ * lima sobre claro no se leería). Lo hecho en verde y los récords en violeta, ambos legibles sobre blanco.
+ */
+private val BentoLightScheme = lightColorScheme(
+    primary = Color(0xFF2B3700),
+    onPrimary = Color(0xFFC8F25A),
+    primaryContainer = Color(0xFFE6F7B8),
+    onPrimaryContainer = Color(0xFF1F2A00),
+    secondary = Color(0xFF5B3FC4),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFC8F25A),
+    onSecondaryContainer = Color(0xFF141A00),
+    tertiary = Color(0xFF3F6A00),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFDDF3A8),
+    onTertiaryContainer = Color(0xFF1F2A00),
+    background = Color(0xFFF2F1EC),
+    onBackground = Color(0xFF141414),
+    surface = Color(0xFFF2F1EC),
+    onSurface = Color(0xFF141414),
+    surfaceVariant = Color(0xFFE6E5DF),
+    onSurfaceVariant = Color(0xFF55575B),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF8F7F3),
+    surfaceContainer = Color(0xFFFFFFFF),
+    surfaceContainerHigh = Color(0xFFECEBE5),
+    surfaceContainerHighest = Color(0xFFE2E1DA),
+    outline = Color(0xFF8E9094),
+    outlineVariant = Color(0xFFDCDBD4),
+    error = Color(0xFFB3261E),
+    onError = Color(0xFFFFFFFF),
+)
+
 /** Tonos de un acento: el color, el texto encima, su contenedor y el texto del contenedor. */
 private class AccentTones(val main: Long, val on: Long, val container: Long, val onContainer: Long)
 
@@ -152,7 +187,7 @@ fun accentSwatch(style: VisualStyle, accent: AccentColor): Color = styleScheme(s
 
 /** Letra de los títulos y las cifras grandes de cada estilo (el cuerpo sigue con la del sistema, más legible). */
 internal fun styleDisplayFont(style: VisualStyle): FontFamily = when (style) {
-    VisualStyle.BENTO -> BentoFont
+    VisualStyle.BENTO, VisualStyle.BENTO_CLARO -> BentoFont
     VisualStyle.CARBONO -> FontFamily(Font(R.font.style_carbono_bold, FontWeight.Bold), Font(R.font.style_carbono_black, FontWeight.Black))
     VisualStyle.TITANIO_BLANCO -> FontFamily(Font(R.font.style_titanio_semibold, FontWeight.SemiBold), Font(R.font.style_titanio_extrabold, FontWeight.ExtraBold))
 }
@@ -168,7 +203,7 @@ private val BentoFont = FontFamily(
 )
 
 /** Letra del cuerpo del estilo: solo Bento lleva la suya en todo; los demás, la del sistema (null). */
-internal fun styleBodyFont(style: VisualStyle): FontFamily? = if (style == VisualStyle.BENTO) BentoFont else null
+internal fun styleBodyFont(style: VisualStyle): FontFamily? = if (style.isBento) BentoFont else null
 
 /** Pone la letra del estilo en los títulos (display, headline y title). */
 internal fun Typography.withDisplayFont(family: FontFamily?): Typography {
@@ -187,7 +222,7 @@ internal fun Typography.withDisplayFont(family: FontFamily?): Typography {
 
 /** Esquinas: Bento muy redondeadas (teselas); Carbono más secas (instrumento); Titanio Blanco algo más suaves. */
 internal fun styleShapes(style: VisualStyle): Shapes = when (style) {
-    VisualStyle.BENTO -> shapes(10, 14, 18, 24, 28)
+    VisualStyle.BENTO, VisualStyle.BENTO_CLARO -> shapes(10, 14, 18, 24, 28)
     VisualStyle.CARBONO -> shapes(6, 8, 10, 12, 16)
     VisualStyle.TITANIO_BLANCO -> shapes(8, 10, 14, 18, 24)
 }

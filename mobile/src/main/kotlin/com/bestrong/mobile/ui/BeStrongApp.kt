@@ -314,7 +314,18 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                             },
                         ),
                     ) {
-                        NavHost(nav, startDestination = TopLevel.TRAIN.route) {
+                        NavHost(
+                            nav,
+                            startDestination = TopLevel.TRAIN.route,
+                            // Entre pestañas, un fundido corto; al entrar en un detalle, desliza desde el lado
+                            enterTransition = { navEnter(targetState.destination.route) },
+                            exitTransition = { navExit(targetState.destination.route) },
+                            popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(NAV_FADE_MS)) },
+                            popExitTransition = {
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(NAV_FADE_MS)) +
+                                    androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(NAV_SLIDE_MS)) { it / NAV_SLIDE_FRACTION }
+                            },
+                        ) {
                             composable(TopLevel.TRAIN.route) {
                                 HomeScreen(
                                     vm = home,
@@ -504,3 +515,24 @@ private fun NavHostController.navigateTopLevel(route: String) = navigate(route) 
 }
 
 private val POUND_COUNTRIES = setOf("US", "LR", "MM")
+
+/** Duraciones de las transiciones (cortas: la app se usa con prisa) y cuánto se desplaza un detalle al entrar. */
+private const val NAV_FADE_MS = 180
+private const val NAV_SLIDE_MS = 260
+private const val NAV_SLIDE_FRACTION = 6
+
+private val TOP_LEVEL_ROUTES = TopLevel.entries.map { it.route }.toSet()
+
+/** Al ir a una pestaña, fundido; a un detalle, fundido y un poco de desplazamiento desde la derecha. */
+private fun navEnter(route: String?): androidx.compose.animation.EnterTransition {
+    val fade = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(NAV_FADE_MS))
+    return if (route in TOP_LEVEL_ROUTES) {
+        fade
+    } else {
+        fade + androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(NAV_SLIDE_MS)) { it / NAV_SLIDE_FRACTION }
+    }
+}
+
+/** La pantalla que se va, solo se desvanece (sin que se mueva a la vez que la nueva). */
+@Suppress("UNUSED_PARAMETER")
+private fun navExit(route: String?): androidx.compose.animation.ExitTransition = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(NAV_FADE_MS))
