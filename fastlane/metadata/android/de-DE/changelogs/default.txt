@@ -1,5 +1,4 @@
-- Neuer Bereich Essen unter Fortschritt: Suche ein Lebensmittel oder scanne den Barcode und verfolge kcal und Makros im Vergleich zu einem Tagesziel.
-- Erstelle dein Programm mit deiner genauen Ausrüstung (Bank, SZ-Stange, Ständer, Klimmzugstange…).
-- Neues Wiedereinstiegsprogramm nach einer Pause oder Verletzung.
-- Behoben: Import von Trainings aus Hevy.
+- Füge deine Routine als Text aus Notizen, einer Nachricht oder einer anderen App ein: Tippe neben deinen Routinen auf „Einfügen“ und die Routine wird erstellt.
+- Beim Übung tauschen wählst du den Grund (dir fehlt das Equipment oder eine Stelle schmerzt) und siehst, mit welchem Gewicht du startest.
+- Die Pause wird nach einem sehr harten Satz je nach RPE länger und nach einem leichten etwas kürzer.
 Alles auf Wunsch der Community.

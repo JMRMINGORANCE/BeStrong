@@ -1,5 +1,4 @@
-- Nova secção Comida em Progresso: procura o alimento ou lê o código de barras e acompanha as tuas kcal e macros face a um objetivo diário.
-- Cria o teu programa com o teu material concreto (banco, barra EZ, suporte, barra de elevações…).
-- Novo programa de regresso ao treino após uma pausa ou uma lesão.
-- Corrigida a importação de treinos do Hevy.
+- Cola a tua rotina como texto a partir das notas, de uma mensagem ou de outra app: toca em «Colar» junto às tuas rotinas e a rotina é criada.
+- Ao trocar de exercício, escolhe o motivo (não tens esse material ou uma zona incomoda-te) e vê com que peso começar.
+- O descanso fica mais longo após uma série muito dura, de acordo com o teu RPE, e um pouco mais curto após uma fácil.
 Tudo a pedido da comunidade.

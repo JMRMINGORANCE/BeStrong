@@ -1,5 +1,4 @@
-- Nou apartat Menjar a Progrés: cerca l’aliment o escaneja el codi de barres i segueix les teves kcal i macros davant d’un objectiu diari.
-- Crea el teu programa amb el teu material concret (banc, barra Z, suport, barra de dominades…).
-- Nou programa de tornada a l’entrenament després d’una aturada o una lesió.
-- Corregida la importació d’entrenaments des de Hevy.
+- Enganxa la teva rutina com a text des de les notes, un missatge o una altra app: toca «Enganxar» al costat de les teves rutines i es crea la rutina.
+- En canviar per un altre exercici, tria el motiu (no tens aquest material o et molesta una zona) i mira amb quin pes començar.
+- El descans s'allarga després d'una sèrie molt dura segons el teu RPE i s'escurça una mica després d'una de fàcil.
 Tot a petició de la comunitat.
