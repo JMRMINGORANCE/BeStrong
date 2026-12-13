@@ -223,7 +223,8 @@ class UiFlowTest {
         compose.onNodeWithContentDescription("Sumar 2,5 kg").performClick()
         settle()
         shot("step_bar_folded")
-        assertEquals(3, compose.onAllNodes(hasContentDescription("Peso en kg") and hasText("5")).fetchSemanticsNodes().size)
+        // Press banca sin historial empieza con la barra vacía (20 kg): 20 + 2,5 + 2,5 = 25 en las tres series
+        assertEquals(3, compose.onAllNodes(hasContentDescription("Peso en kg") and hasText("25")).fetchSemanticsNodes().size)
     }
 
     /** Sin rutinas el botón de programas queda bajo la ilustración: se desplaza con el reloj en marcha. */
