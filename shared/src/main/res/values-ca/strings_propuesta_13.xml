@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposta #13: enganxar una rutina com a text i descans segons l’esforç. -->
+<resources>
+    <string name="propuesta13_paste">Enganxar</string>
+    <string name="propuesta13_title">Enganxar una rutina</string>
+    <string name="propuesta13_body">Enganxa la teva rutina de les notes, un missatge o una altra app: un exercici per línia, amb sèries × repeticions i, si vols, el pes. Una línia sense sèries, com «Dia 1», comença una altra rutina.</string>
+    <string name="propuesta13_placeholder">Dia 1\nPress banca 4x8 60 kg\nDominades 3x10\nPlanxa 3x30s</string>
+    <string name="propuesta13_nothing">No hem trobat exercicis. Escriu-ne un per línia, per exemple «Esquat 5x5 80 kg».</string>
+    <string name="propuesta13_new_exercise">exercici propi nou</string>
+    <string name="propuesta13_import">Importar</string>
+    <string name="propuesta13_default_name">Rutina importada</string>
+    <plurals name="propuesta13_import_count">
+        <item quantity="one">Importar %d rutina</item>
+        <item quantity="other">Importar %d rutines</item>
+    </plurals>
+    <plurals name="propuesta13_imported">
+        <item quantity="one">%d rutina importada</item>
+        <item quantity="other">%d rutines importades</item>
+    </plurals>
+</resources>

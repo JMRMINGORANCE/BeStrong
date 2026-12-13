@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bestrong.core.library.Alternatives
+import com.bestrong.core.library.SwapReason
 import com.bestrong.core.model.Equipment
 import com.bestrong.core.model.Exercise
 import com.bestrong.core.model.Routine
@@ -20,6 +21,7 @@ import com.bestrong.core.stats.RecordType
 import com.bestrong.core.stats.WorkoutStats
 import com.bestrong.core.sync.LiveMetrics
 import com.bestrong.core.training.Autoregulation
+import com.bestrong.core.training.CareZone
 import com.bestrong.core.training.NextTimeSuggestion
 import com.bestrong.core.training.Periodization
 import com.bestrong.core.training.Progression
@@ -418,8 +420,25 @@ class ActiveWorkoutViewModel @Inject constructor(
         val current = workout.value ?: return
         val updated = WorkoutEditor.updateSet(current, weId, setId) { s -> s.copy(rpe = rpe) }
         edit { WorkoutEditor.updateSet(it, weId, setId) { s -> s.copy(rpe = rpe) } }
+        adjustRestForEffort(current, weId, setId, rpe)
         // Autorregulación: con RPE muy alto o muy bajo, proponer ajustar las series que quedan
         rpeSuggestion(updated.exercises.firstOrNull { it.id == weId } ?: return, setId)
+    }
+
+    /** Segundos ya sumados o restados al descanso en marcha por el RPE de cada serie (cambiarlo no los acumula). */
+    private val restRpeDeltas = mutableMapOf<String, Int>()
+
+    /** Descanso según el esfuerzo: tras una serie muy dura se alarga el descanso que está en marcha (y se acorta un poco tras una fácil). */
+    private fun adjustRestForEffort(w: Workout, weId: String, setId: String, rpe: Double?) {
+        val we = w.exercises.firstOrNull { it.id == weId }
+        val lastDone = w.exercises.flatMap { it.sets }.filter { it.completed }.maxByOrNull { it.completedAtEpochMs ?: 0L }
+        // Solo el descanso de esta serie: la última hecha y con el descanso de este entreno aún en marcha
+        val running = restTimer.rest.value?.let { it.workoutId == null || it.workoutId == w.id } == true
+        if (we == null || lastDone?.id != setId || !running) return
+        val delta = rpe?.let { RestPolicy.rpeDelta(we.restSeconds, it) } ?: 0
+        val applied = restRpeDeltas[setId] ?: 0
+        if (delta != applied) restTimer.adjust(delta - applied)
+        restRpeDeltas[setId] = delta
     }
 
     // Con lo que hay en el gimnasio: «+2,5 kg» no propone mancuernas de 22,5 si van de 2 en 2
@@ -443,12 +462,27 @@ class ActiveWorkoutViewModel @Inject constructor(
         edit { if (it.isPaused) WorkoutEditor.resume(it, now) else WorkoutEditor.pause(it, now) }
     }
 
-    /** Alternativas al ejercicio (mismo músculo), con el material del gimnasio activo primero. */
-    fun alternatives(weId: String): List<Exercise> {
+    /**
+     * Alternativas al ejercicio (mismo músculo), con el material del gimnasio activo primero. Con un motivo, sin
+     * su material o evitando la zona que molesta.
+     */
+    fun alternatives(weId: String, reason: SwapReason = SwapReason.ANY, zone: CareZone? = null): List<Exercise> {
         val we = workout.value?.exercises?.firstOrNull { it.id == weId } ?: return emptyList()
         val available = settings.value.activeGym.equipment
         val hidden = settings.value.hiddenExercises
-        return Alternatives.forExercise(we.exercise, repo.exercises.value).filter { it.id !in hidden }.sortedBy { if (it.equipment in available) 0 else 1 }
+        val previous = previousSets.value
+        return Alternatives.forReason(we.exercise, repo.exercises.value, reason, available, zone) { previous(it).isNotEmpty() }.filter { it.id !in hidden }
+    }
+
+    /** Peso y reps con los que empezaría el ejercicio nuevo si se elige (null: sin series que convertir). */
+    fun substitutePreview(weId: String, exerciseId: String): WorkoutSet? {
+        val we = workout.value?.exercises?.firstOrNull { it.id == weId }
+        val to = repo.exercise(exerciseId)
+        if (we == null || to == null) return null
+        val s = settings.value
+        return Alternatives.preview(we.exercise, to, we.sets, previousSets.value(exerciseId), s.stepKgFor(exerciseId))
+            // Con el mismo ajuste al material del gimnasio que al cambiarlo
+            ?.let { set -> refitToGym(com.bestrong.core.model.WorkoutExercise(exercise = to, sets = listOf(set)), s).sets.first() }
     }
 
     fun substitute(weId: String, exerciseId: String) {

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bestrong.core.io.RoutineLink
+import com.bestrong.core.io.RoutineText
 import com.bestrong.core.library.Programs
 import com.bestrong.core.library.TrainingProgram
 import com.bestrong.core.model.Routine
@@ -24,6 +25,7 @@ import com.bestrong.mobile.sync.WatchSync
 import com.bestrong.mobile.ui.components.appLanguage
 import com.bestrong.mobile.ui.components.defaultWorkoutName
 import com.bestrong.mobile.ui.components.programTexts
+import com.bestrong.mobile.ui.components.uiLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.DayOfWeek
@@ -398,6 +400,28 @@ class HomeViewModel @Inject constructor(
 
     /** Un cambio de orden a la vez, sobre lo guardado: dos toques rápidos no se pisan. */
     private val moveMutex = kotlinx.coroutines.sync.Mutex()
+
+    /** Rutinas pegadas como texto (sin guardar), para enseñar qué se ha entendido antes de importarlas. */
+    fun parseRoutineText(text: String): List<RoutineText.Parsed> {
+        val lang = context.uiLanguage()
+        return RoutineText.parse(
+            text,
+            repo.exercises.value,
+            context.getString(R.string.propuesta13_default_name),
+            unitKg = settings.value.unit.kgPerUnit,
+        ) { com.bestrong.core.library.ExerciseLibrary.displayName(it, lang) }
+    }
+
+    /** Las guarda en «Mis rutinas»; lo que no estaba en la biblioteca pasa a tus ejercicios propios. */
+    fun importRoutineText(text: String) = viewModelScope.launch {
+        val parsed = parseRoutineText(text)
+        if (parsed.isEmpty()) return@launch
+        parsed.flatMap { p -> p.lines.filter { it.created }.map { it.exercise.exercise } }.distinctBy { it.id }
+            .filter { repo.exercise(it.id) == null }
+            .forEach { repo.saveCustomExercise(it) }
+        repo.addRoutines(parsed.map { it.routine })
+        message(context.resources.getQuantityString(R.plurals.propuesta13_imported, parsed.size, parsed.size))
+    }
 
     fun duplicate(routine: Routine) = viewModelScope.launch {
         repo.saveRoutine(routine.copy(id = com.bestrong.core.util.newId(), name = context.getString(R.string.routine_copy_name, routine.name), archived = false))

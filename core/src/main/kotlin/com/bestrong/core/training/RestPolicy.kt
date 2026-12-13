@@ -44,4 +44,27 @@ object RestPolicy {
             ?.restSeconds
             ?.takeIf { it != WorkoutExercise.DEFAULT_REST_SECONDS }
             ?: defaultFor(exercise)
+
+    /**
+     * Ajuste del descanso en marcha según el RPE de la serie recién hecha (Schoenfeld 2016, Grgic 2017): tras una
+     * serie muy dura se descansa más para rendir en la siguiente; tras una fácil, un poco menos. RPE ≤ 7: −15 s (solo
+     * con descansos de 90 s o más); 9: +30 s; 9,5-10: +60 s (+30 s con descansos de 90 s o menos). Entre 60 s y un
+     * tope según el descanso del ejercicio (300 s básicos pesados, 240 s multiarticulares, 150 s el resto); un
+     * descanso que ya estaba fuera de esos límites no se toca.
+     */
+    fun rpeDelta(baseSeconds: Int, rpe: Double): Int {
+        val raw = when {
+            rpe >= 9.5 -> if (baseSeconds <= ISOLATION) 30 else 60
+            rpe >= 9.0 -> 30
+            rpe <= 7.0 && baseSeconds >= ISOLATION -> -15
+            else -> 0
+        }
+        val cap = when {
+            baseSeconds >= HEAVY -> 300
+            baseSeconds >= COMPOUND -> 240
+            else -> 150
+        }
+        val target = (baseSeconds + raw).coerceIn(minOf(SHORT, baseSeconds), maxOf(cap, baseSeconds))
+        return target - baseSeconds
+    }
 }

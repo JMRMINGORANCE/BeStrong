@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposal #13: paste a routine as text and rest based on effort. -->
+<resources>
+    <string name="propuesta13_paste">Paste</string>
+    <string name="propuesta13_title">Paste a routine</string>
+    <string name="propuesta13_body">Paste your routine from your notes, a message or another app: one exercise per line, with sets × reps and, if you like, the weight. A line without sets, like “Day 1”, starts another routine.</string>
+    <string name="propuesta13_placeholder">Day 1\nBench press 4x8 135 lb\nPull-ups 3x10\nPlank 3x30s</string>
+    <string name="propuesta13_nothing">We couldn’t find any exercises. Write one per line, for example “Squat 5x5 80 kg”.</string>
+    <string name="propuesta13_new_exercise">new custom exercise</string>
+    <string name="propuesta13_import">Import</string>
+    <string name="propuesta13_default_name">Imported routine</string>
+    <plurals name="propuesta13_import_count">
+        <item quantity="one">Import %d routine</item>
+        <item quantity="other">Import %d routines</item>
+    </plurals>
+    <plurals name="propuesta13_imported">
+        <item quantity="one">%d routine imported</item>
+        <item quantity="other">%d routines imported</item>
+    </plurals>
+</resources>

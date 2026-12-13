@@ -1,5 +1,4 @@
-- New Food section in Progress: search for a food or scan its barcode and track your kcal and macros against a daily target.
-- Build your program with your exact equipment (bench, EZ bar, rack, pull-up bar…).
-- New back-to-training program after a break or an injury.
-- Fixed importing workouts from Hevy.
+- Paste your routine as text from your notes, a message or another app: tap "Paste" next to your routines and the routine is created.
+- When you swap an exercise, pick the reason (you don't have that equipment or an area bothers you) and see what weight to start with.
+- Rest gets longer after a very hard set based on your RPE, and a bit shorter after an easy one.
 All requested by the community.

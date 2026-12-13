@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposal #14: quick exercise swap by reason. -->
+<resources>
+    <string name="propuesta14_reason_any">Any</string>
+    <string name="propuesta14_reason_equipment">I don’t have this equipment</string>
+    <string name="propuesta14_reason_discomfort">Something hurts</string>
+    <string name="propuesta14_zone_question">Which area?</string>
+    <string name="propuesta14_discomfort_hint">Use a pain-free range of motion and a bit less weight. If the discomfort gets worse or doesn’t go away, see a professional.</string>
+    <string name="propuesta14_empty">No alternatives with this filter</string>
+    <string name="propuesta14_preview_weight">%1$s × %2$d reps</string>
+    <string name="propuesta14_preview_reps">%1$d reps</string>
+    <string name="propuesta14_first_time">First time: %1$d reps with a weight that leaves 2-3 in reserve</string>
+</resources>

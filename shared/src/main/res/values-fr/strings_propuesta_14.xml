@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposition #14 : remplacer vite un exercice selon la raison. -->
+<resources>
+    <string name="propuesta14_reason_any">Peu importe</string>
+    <string name="propuesta14_reason_equipment">Je n’ai pas ce matériel</string>
+    <string name="propuesta14_reason_discomfort">J’ai une gêne</string>
+    <string name="propuesta14_zone_question">Quelle zone ?</string>
+    <string name="propuesta14_discomfort_hint">Utilise une amplitude sans douleur et un peu moins de charge. Si la gêne augmente ou ne passe pas, consulte un professionnel.</string>
+    <string name="propuesta14_empty">Aucune alternative avec ce filtre</string>
+    <string name="propuesta14_preview_weight">%1$s × %2$d reps</string>
+    <string name="propuesta14_preview_reps">%1$d reps</string>
+    <string name="propuesta14_first_time">Première fois : %1$d reps avec une charge qui t’en laisse 2-3 en réserve</string>
+</resources>

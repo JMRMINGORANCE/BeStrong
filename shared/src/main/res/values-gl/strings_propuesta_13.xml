@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Proposta #13: pegar unha rutina como texto e descanso segundo o esforzo. -->
+<resources>
+    <string name="propuesta13_paste">Pegar</string>
+    <string name="propuesta13_title">Pegar unha rutina</string>
+    <string name="propuesta13_body">Pega a túa rutina das notas, unha mensaxe ou outra app: un exercicio por liña, con series × repeticións e, se queres, o peso. Unha liña sen series, como «Día 1», comeza outra rutina.</string>
+    <string name="propuesta13_placeholder">Día 1\nPress banca 4x8 60 kg\nDominadas 3x10\nPrancha 3x30s</string>
+    <string name="propuesta13_nothing">Non atopamos exercicios. Escribe un por liña, por exemplo «Agachamento 5x5 80 kg».</string>
+    <string name="propuesta13_new_exercise">novo exercicio propio</string>
+    <string name="propuesta13_import">Importar</string>
+    <string name="propuesta13_default_name">Rutina importada</string>
+    <plurals name="propuesta13_import_count">
+        <item quantity="one">Importar %d rutina</item>
+        <item quantity="other">Importar %d rutinas</item>
+    </plurals>
+    <plurals name="propuesta13_imported">
+        <item quantity="one">%d rutina importada</item>
+        <item quantity="other">%d rutinas importadas</item>
+    </plurals>
+</resources>

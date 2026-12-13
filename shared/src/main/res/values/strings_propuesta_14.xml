@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #14: cambio rápido de ejercicio según el motivo. -->
+<resources>
+    <string name="propuesta14_reason_any">Cualquiera</string>
+    <string name="propuesta14_reason_equipment">No tengo este material</string>
+    <string name="propuesta14_reason_discomfort">Me molesta una zona</string>
+    <string name="propuesta14_zone_question">¿Qué zona?</string>
+    <string name="propuesta14_discomfort_hint">Usa un recorrido sin dolor y algo menos de peso. Si la molestia aumenta o no se va, consulta a un profesional.</string>
+    <string name="propuesta14_empty">No hay alternativas con este filtro</string>
+    <string name="propuesta14_preview_weight">%1$s × %2$d reps</string>
+    <string name="propuesta14_preview_reps">%1$d reps</string>
+    <string name="propuesta14_first_time">Primera vez: %1$d reps con un peso con el que te sobren 2-3</string>
+</resources>
