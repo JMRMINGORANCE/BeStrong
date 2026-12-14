@@ -273,6 +273,12 @@ class ActiveWorkoutViewModel @Inject constructor(
         }
     }
     fun moveExercise(from: Int, to: Int) = edit { WorkoutEditor.moveExercise(it, from, to) }
+
+    /** Propuesta 15: el orden elegido en «Cambiar el orden», de una vez. */
+    fun reorderExercises(orderedIds: List<String>) = edit { WorkoutEditor.reorderExercises(it, orderedIds) }
+
+    /** Propuesta 15: «Hacer ahora» (la máquina del que toca está ocupada). */
+    fun doNow(weId: String) = edit { WorkoutEditor.doNow(it, weId) }
     fun setRestSeconds(weId: String, seconds: Int) = edit { w -> WorkoutEditor.updateExercise(w, weId) { it.copy(restSeconds = seconds) } }
     fun setExerciseNotes(weId: String, notes: String) = edit { w -> WorkoutEditor.updateExercise(w, weId) { it.copy(notes = notes) } }
     fun addSet(weId: String) = edit { WorkoutEditor.addSet(it, weId) }

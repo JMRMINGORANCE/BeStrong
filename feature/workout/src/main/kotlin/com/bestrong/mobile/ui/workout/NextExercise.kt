@@ -69,7 +69,7 @@ internal fun nextExerciseAfterRest(w: Workout, rest: RestState?): Pair<Int, Work
 /**
  * «Siguiente ejercicio» (propuesta 09): durante el descanso antes de cambiar de ejercicio, en lugar de la barra de
  * descanso. Imagen, peso y series, discos por lado, nota fija y la cuenta atrás de preparación, con «Empezar ya»
- * (salta el descanso) y «Cambiar» (sustituir el ejercicio).
+ * (salta el descanso), «Cambiar» (sustituir el ejercicio) y «¿Máquina ocupada?» (hacer otro antes, propuesta 15).
  */
 @Composable
 internal fun NextExercisePanel(
@@ -81,6 +81,7 @@ internal fun NextExercisePanel(
     barKg: Double?,
     dumbbellTotal: Boolean,
     modifier: Modifier = Modifier,
+    onReorder: () -> Unit = {},
 ) {
     val unit = LocalWeightUnit.current
     val we: WorkoutExercise = w.exercises[next.first]
@@ -149,6 +150,12 @@ internal fun NextExercisePanel(
             OutlinedButton(onClick = { substituting = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Icon(Icons.Default.SwapHoriz, null, Modifier.size(18.dp))
                 Text(stringResource(R.string.next_exercise_change), Modifier.padding(start = 6.dp), maxLines = 1)
+            }
+        }
+        // Propuesta 15: si la máquina está ocupada, hacer antes otro ejercicio (sin cambiar este por otro)
+        if (w.exercises.count { e -> e.sets.isEmpty() || e.sets.any { !it.completed } } > 1) {
+            TextButton(onClick = onReorder, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.propuesta15_busy), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
         // El principal, a todo el ancho (con letra grande o en otros idiomas no se corta)
