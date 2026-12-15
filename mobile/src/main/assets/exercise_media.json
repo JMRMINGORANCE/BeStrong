@@ -149,6 +149,16 @@
   "wgerName": "cable lateral raise",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "chest_supported_row": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/7I6LNUG.gif",
+  "wgerName": "Machine Seated Row",
+  "wgerUrl": "https://exercisedb.dev"
+ },
  "chest_to_bar": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
