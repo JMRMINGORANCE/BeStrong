@@ -20,6 +20,7 @@ object ExerciseInfo {
         "pendlay_row" to "Torso paralelo al suelo. Cada repetición sale del suelo con un tirón explosivo hasta el abdomen.",
         "t_bar_row" to "Pecho fuera, espalda neutra. Tira con los codos pegados y aprieta la espalda arriba.",
         "seated_cable_row" to "Pecho alto, sin balancear. Tira hacia el abdomen llevando los codos atrás y deja que las escápulas se abran al volver.",
+        "chest_supported_row" to "Ajusta el asiento para que las asas queden a la altura del pecho y no despegues el pecho del apoyo. Tira llevando los codos atrás, junta las escápulas y vuelve despacio.",
         "lat_pulldown" to "Agarre algo más ancho que los hombros. Lleva la barra a la parte alta del pecho bajando los codos hacia las costillas.",
         "pull_up" to "Empieza colgado con brazos estirados. Sube hasta pasar la barbilla de la barra sin balanceo.",
         "chin_up" to "Agarre supino a la anchura de los hombros. Sube llevando el pecho a la barra.",

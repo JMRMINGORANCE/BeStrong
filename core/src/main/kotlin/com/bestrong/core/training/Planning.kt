@@ -45,7 +45,7 @@ object RoutineGenerator {
         "upper" to listOf(
             // Tanto tirón como empuje (salud del hombro)
             listOf("bench_press", "db_bench_press", "machine_chest_press", "push_up"),
-            listOf("barbell_row", "seated_cable_row", "db_row", "t_bar_row", "chin_up", "band_pull_up"),
+            listOf("barbell_row", "seated_cable_row", "db_row", "t_bar_row", "chest_supported_row", "chin_up", "band_pull_up"),
             listOf("overhead_press", "db_shoulder_press", "arnold_press", "pike_push_up"),
             listOf("lat_pulldown", "pull_up", "negative_pull_up", "chin_up"),
             listOf("db_incline_press", "incline_bench_press", "cable_crossover", "db_fly", "dips"),
@@ -74,7 +74,7 @@ object RoutineGenerator {
             // Remo y jalón primero; la bisagra pesada va en el día de pierna
             listOf("barbell_row", "t_bar_row", "db_row", "pendlay_row", "chin_up"),
             listOf("pull_up", "lat_pulldown", "chin_up", "negative_pull_up", "band_pull_up"),
-            listOf("seated_cable_row", "db_row", "straight_arm_pulldown", "negative_pull_up"),
+            listOf("seated_cable_row", "chest_supported_row", "db_row", "straight_arm_pulldown", "negative_pull_up"),
             listOf("face_pull", "rear_delt_fly", "scapular_pull_up"),
             listOf("barbell_curl", "db_curl", "incline_db_curl", "cable_curl", "preacher_curl"),
             listOf("hammer_curl", "cable_curl", "shrug"),

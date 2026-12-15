@@ -55,6 +55,7 @@ data class CommunityIdea(val number: Int, @StringRes val title: Int)
 
 object CommunityIdeas {
     val all = listOf(
+        CommunityIdea(16, R.string.ideas_done_16),
         CommunityIdea(15, R.string.ideas_done_15),
         CommunityIdea(13, R.string.ideas_done_13),
         CommunityIdea(14, R.string.ideas_done_14),
