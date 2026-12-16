@@ -31,9 +31,9 @@ import androidx.compose.ui.unit.sp
 internal fun fixedSp(value: Float): TextUnit = (value / LocalDensity.current.fontScale).sp
 
 /**
- * Columna de pantalla completa para las pantallas que no son listas (entreno, descanso, cardio, calibración):
- * centrada cuando todo cabe y desplazable con el dedo cuando no (letra grande del sistema), para que ningún texto
- * ni botón quede cortado por el borde de la esfera. La corona sigue siendo de la pantalla (peso, descanso…).
+ * Columna de pantalla completa para las pantallas que no son listas (entreno, descanso, «Siguiente ejercicio»,
+ * cardio, calibración): centrada cuando todo cabe y desplazable con el dedo cuando no (letra grande del sistema),
+ * para que ningún texto ni botón quede cortado por el borde de la esfera. La corona sigue siendo de la pantalla.
  * Lo exige la calidad de apps de Wear OS de Google Play (tamaño de letra del sistema).
  */
 @Composable
