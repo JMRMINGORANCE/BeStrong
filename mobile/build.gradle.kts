@@ -60,6 +60,10 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                // El Android de los tests lo descarga Robolectric en cada ejecución de la CI: desde Maven Central
+                // fallaba a veces con 429 (demasiadas peticiones) y caían todos los tests. El espejo oficial de
+                // Maven Central de Google sirve los mismos archivos sin ese límite. Solo afecta a los tests.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
                 // Robolectric + capturas a pantalla completa consumen mucha memoria
                 it.maxHeapSize = "3g"
                 // En la CI se ve qué prueba empieza y cuál falla (si una se cuelga, es la última «STARTED»)
