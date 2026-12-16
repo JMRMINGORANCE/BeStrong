@@ -211,6 +211,44 @@ object WorkoutEditor {
         return workout.copy(exercises = normalizedSupersets(list))
     }
 
+    /**
+     * Nuevo orden de una vez (propuesta 15, «Cambiar el orden»): [orderedIds] son los ids de los ejercicios del
+     * entreno en el orden elegido; los que no estén se quedan al final, en su orden. Una superserie que quede
+     * separada se parte, como al mover de uno en uno.
+     */
+    fun reorderExercises(workout: Workout, orderedIds: List<String>): Workout {
+        val position = orderedIds.withIndex().associate { it.value to it.index }
+        val sorted = workout.exercises.withIndex()
+            .sortedBy { (i, we) -> position[we.id] ?: (orderedIds.size + i) }
+            .map { it.value }
+        if (sorted.map { it.id } == workout.exercises.map { it.id }) return workout
+        return workout.copy(exercises = normalizedSupersets(sorted))
+    }
+
+    /** Índice donde se colocaría el ejercicio con «Hacer ahora», o null si ya es el que toca (o no queda nada). */
+    fun doNowTarget(workout: Workout, workoutExerciseId: String): Int? {
+        val list = workout.exercises
+        val we = list.firstOrNull { it.id == workoutExerciseId }
+        val pending = we != null && (we.sets.isEmpty() || we.sets.any { !it.completed })
+        var current = list.indexOfFirst { e -> e.sets.isEmpty() || e.sets.any { !it.completed } }
+        // Si el que toca está en una superserie, se entra antes del grupo entero (no se parte)
+        while (current > 0 && list[current].supersetId != null && list[current - 1].supersetId == list[current].supersetId) current--
+        val groupStart = we?.supersetId?.let { id -> list.indexOfFirst { it.supersetId == id } } ?: list.indexOf(we)
+        return current.takeIf { pending && it in 0 until groupStart }
+    }
+
+    /**
+     * «Hacer ahora» (propuesta 15: la máquina del que toca está ocupada): el ejercicio, con su superserie, pasa
+     * justo antes del primero que queda por hacer. Lo ya hecho no se mueve.
+     */
+    fun doNow(workout: Workout, workoutExerciseId: String): Workout {
+        val target = doNowTarget(workout, workoutExerciseId) ?: return workout
+        val we = workout.exercises.first { it.id == workoutExerciseId }
+        val group = we.supersetId?.let { id -> workout.exercises.filter { it.supersetId == id } } ?: listOf(we)
+        val rest = workout.exercises.filterNot { it in group }
+        return workout.copy(exercises = normalizedSupersets(rest.take(target) + group + rest.drop(target)))
+    }
+
     private fun normalizedSupersets(exercises: List<WorkoutExercise>): List<WorkoutExercise> {
         val runs = mutableListOf<MutableList<Int>>()
         exercises.forEachIndexed { i, we ->

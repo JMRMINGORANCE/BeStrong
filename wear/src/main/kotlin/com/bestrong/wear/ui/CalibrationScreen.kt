@@ -3,10 +3,8 @@ package com.bestrong.wear.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -24,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.MaterialTheme
@@ -79,11 +76,10 @@ fun CalibrationScreen(session: WorkoutSession, onDone: () -> Unit) {
     DisposableEffect(Unit) { onDispose { if (step == CalibrationStep.COUNTING) session.finishCalibration() } }
 
     ScreenScaffold {
-        Box(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, bottom = 48.dp), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.calibrate), color = Brand, style = MaterialTheme.typography.titleMedium)
-                CalibrationContent(step, countdown, reps, result)
-            }
+        // Centrada si cabe; con letra grande del sistema se desplaza con el dedo
+        AdaptiveScreenColumn(contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 56.dp), spacing = 6.dp) {
+            Text(stringResource(R.string.calibrate), color = Brand, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            CalibrationContent(step, countdown, reps, result)
         }
         val ok = result?.ok == true
         EdgeButton(
@@ -107,11 +103,11 @@ private fun CalibrationContent(step: CalibrationStep, countdown: Int, reps: Int,
     when (step) {
         CalibrationStep.READY -> {
             Text(stringResource(R.string.calibrate_ready), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
-            Text("$countdown", fontSize = 40.sp)
+            Text("$countdown", fontSize = fixedSp(40f))
         }
         CalibrationStep.COUNTING -> {
             Text(stringResource(R.string.calibrate_go, TARGET_REPS), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
-            Text("$reps", fontSize = 40.sp)
+            Text("$reps", fontSize = fixedSp(40f))
             RepDots(reps)
         }
         CalibrationStep.RESULT -> {

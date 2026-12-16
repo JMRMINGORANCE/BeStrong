@@ -16,9 +16,10 @@ AN APP THAT GROWS WITH YOU
 TRAIN
 • Set table with weight × reps, reps only or time, plus the “Previous” column showing what you did last time.
 • Warm-up, normal, drop and failure sets, RPE, notes and tempo for each exercise.
-• Automatic rest timer when you complete a set, longer after a very hard set (RPE), also in the notification with the screen off, with a vibration or a subtle sound when it ends.
+• Automatic rest timer after each set, longer after a very hard set (RPE), also with the screen off, with a vibration or a subtle sound.
 • Automatic warm-up and plate calculator (kg or lb).
 • Supersets and circuits, focus mode, “next exercise” with a countdown and a quick exercise swap when you don’t have the equipment or something hurts.
+• Reorder exercises by sliding them, or do another one first when the machine is taken.
 
 PROGRAMS AND ROUTINES
 • Ready-to-go programs: Full Body, Push / Pull / Legs, Upper / Lower, 5×5 Strength, Glutes and legs, Body recomposition and more, or a custom plan based on your goal, your equipment (bench, EZ bar, rack, pull-up bar…) and the areas you want to protect or strengthen, also for coming back after a break.

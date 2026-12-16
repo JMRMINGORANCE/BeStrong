@@ -64,7 +64,7 @@ object MovementPatterns {
         )
         put(
             MovementPattern.PULL_HORIZONTAL,
-            "barbell_row", "db_row", "pendlay_row", "t_bar_row", "seated_cable_row", "rear_delt_fly", "face_pull",
+            "barbell_row", "db_row", "pendlay_row", "t_bar_row", "seated_cable_row", "chest_supported_row", "rear_delt_fly", "face_pull",
             "barbell_curl", "db_curl", "hammer_curl", "preacher_curl", "cable_curl", "incline_db_curl",
         )
         put(

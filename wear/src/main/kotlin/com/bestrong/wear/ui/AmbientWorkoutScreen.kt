@@ -57,7 +57,7 @@ fun AmbientWorkoutScreen(session: WorkoutSession) {
                         setText(it, tracking, unit, stringResource(R.string.unit_reps), factor)
                     },
                     color = Color.White,
-                    fontSize = 26.sp,
+                    fontSize = fixedSp(26f),
                     fontWeight = FontWeight.Light,
                 )
             }
@@ -99,7 +99,7 @@ fun AmbientCardioScreen(cardio: com.bestrong.wear.session.CardioSession) {
     Box(Modifier.fillMaxSize().background(Color.Black).padding(24.dp).burnInShift(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(cardioLabel(s.type), color = Color.Gray, fontSize = 13.sp)
-            Text("%.2f km".format(s.distanceM / 1000), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Light)
+            Text("%.2f km".format(s.distanceM / 1000), color = Color.White, fontSize = fixedSp(26f), fontWeight = FontWeight.Light)
             Text("♥ ${s.heartRate ?: "--"}", color = Color.Gray, fontSize = 13.sp)
         }
     }

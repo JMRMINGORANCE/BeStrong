@@ -53,7 +53,7 @@ object ExerciseLibrary {
         // Sin la prensa: 250 kg × 10 en prensa no es tu 1RM de sentadilla
         "squat" to listOf("squat", "front_squat", "smith_squat", "goblet_squat", "hack_squat"),
         "deadlift" to listOf("deadlift", "romanian_deadlift"),
-        "row" to listOf("barbell_row", "db_row", "pendlay_row", "t_bar_row", "seated_cable_row"),
+        "row" to listOf("barbell_row", "db_row", "pendlay_row", "t_bar_row", "seated_cable_row", "chest_supported_row"),
         "overhead" to listOf("overhead_press", "db_shoulder_press", "arnold_press"),
         "pull" to listOf("pull_up", "chin_up", "lat_pulldown"),
         "curl" to listOf("barbell_curl", "db_curl", "hammer_curl", "preacher_curl", "cable_curl", "incline_db_curl"),
@@ -85,6 +85,7 @@ object ExerciseLibrary {
         "machine_crunch" to listOf("crunch maquina", "maquina de abdominales", "abdominales sentado", "ab crunch machine"),
         "kb_swing" to listOf("swing", "kettlebell"),
         "db_row" to listOf("remo a una mano"),
+        "chest_supported_row" to listOf("remo en maquina", "remo con apoyo", "remo sentado en maquina", "remo con apoyo de pecho", "seated row machine", "chest supported row"),
         "lateral_raise" to listOf("elevaciones", "vuelos laterales"),
     )
 
@@ -108,6 +109,7 @@ object ExerciseLibrary {
         ex("pendlay_row", "Remo Pendlay", BACK, BARBELL, BICEPS),
         ex("t_bar_row", "Remo en T", BACK, BARBELL, BICEPS),
         ex("seated_cable_row", "Remo sentado en polea", BACK, CABLE, BICEPS),
+        ex("chest_supported_row", "Remo en máquina con apoyo de pecho", BACK, MACHINE, BICEPS, SHOULDERS),
         ex("lat_pulldown", "Jalón al pecho", BACK, CABLE, BICEPS),
         ex("pull_up", "Dominadas", BACK, BODYWEIGHT, BICEPS, tracking = TrackingType.REPS_ONLY),
         ex("chin_up", "Dominadas supinas", BACK, BODYWEIGHT, BICEPS, tracking = TrackingType.REPS_ONLY),
@@ -216,6 +218,7 @@ object ExerciseLibrary {
         "Deadlift" to "deadlift", "Deadlift (Barbell)" to "deadlift", "Bent Over Row" to "barbell_row", "Bent Over Row (Barbell)" to "barbell_row",
         "Dumbbell Row" to "db_row", "Bent Over One Arm Row (Dumbbell)" to "db_row", "Pendlay Row (Barbell)" to "pendlay_row",
         "T Bar Row" to "t_bar_row", "Seated Cable Row" to "seated_cable_row", "Seated Row (Cable)" to "seated_cable_row",
+        "Seated Row (Machine)" to "chest_supported_row", "Chest Supported Row (Machine)" to "chest_supported_row", "Iso-Lateral Row (Machine)" to "chest_supported_row",
         "Lat Pulldown" to "lat_pulldown", "Lat Pulldown (Cable)" to "lat_pulldown", "Pull Up" to "pull_up", "Chin Up" to "chin_up",
         "Straight Arm Pulldown" to "straight_arm_pulldown", "Back Extension" to "hyperextension", "Hyperextension" to "hyperextension",
         "Overhead Press" to "overhead_press", "Overhead Press (Barbell)" to "overhead_press", "Strict Military Press (Barbell)" to "overhead_press",

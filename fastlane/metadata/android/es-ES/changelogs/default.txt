@@ -1,7 +1,5 @@
-- Nuevo diseño Bento: tarjetas grafito con lima y menú flotante, también en versión clara. El estilo anterior sigue en Ajustes → Apariencia.
-- Comida tiene su propia pestaña.
-- En el entreno, imagen grande del ejercicio y cada serie con un toque.
-- Pega tu rutina como texto: toca «Pegar» junto a tus rutinas.
-- Al cambiar por otro ejercicio, elige el motivo: sin ese material o si te molesta una zona.
-- El descanso se ajusta a tu esfuerzo (RPE).
-Las tres últimas, a petición de la comunidad.
+- Cambia el orden de los ejercicios durante el entreno: desliza desde el asa o mantén pulsado el nombre.
+- ¿Máquina ocupada? Toca «Hacer ahora» para hacer otro ejercicio antes.
+- Nuevo ejercicio: remo en máquina con apoyo de pecho, para trabajar la espalda sin cargar la zona lumbar.
+- En el reloj, los textos ya no se cortan si usas letra grande.
+Las tres primeras, a petición de la comunidad.
