@@ -150,7 +150,7 @@ private fun NextLine(we: WorkoutExercise, set: WorkoutSet, settings: SharedSetti
     if (loadsBar(we.exercise, set)) {
         val load = PlateCalculator.calculate(unit.fromKg(set.weightKg), unit, unit.fromKg(settings.barKgFor(we.exercise.id)))
         if (load.perSide.isNotEmpty()) {
-            Text(load.perSide.joinToString(" + ") { formatWeight(it) }, style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(load.perSide.joinToString(" + ") { formatWeight(it) }, style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, textAlign = TextAlign.Center)
         }
     }
 }
@@ -204,12 +204,13 @@ private fun NextExerciseContent(we: WorkoutExercise, set: WorkoutSet, remaining:
                     stringResource(R.string.next_exercise_plates, load.perSide.joinToString(" + ") { formatWeight(it) }),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
         settings.pinnedNotes[we.exercise.id]?.takeIf { it.isNotBlank() }?.let { note ->
-            Text(note, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(note, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
         Text(formatDuration(remaining), style = FigureStyle, fontSize = fixedSp(28f), maxLines = 1)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

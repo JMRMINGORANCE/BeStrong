@@ -10,16 +10,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.wear.compose.material3.LocalContentColor
+import androidx.wear.compose.material3.MaterialTheme
 
 /**
  * Tamaño fijo para las cifras enormes (peso, cuenta atrás, cronómetro): ya son grandes y, si crecieran con la letra
@@ -57,3 +63,32 @@ internal fun AdaptiveScreenColumn(
         )
     }
 }
+
+/**
+ * Texto de los botones del borde inferior (HECHA, EMPEZAR, Guardar rutina, Terminar…): siempre en una sola línea y
+ * entero. Usa el tamaño de letra del usuario y solo encoge si con ese tamaño no cabe en el botón.
+ */
+@Composable
+internal fun EdgeLabel(
+    text: String,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    fontWeight: FontWeight? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified,
+) {
+    val base = MaterialTheme.typography.labelMedium
+    val size = if (fontSize == TextUnit.Unspecified) base.fontSize else fontSize
+    BasicText(
+        text,
+        style = base.copy(
+            color = LocalContentColor.current,
+            fontSize = size,
+            fontWeight = fontWeight ?: base.fontWeight,
+            letterSpacing = if (letterSpacing == TextUnit.Unspecified) base.letterSpacing else letterSpacing,
+            textAlign = TextAlign.Center,
+        ),
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = MIN_EDGE_FONT, maxFontSize = size, stepSize = 0.5.sp),
+    )
+}
+
+private val MIN_EDGE_FONT = 9.sp
