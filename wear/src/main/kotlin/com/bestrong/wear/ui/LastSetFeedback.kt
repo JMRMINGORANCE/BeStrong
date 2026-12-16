@@ -54,7 +54,8 @@ fun LastSetLine(session: WorkoutSession, workout: Workout?, unit: WeightUnit) {
         arrow + stringResource(R.string.info_last_time, setText(feedback.previous, feedback.exercise.exercise.tracking, unit, stringResource(R.string.unit_reps), factor)),
         color = if (feedback.trend > 0) Done else MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelSmall,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
     )
 }

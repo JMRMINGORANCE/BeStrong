@@ -104,7 +104,10 @@ fun WorkoutScreen(
     val previous = we?.let { com.bestrong.core.session.WorkoutEditor.previousMatch(it.sets, setNumber - 1, session.previousFor(it.exercise.id)) }
 
     val completeDescription = stringResource(R.string.complete_set)
-    ScreenScaffold {
+    // Con letra grande del sistema la hora de arriba se oculta (el tiempo del entreno ya está en pantalla): así la
+    // serie cabe entera sin que HECHA tape los botones
+    val largeFont = androidx.compose.ui.platform.LocalDensity.current.fontScale > LARGE_FONT_SCALE
+    ScreenScaffold(timeText = if (largeFont) ({}) else null) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -135,7 +138,7 @@ fun WorkoutScreen(
                 .focusable(),
         ) {
             // Centrada si cabe; con letra grande del sistema se desplaza con el dedo (nada queda cortado por el borde)
-            AdaptiveScreenColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 62.dp)) {
+            AdaptiveScreenColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (largeFont) 12.dp else 20.dp, bottom = 62.dp)) {
                 MetricsLine(w, metrics, session)
                 if (we == null) {
                     Spacer(Modifier.height(8.dp))
@@ -160,7 +163,7 @@ fun WorkoutScreen(
                 )
                 // Nota fija del móvil (asiento, agarre…), en una línea
                 pinnedNotes[we.exercise.id]?.let {
-                    Text("📌 $it", style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    Text("📌 $it", style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 }
                 if (set == null) {
                     Text(stringResource(R.string.exercise_done), color = Done, style = MaterialTheme.typography.bodyMedium)
@@ -240,7 +243,6 @@ fun WorkoutScreen(
                         Text(stringResource(R.string.planned_reps, planned), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     TextButton(onClick = onMenu, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_menu))) { Text("⋯") }
                     voice?.let { launch ->
@@ -268,7 +270,7 @@ fun WorkoutScreen(
                     if (startsTimer) {
                         Text("▶", fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     } else {
-                        Text(stringResource(R.string.enf_done), fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        EdgeLabel(stringResource(R.string.enf_done), fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                     }
                 }
             }
@@ -333,7 +335,7 @@ private fun HeroValue(value: String, unit: String, selected: Boolean, onClick: (
             .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = "$value $unit" },
     ) {
-        Text(value, style = FigureStyle, fontSize = fixedSp(46f), lineHeight = fixedSp(46f), maxLines = 1)
+        Text(value, style = FigureStyle, fontSize = fixedSp(42f), lineHeight = fixedSp(42f), maxLines = 1)
         Box(Modifier.size(width = 28.dp, height = 2.dp).background(if (selected) Brand else Color.Transparent))
     }
 }
@@ -345,17 +347,21 @@ private fun CountValue(text: String, selected: Boolean, onClick: () -> Unit) {
         text,
         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
+        // Parte de la cifra grande de la serie: tamaño fijo para que la pantalla quepa con letra grande
+        fontSize = fixedSp(15f),
         color = if (selected) Brand else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
-            .sizeIn(minWidth = 48.dp, minHeight = 32.dp)
+            .sizeIn(minWidth = 48.dp, minHeight = 28.dp)
             .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
-            .padding(top = 4.dp),
+            .padding(top = 2.dp),
         textAlign = TextAlign.Center,
     )
 }
 
 private const val ROTARY_STEP_PX = 48f
+
+/** A partir de este tamaño de letra del sistema la pantalla de la serie oculta la hora para que todo quepa. */
+private const val LARGE_FONT_SCALE = 1.1f
 
 /** Botones físicos: en el Watch Ultra el botón rápido se puede asignar a la app en Ajustes › Funciones avanzadas. */
 internal val STEM_KEYS = setOf(

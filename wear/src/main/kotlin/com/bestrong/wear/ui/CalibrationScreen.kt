@@ -92,7 +92,7 @@ fun CalibrationScreen(session: WorkoutSession, onDone: () -> Unit) {
             },
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            Text(stringResource(edgeLabel(step, ok)))
+            EdgeLabel(stringResource(edgeLabel(step, ok)))
         }
     }
 }
