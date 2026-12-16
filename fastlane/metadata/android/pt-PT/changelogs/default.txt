@@ -1,7 +1,5 @@
-- Novo design Bento: blocos grafite com lima e menu flutuante, também em versão clara. O estilo anterior continua nas Definições.
-- Comida tem separador próprio.
-- No treino: imagem grande do exercício e cada série com um toque.
-- Cola a tua rotina como texto: toca em «Colar» junto às tuas rotinas.
-- Ao trocar de exercício, escolhe o motivo: sem esse material ou uma zona incomoda-te.
-- O descanso ajusta-se ao teu esforço (RPE).
-As três últimas, a pedido da comunidade.
+- Muda a ordem dos exercícios durante o treino: arrasta pela pega ou mantém o nome premido.
+- Máquina ocupada? Toca em «Fazer agora» para fazer outro exercício antes.
+- Novo exercício: remada na máquina com apoio de peito, para treinar as costas sem sobrecarregar a lombar.
+- No relógio, os textos já não ficam cortados se usares letra grande.
+As três primeiras, a pedido da comunidade.

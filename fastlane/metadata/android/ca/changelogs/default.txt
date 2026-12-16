@@ -1,7 +1,5 @@
-- Nou disseny Bento: targetes grafit amb llima i menú flotant, també en clar. L’estil anterior segueix a Ajustos → Aparença.
-- Menjar té pestanya pròpia.
-- A l’entrenament: imatge gran de l’exercici i cada sèrie amb un toc.
-- Enganxa una rutina com a text: toca «Enganxar» al costat de les teves rutines.
-- En canviar per un altre exercici, tria el motiu: sense aquest material o si et molesta una zona.
-- El descans s’ajusta al teu esforç (RPE).
-Les tres últimes, a petició de la comunitat.
+- Canvia l'ordre dels exercicis durant l'entrenament: llisca des de la nansa o mantén premut el nom.
+- Màquina ocupada? Toca «Fes-lo ara» per fer un altre exercici abans.
+- Exercici nou: rem en màquina amb suport de pit, per treballar l'esquena sense carregar la zona lumbar.
+- Al rellotge, els textos ja no es tallen si fas servir lletra gran.
+Les tres primeres, a petició de la comunitat.

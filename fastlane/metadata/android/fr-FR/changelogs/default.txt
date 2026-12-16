@@ -1,7 +1,5 @@
-- Nouveau design Bento : tuiles graphite et citron vert, menu flottant, aussi en version claire. L’ancien style reste dans les réglages.
-- Repas a son propre onglet.
-- Séance : grande image de l’exercice et chaque série en un geste.
-- Colle ta routine sous forme de texte : touche « Coller » à côté de tes routines.
-- Pour remplacer un exercice, choisis la raison : pas ce matériel ou une zone te gêne.
-- Le repos s’adapte à ton effort (RPE).
-Les trois dernières, à la demande de la communauté.
+- Change l'ordre des exercices pendant la séance : fais glisser depuis la poignée ou maintiens le nom appuyé.
+- Machine occupée ? Touche « Faire maintenant » pour faire un autre exercice avant.
+- Nouvel exercice : rowing à la machine avec appui pectoral, pour le dos sans charger le bas du dos.
+- Sur la montre, le texte n'est plus coupé avec une grande taille de police.
+Les trois premières, à la demande de la communauté.

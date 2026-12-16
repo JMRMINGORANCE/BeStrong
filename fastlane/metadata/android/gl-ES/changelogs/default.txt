@@ -1,7 +1,5 @@
-- Novo deseño Bento: tarxetas grafito con lima e menú flotante, tamén en versión clara. O estilo anterior segue en Axustes → Aparencia.
-- Comida ten lapela propia.
-- No adestramento: imaxe grande do exercicio e cada serie cun toque.
-- Pega a túa rutina como texto: toca «Pegar» xunto ás túas rutinas.
-- Ao cambiar por outro exercicio, escolle o motivo: sen ese material ou se che molesta unha zona.
-- O descanso axústase ao teu esforzo (RPE).
-As tres últimas, a petición da comunidade.
+- Cambia a orde dos exercicios durante o adestramento: despraza desde a asa ou mantén premido o nome.
+- Máquina ocupada? Toca «Facer agora» para facer outro exercicio antes.
+- Novo exercicio: remo en máquina con apoio de peito, para traballar as costas sen cargar a zona lumbar.
+- No reloxo, os textos xa non se cortan se usas letra grande.
+As tres primeiras, a petición da comunidade.

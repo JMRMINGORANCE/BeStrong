@@ -1,7 +1,5 @@
-- Neues Bento-Design: Graphit-Kacheln mit Limette und schwebendes Menü, auch in Hell. Der alte Stil bleibt in den Einstellungen.
-- Essen hat einen eigenen Tab.
-- Training: großes Übungsbild und jeder Satz mit einem Tipp.
-- Füge deine Routine als Text ein: Tippe neben deinen Routinen auf „Einfügen“.
-- Beim Übung tauschen wählst du den Grund: Equipment fehlt oder eine Stelle schmerzt.
-- Die Pause passt sich deiner Anstrengung (RPE) an.
-Die letzten drei auf Wunsch der Community.
+- Ändere die Reihenfolge der Übungen während des Trainings: am Griff ziehen oder den Namen gedrückt halten.
+- Gerät besetzt? Tippe auf „Jetzt machen“, um zuerst eine andere Übung zu machen.
+- Neue Übung: Maschinenrudern mit Brustauflage, für den Rücken ohne Belastung des unteren Rückens.
+- Auf der Uhr wird Text bei großer Schrift nicht mehr abgeschnitten.
+Die ersten drei auf Wunsch der Community.

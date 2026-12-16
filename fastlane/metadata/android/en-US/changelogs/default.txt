@@ -1,7 +1,5 @@
-- New Bento design: graphite tiles with lime and a floating menu, also in a light version. The previous style is still in Settings → Appearance.
-- Food has its own tab.
-- Workouts: big exercise image and log each set with one tap.
-- Paste your routine as text: tap "Paste" next to your routines.
-- When you swap an exercise, pick the reason: no equipment for it or an area bothers you.
-- Rest adapts to your effort (RPE).
-The last three were requested by the community.
+- Change the order of your exercises during a workout: drag from the handle or press and hold the name.
+- Machine taken? Tap "Do now" to do another exercise first.
+- New exercise: chest-supported machine row, to train your back without loading your lower back.
+- On the watch, text no longer gets cut off if you use a large font size.
+The first three were requested by the community.
