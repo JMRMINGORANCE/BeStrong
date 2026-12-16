@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bestrong.mobile.NextExerciseScreenshotTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T13:10:25.114Z" hostname="runnervm5g69j" time="11.378">
+  <properties/>
+  <testcase name="next_exercise" classname="com.bestrong.mobile.NextExerciseScreenshotTest" time="7.751"/>
+  <testcase name="technique_videos" classname="com.bestrong.mobile.NextExerciseScreenshotTest" time="3.622"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

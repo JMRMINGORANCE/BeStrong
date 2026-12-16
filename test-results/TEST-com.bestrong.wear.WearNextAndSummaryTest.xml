@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bestrong.wear.WearNextAndSummaryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T13:10:20.160Z" hostname="runnervm5g69j" time="6.034">
+  <properties/>
+  <testcase name="next_exercise_and_summary" classname="com.bestrong.wear.WearNextAndSummaryTest" time="5.317"/>
+  <testcase name="summary_rings" classname="com.bestrong.wear.WearNextAndSummaryTest" time="0.714"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=androidx.wear.tiles.action.REQUEST_TILE_UPDATE pkg=com.copidev.bestrong }; Matching wrappers: []
+Intent = Intent { act=androidx.wear.tiles.action.REQUEST_TILE_UPDATE pkg=com.copidev.bestrong }; Matching wrappers: []
+Intent = Intent { act=android.support.wearable.complications.ACTION_REQUEST_UPDATE_ALL pkg=com.google.android.wearable.app (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.support.wearable.complications.ACTION_REQUEST_UPDATE_ALL pkg=com.google.android.wearable.app (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.support.wearable.complications.ACTION_REQUEST_UPDATE_ALL pkg=com.google.android.wearable.app (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.support.wearable.complications.ACTION_REQUEST_UPDATE_ALL pkg=com.google.android.wearable.app (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>
