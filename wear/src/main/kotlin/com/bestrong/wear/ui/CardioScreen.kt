@@ -3,10 +3,7 @@ package com.bestrong.wear.ui
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -20,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
@@ -105,20 +101,19 @@ fun CardioScreen(cardio: CardioSession, onDone: () -> Unit) {
         else -> {
             val now = rememberVisibleNow(1_000)
             ScreenScaffold {
-                Box(Modifier.fillMaxSize().padding(bottom = 48.dp), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(cardioLabel(s.type), color = Brand, style = MaterialTheme.typography.labelMedium)
-                        Text(formatDuration((now - s.startedAtEpochMs) / 1000), fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.cardio_distance, "%.2f".format(s.distanceM / 1000)), style = MaterialTheme.typography.titleMedium)
-                        if (s.type == CardioType.CYCLING) {
-                            Text(stringResource(R.string.cardio_speed, "%.1f".format(s.speedMps * 3.6)), style = MaterialTheme.typography.labelMedium)
-                        } else {
-                            val pace = s.paceSecPerKm(now)
-                            Text(stringResource(R.string.cardio_pace, if (pace in 1 until 3600) formatDuration(pace) else "--"), style = MaterialTheme.typography.labelMedium)
-                        }
-                        Text("♥ ${s.heartRate ?: "--"}", color = HeartRed, style = MaterialTheme.typography.labelMedium)
-                        if (noGps) Text(stringResource(R.string.cardio_no_gps), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                // Centrada si cabe; con letra grande del sistema se desplaza con el dedo
+                AdaptiveScreenColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 56.dp), spacing = 2.dp) {
+                    Text(cardioLabel(s.type), color = Brand, style = MaterialTheme.typography.labelMedium)
+                    Text(formatDuration((now - s.startedAtEpochMs) / 1000), fontSize = fixedSp(30f), fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(stringResource(R.string.cardio_distance, "%.2f".format(s.distanceM / 1000)), style = MaterialTheme.typography.titleMedium)
+                    if (s.type == CardioType.CYCLING) {
+                        Text(stringResource(R.string.cardio_speed, "%.1f".format(s.speedMps * 3.6)), style = MaterialTheme.typography.labelMedium)
+                    } else {
+                        val pace = s.paceSecPerKm(now)
+                        Text(stringResource(R.string.cardio_pace, if (pace in 1 until 3600) formatDuration(pace) else "--"), style = MaterialTheme.typography.labelMedium)
                     }
+                    Text("♥ ${s.heartRate ?: "--"}", color = HeartRed, style = MaterialTheme.typography.labelMedium)
+                    if (noGps) Text(stringResource(R.string.cardio_no_gps), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 }
                 EdgeButton(onClick = cardio::finish, modifier = Modifier.align(Alignment.BottomCenter)) { Text(stringResource(R.string.finish)) }
             }

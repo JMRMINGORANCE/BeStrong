@@ -162,9 +162,11 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
 private fun TodayHero(routine: com.bestrong.core.model.Routine) {
     // Rediseño Bento: «Toca hoy» en el bloque del color de acción, como en el móvil
     val scheme = MaterialTheme.colorScheme
+    // Primer elemento, arriba de una esfera redonda: más estrecho que la pantalla para que las esquinas del bloque
+    // no se corten por el borde (con letra grande del sistema el bloque crece y sube)
     androidx.compose.foundation.layout.Column(
         Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(TOP_ITEM_WIDTH)
             .padding(top = 12.dp, bottom = 4.dp)
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
             .background(scheme.primary)
@@ -188,3 +190,6 @@ private fun TodayHero(routine: com.bestrong.core.model.Routine) {
         )
     }
 }
+
+/** Ancho del bloque «Hoy toca» respecto a la pantalla: cabe entero en la parte de arriba de una esfera redonda. */
+private const val TOP_ITEM_WIDTH = 0.74f

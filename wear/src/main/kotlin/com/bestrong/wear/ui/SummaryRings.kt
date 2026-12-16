@@ -16,7 +16,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import com.bestrong.core.util.formatDuration
@@ -57,8 +56,8 @@ fun SummaryRings(s: Summary) {
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(formatDuration(w.durationSeconds()), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text("${w.completedSetCount}/${w.totalSetCount}", style = MaterialTheme.typography.labelSmall)
+            Text(formatDuration(w.durationSeconds()), fontSize = fixedSp(16f), fontWeight = FontWeight.Bold, maxLines = 1)
+            Text("${w.completedSetCount}/${w.totalSetCount}", style = MaterialTheme.typography.labelSmall, fontSize = fixedSp(12f), maxLines = 1)
         }
     }
 }
