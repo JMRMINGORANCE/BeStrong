@@ -66,7 +66,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                     Button(
                         onClick = onStart,
                         label = { Text(stringResource(R.string.continue_)) },
-                        secondaryLabel = { Text(w.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        secondaryLabel = { Text(w.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -110,7 +110,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                 items(routines, key = { it.id }) { routine ->
                     Button(
                         onClick = { container.session.startRoutine(routine); onStart() },
-                        label = { Text(routine.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = { Text(routine.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         secondaryLabel = {
                             // Ejercicios y tiempo aproximado (series × 40 s + descansos)
                             val minutes = remember(routine) { (WorkoutEditor.estimatedRemainingSeconds(routine.toWorkout(0)) + 59) / 60 }
@@ -130,7 +130,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                         Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                     ) {
-                        Text(last.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+                        Text(last.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
                         Text(
                             "${formatDuration(last.durationSeconds())} · ${unit.formatVolume(last.totalVolume)}",
                             style = MaterialTheme.typography.labelSmall,
@@ -148,7 +148,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                 EdgeButton(
                     onClick = { container.session.startRoutine(startToday); onStart() },
                     colors = ButtonDefaults.buttonColors(containerColor = Brand, contentColor = MaterialTheme.colorScheme.onPrimary),
-                ) { Text(stringResource(R.string.enf_start), fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
+                ) { EdgeLabel(stringResource(R.string.enf_start), fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
             },
             content = body,
         )

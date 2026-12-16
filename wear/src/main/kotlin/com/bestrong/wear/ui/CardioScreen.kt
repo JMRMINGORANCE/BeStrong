@@ -55,7 +55,7 @@ fun CardioScreen(cardio: CardioSession, onDone: () -> Unit) {
         f != null -> {
             val set = f.exercises.firstOrNull()?.sets?.firstOrNull()
             val listState = rememberScalingLazyListState()
-            ScreenScaffold(scrollState = listState, edgeButton = { EdgeButton(onClick = { cardio.dismissFinished(); onDone() }) { Text(stringResource(R.string.done)) } }) { padding ->
+            ScreenScaffold(scrollState = listState, edgeButton = { EdgeButton(onClick = { cardio.dismissFinished(); onDone() }) { EdgeLabel(stringResource(R.string.done)) } }) { padding ->
                 ScalingLazyColumn(state = listState, contentPadding = padding, modifier = Modifier.fillMaxWidth()) {
                     item { ListHeader { Text(f.name, color = Brand) } }
                     item {
@@ -115,7 +115,7 @@ fun CardioScreen(cardio: CardioSession, onDone: () -> Unit) {
                     Text("♥ ${s.heartRate ?: "--"}", color = HeartRed, style = MaterialTheme.typography.labelMedium)
                     if (noGps) Text(stringResource(R.string.cardio_no_gps), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 }
-                EdgeButton(onClick = cardio::finish, modifier = Modifier.align(Alignment.BottomCenter)) { Text(stringResource(R.string.finish)) }
+                EdgeButton(onClick = cardio::finish, modifier = Modifier.align(Alignment.BottomCenter)) { EdgeLabel(stringResource(R.string.finish)) }
             }
         }
     }
