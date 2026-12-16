@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 /**
  * Tamaño fijo para las cifras enormes (peso, cuenta atrás, cronómetro): ya son grandes y, si crecieran con la letra
  * del sistema, no cabrían en la esfera. El resto del texto sí sigue el tamaño de letra que elige el usuario.
+ * También para las cifras cortas dentro de botones redondos de tamaño fijo («-15», «+15», «−», «+»).
  */
 @Composable
 @ReadOnlyComposable
