@@ -70,7 +70,7 @@ fun RoutineCreateScreen(container: WearContainer, onSaved: () -> Unit) {
                     }
                 },
                 enabled = exercises.isNotEmpty(),
-            ) { Text(stringResource(R.string.routine_save)) }
+            ) { EdgeLabel(stringResource(R.string.routine_save)) }
         },
     ) { padding ->
         ScalingLazyColumn(state = listState, contentPadding = padding, modifier = Modifier.fillMaxWidth()) {
@@ -94,7 +94,7 @@ fun RoutineCreateScreen(container: WearContainer, onSaved: () -> Unit) {
                             view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
                         }
                     },
-                    label = { Text(ex.displayName(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = { Text(ex.displayName(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     // Lo que se va a guardar: 3 × 10, 3 × 30 s o un bloque de cardio
                     secondaryLabel = if (armed == i) {
                         { Text(stringResource(R.string.tap_again_remove)) }
