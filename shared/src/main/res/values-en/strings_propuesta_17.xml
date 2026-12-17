@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #17: descanso de 15 en 15 segundos. -->
+<resources>
+    <string name="propuesta17_step_hint">Adjust in 15-second steps or pick a shortcut</string>
+</resources>
