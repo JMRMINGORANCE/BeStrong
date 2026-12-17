@@ -62,6 +62,7 @@ object ExerciseInfo {
         "hip_thrust" to "Espalda alta apoyada en el banco, barra sobre la cadera. Sube hasta alinear tronco y muslos apretando glúteos.",
         "glute_kickback" to "Tobillera en la polea baja. Lleva la pierna atrás sin arquear la espalda.",
         "hip_abduction" to "Espalda apoyada. Abre las piernas controlando la vuelta.",
+        "hip_adduction" to "Espalda apoyada y almohadillas en la cara interna de las rodillas. Cierra las piernas sin rebotar y ábrelas despacio.",
         "standing_calf_raise" to "Talones fuera del escalón. Sube al máximo, pausa y baja hasta estirar.",
         "seated_calf_raise" to "Rodillas bajo el soporte. Recorrido completo con pausa arriba.",
         "plank" to "Antebrazos bajo los hombros, cuerpo en línea recta. Aprieta abdomen y glúteos sin hundir la cadera.",
