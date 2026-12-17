@@ -87,6 +87,8 @@ object ExerciseLibrary {
         "db_row" to listOf("remo a una mano"),
         "chest_supported_row" to listOf("remo en maquina", "remo con apoyo", "remo sentado en maquina", "remo con apoyo de pecho", "seated row machine", "chest supported row"),
         "lateral_raise" to listOf("elevaciones", "vuelos laterales"),
+        "hip_abduction" to listOf("abductores", "maquina de abductores", "abrir piernas", "gluteo medio", "abductor machine"),
+        "hip_adduction" to listOf("aductores", "maquina de aductores", "cerrar piernas", "adductor machine"),
     )
 
     val all: List<Exercise> = listOf(
@@ -154,6 +156,8 @@ object ExerciseLibrary {
         ex("hip_thrust", "Hip thrust", GLUTES, BARBELL, HAMSTRINGS),
         ex("glute_kickback", "Patada de glúteo en polea", GLUTES, CABLE),
         ex("hip_abduction", "Abducción de cadera", GLUTES, MACHINE),
+        // Aductores (cara interna del muslo): el aductor mayor también extiende la cadera, como los isquios
+        ex("hip_adduction", "Aducción de cadera", HAMSTRINGS, MACHINE),
         ex("standing_calf_raise", "Elevación de gemelos de pie", CALVES, MACHINE),
         ex("seated_calf_raise", "Elevación de gemelos sentado", CALVES, MACHINE),
         // Core
@@ -242,7 +246,7 @@ object ExerciseLibrary {
         "Romanian Deadlift" to "romanian_deadlift", "Romanian Deadlift (Barbell)" to "romanian_deadlift",
         "Lying Leg Curl (Machine)" to "leg_curl", "Leg Curl" to "leg_curl", "Seated Leg Curl (Machine)" to "seated_leg_curl",
         "Hip Thrust" to "hip_thrust", "Hip Thrust (Barbell)" to "hip_thrust", "Glute Kickback (Cable)" to "glute_kickback",
-        "Hip Abduction (Machine)" to "hip_abduction", "Standing Calf Raise" to "standing_calf_raise", "Standing Calf Raise (Machine)" to "standing_calf_raise",
+        "Hip Abduction (Machine)" to "hip_abduction", "Hip Adduction (Machine)" to "hip_adduction", "Standing Calf Raise" to "standing_calf_raise", "Standing Calf Raise (Machine)" to "standing_calf_raise",
         "Seated Calf Raise" to "seated_calf_raise", "Seated Calf Raise (Machine)" to "seated_calf_raise",
         "Plank" to "plank", "Crunch" to "crunch", "Hanging Leg Raise" to "hanging_leg_raise", "Cable Crunch" to "cable_crunch",
         "Crunch (Machine)" to "machine_crunch", "Seated Crunch (Machine)" to "machine_crunch", "Ab Crunch Machine" to "machine_crunch",
