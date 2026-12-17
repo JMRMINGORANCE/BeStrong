@@ -447,6 +447,18 @@
   "wgerName": "side hip abduction",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "hip_adduction": {
+  "author": "",
+  "authorUrl": "",
+  "license": "CC-BY-SA 4",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "source": "wger",
+  "sourceUrl": "",
+  "title": "",
+  "url": "https://wger.de/media/exercise-images/12/4a42cc6f-648d-40cc-a72a-c49dd47e1667.webp",
+  "wgerName": "Seated Hip Adduction",
+  "wgerUrl": "https://wger.de/exercise/12/view/"
+ },
  "hip_thrust": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
