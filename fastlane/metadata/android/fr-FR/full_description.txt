@@ -16,10 +16,10 @@ UNE APP QUI GRANDIT AVEC TOI
 ENTRAÎNE-TOI
 • Séries en poids × répétitions, répétitions seules ou durée, et la colonne « Précédent » avec ta dernière séance.
 • Séries d’échauffement, normales, dégressives et jusqu’à l’échec, RPE, notes et tempo par exercice.
-• Repos automatique après chaque série, plus long si très dure (RPE), même écran éteint, avec vibration ou son discret.
-• Échauffement automatique, calculateur de disques (kg ou lb).
+• Repos automatique après chaque série (réglable par 15 s), plus long si très dure (RPE), écran éteint, vibration ou son discret.
+• Échauffement automatique et calcul des disques (kg ou lb).
 • Supersets, circuits, mode concentration, « exercice suivant » avec compte à rebours et changement rapide d’exercice sans le matériel ou si ça gêne.
-• Réordonne en glissant, ou fais un autre exercice si la machine est prise.
+• Réordonne en glissant ou fais un autre exercice si la machine est prise.
 
 PROGRAMMES ET ROUTINES
 • Programmes prêts : Full Body, Push / Pull / Legs, Haut / Bas du corps, 5×5 Force, Fessiers et jambes, Recomposition et plus, ou un plan sur mesure selon ton objectif, ton matériel (banc, barre EZ, rack, barre de traction…) et les zones à ménager ou renforcer, aussi pour reprendre après une pause.
@@ -47,8 +47,8 @@ PLIABLES
 • Pensée pour le Galaxy Z Fold : liste et détail côte à côte, panneau latéral en séance et mode table.
 
 TES DONNÉES T’APPARTIENNENT
-• Fonctionne hors ligne et sans inscription.
-• Sauvegardes dans le dossier de ton choix, export et import CSV.
+• Fonctionne hors ligne, sans inscription.
+• Sauvegardes dans le dossier de ton choix, export/import CSV.
 • Health Connect en option : tes séances apparaissent dans Samsung Health.
 
 Et aussi : bibliothèque d’exercices avec images et technique, exercices personnalisés, widget, rappels, thème clair ou sombre et couleur d’accent au choix.

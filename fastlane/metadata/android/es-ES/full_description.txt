@@ -16,7 +16,7 @@ UNA APP QUE CRECE CONTIGO
 ENTRENA
 • Tabla de series con peso × reps, solo reps o tiempo, y la columna «Anterior» con lo que hiciste la última vez.
 • Series de calentamiento, normales, drop y al fallo, RPE, notas y tempo por ejercicio.
-• Descanso automático tras cada serie, más largo si fue muy dura (RPE), también con la pantalla apagada, con vibración o un sonido discreto.
+• Descanso automático tras cada serie, ajustable de 15 en 15 s y más largo si fue muy dura (RPE), también con la pantalla apagada, con vibración o un sonido discreto.
 • Calentamiento automático y calculadora de discos (kg o lb).
 • Superseries y circuitos, modo foco, «siguiente ejercicio» con cuenta atrás y cambio rápido de ejercicio si no tienes ese material o te molesta una zona.
 • Cambia el orden deslizando o haz otro ejercicio antes si la máquina está ocupada.
