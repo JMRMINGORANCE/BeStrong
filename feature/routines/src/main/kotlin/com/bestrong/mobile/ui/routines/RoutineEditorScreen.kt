@@ -53,6 +53,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -75,6 +76,8 @@ import com.bestrong.core.training.Tempo
 import com.bestrong.core.util.formatDuration
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.LocalWeightUnit
+import com.bestrong.mobile.ui.components.REST_PRESETS
+import com.bestrong.mobile.ui.components.RestStepper
 import com.bestrong.mobile.ui.components.displayName
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -307,16 +310,19 @@ private fun EditorDialogs(
     }
     restFor?.let { id ->
         val current = currentRest
+        var restPick by remember(id) { mutableIntStateOf(current ?: 0) }
+        var toAll by remember(id) { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { onDismissRest() },
             title = { Text(stringResource(R.string.rest_time)) },
             text = {
-                var toAll by remember(id) { mutableStateOf(false) }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Ajuste fino de 15 en 15 s (p. ej. 1:45); los atajos se aplican con un toque
+                    RestStepper(restPick, { restPick = it })
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        REST_OPTIONS.forEach { s ->
+                        REST_PRESETS.forEach { s ->
                             FilterChip(
-                                selected = s == current,
+                                selected = s == restPick,
                                 onClick = { if (toAll) vm.setRestForAll(s) else vm.setRest(id, s); onDismissRest() },
                                 label = { Text(formatDuration(s.toLong())) },
                             )
@@ -328,7 +334,12 @@ private fun EditorDialogs(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { onDismissRest() }) { Text(stringResource(R.string.action_close)) } },
+            confirmButton = {
+                TextButton(onClick = { if (toAll) vm.setRestForAll(restPick) else vm.setRest(id, restPick); onDismissRest() }) {
+                    Text(stringResource(R.string.action_apply))
+                }
+            },
+            dismissButton = { TextButton(onClick = { onDismissRest() }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -354,8 +365,6 @@ private fun FolderField(folder: String, existing: List<String>, onChange: (Strin
         }
     }
 }
-
-private val REST_OPTIONS = listOf(0, 30, 45, 60, 90, 120, 150, 180, 240, 300)
 
 /** Notas y tempo del ejercicio dentro de la rutina (se copian al empezar el entreno). */
 @Composable
