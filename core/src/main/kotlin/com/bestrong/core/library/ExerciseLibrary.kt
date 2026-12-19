@@ -42,7 +42,7 @@ object ExerciseLibrary {
     ) = Exercise(id, name, muscle, secondary.toList(), equipment, tracking)
 
     /** Se registran por lado (izquierdo | derecho). */
-    private val UNILATERAL = setOf("bulgarian_split_squat", "lunge", "db_row", "cable_lateral_raise", "glute_kickback", "shrimp_squat", "pistol_squat", "archer_push_up", "one_arm_push_up")
+    private val UNILATERAL = setOf("bulgarian_split_squat", "lunge", "db_row", "cable_lateral_raise", "glute_kickback", "cable_leg_curl", "shrimp_squat", "pistol_squat", "archer_push_up", "one_arm_push_up")
 
     /**
      * Familias de variantes: el historial y los récords se pueden ver juntos (p. ej. toda la
@@ -89,6 +89,7 @@ object ExerciseLibrary {
         "lateral_raise" to listOf("elevaciones", "vuelos laterales"),
         "hip_abduction" to listOf("abductores", "maquina de abductores", "abrir piernas", "gluteo medio", "abductor machine"),
         "hip_adduction" to listOf("aductores", "maquina de aductores", "cerrar piernas", "adductor machine"),
+        "cable_leg_curl" to listOf("curl de piernas en polea", "curl femoral con polea", "curl femoral sentado en polea", "femoral en polea", "cable hamstring curl"),
     )
 
     val all: List<Exercise> = listOf(
@@ -153,6 +154,7 @@ object ExerciseLibrary {
         ex("romanian_deadlift", "Peso muerto rumano", HAMSTRINGS, BARBELL, GLUTES, BACK),
         ex("leg_curl", "Curl femoral tumbado", HAMSTRINGS, MACHINE),
         ex("seated_leg_curl", "Curl femoral sentado", HAMSTRINGS, MACHINE),
+        ex("cable_leg_curl", "Curl femoral en polea", HAMSTRINGS, CABLE),
         ex("hip_thrust", "Hip thrust", GLUTES, BARBELL, HAMSTRINGS),
         ex("glute_kickback", "Patada de glúteo en polea", GLUTES, CABLE),
         ex("hip_abduction", "Abducción de cadera", GLUTES, MACHINE),
@@ -244,7 +246,7 @@ object ExerciseLibrary {
         "Bulgarian Split Squat" to "bulgarian_split_squat", "Lunge (Dumbbell)" to "lunge", "Lunge" to "lunge", "Walking Lunge (Dumbbell)" to "lunge",
         "Leg Extension (Machine)" to "leg_extension", "Leg Extension" to "leg_extension",
         "Romanian Deadlift" to "romanian_deadlift", "Romanian Deadlift (Barbell)" to "romanian_deadlift",
-        "Lying Leg Curl (Machine)" to "leg_curl", "Leg Curl" to "leg_curl", "Seated Leg Curl (Machine)" to "seated_leg_curl",
+        "Lying Leg Curl (Machine)" to "leg_curl", "Leg Curl" to "leg_curl", "Seated Leg Curl (Machine)" to "seated_leg_curl", "Leg Curl (Cable)" to "cable_leg_curl", "Cable Leg Curl" to "cable_leg_curl",
         "Hip Thrust" to "hip_thrust", "Hip Thrust (Barbell)" to "hip_thrust", "Glute Kickback (Cable)" to "glute_kickback",
         "Hip Abduction (Machine)" to "hip_abduction", "Hip Adduction (Machine)" to "hip_adduction", "Standing Calf Raise" to "standing_calf_raise", "Standing Calf Raise (Machine)" to "standing_calf_raise",
         "Seated Calf Raise" to "seated_calf_raise", "Seated Calf Raise (Machine)" to "seated_calf_raise",
