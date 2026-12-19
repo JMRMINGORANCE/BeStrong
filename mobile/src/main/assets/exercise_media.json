@@ -149,6 +149,16 @@
   "wgerName": "cable lateral raise",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "cable_leg_curl": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/C5jncD2.gif",
+  "wgerName": "standing single leg curl",
+  "wgerUrl": "https://exercisedb.dev"
+ },
  "chest_supported_row": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
