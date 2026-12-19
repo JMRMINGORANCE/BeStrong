@@ -124,6 +124,7 @@ EDB_ALIASES = {
     "leg_extension": ["lever leg extension"],
     "leg_curl": ["lever lying leg curl"],
     "seated_leg_curl": ["lever seated leg curl"],
+    "cable_leg_curl": ["standing single leg curl", "cable standing leg curl"],
     "hip_thrust": ["barbell hip thrust", "barbell glute bridge"],
     "standing_calf_raise": ["lever standing calf raise", "barbell standing calf raise"],
     "seated_calf_raise": ["lever seated calf raise"],
