@@ -60,6 +60,7 @@ object ExerciseInfo {
         "leg_curl" to "Cadera pegada al banco. Flexiona hasta el máximo y baja lento.",
         "seated_leg_curl" to "Ajusta el rodillo sobre los tobillos. Flexiona sin levantar la cadera del asiento.",
         "hip_thrust" to "Espalda alta apoyada en el banco, barra sobre la cadera. Sube hasta alinear tronco y muslos apretando glúteos.",
+        "cable_leg_curl" to "Tobillera en la polea baja. De pie agarrado a la máquina o sentado frente a la polea, flexiona la rodilla sin mover el muslo y vuelve despacio.",
         "glute_kickback" to "Tobillera en la polea baja. Lleva la pierna atrás sin arquear la espalda.",
         "hip_abduction" to "Espalda apoyada. Abre las piernas controlando la vuelta.",
         "hip_adduction" to "Espalda apoyada y almohadillas en la cara interna de las rodillas. Cierra las piernas sin rebotar y ábrelas despacio.",
