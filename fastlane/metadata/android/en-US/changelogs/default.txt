@@ -1,5 +1,4 @@
-- Change the order of your exercises during a workout: drag from the handle or press and hold the name.
-- Machine taken? Tap "Do now" to do another exercise first.
-- New exercise: chest-supported machine row, to train your back without loading your lower back.
-- On the watch, text no longer gets cut off if you use a large font size.
-The first three were requested by the community.
+- Adjust rest in 15-second steps, in your routines and during workouts, or pick a shortcut.
+- New exercise: machine hip adduction, to train your inner thighs.
+- New exercise: cable leg curl, to train your hamstrings standing or seated without a leg curl machine.
+All requested by the community.
