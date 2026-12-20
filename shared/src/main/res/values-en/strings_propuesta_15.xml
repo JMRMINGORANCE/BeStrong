@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #15: cambiar el orden de los ejercicios deslizando y «Hacer ahora». -->
+<resources>
+    <string name="propuesta15_title">Change order</string>
+    <string name="propuesta15_hint">Slide an exercise up or down from the handle, or press and hold it. If you separate a superset, it is undone.</string>
+    <string name="propuesta15_apply">Save order</string>
+    <string name="propuesta15_do_now">Do now</string>
+    <string name="propuesta15_status_now">Now</string>
+    <string name="propuesta15_status_done">Done</string>
+    <string name="propuesta15_status_sets">Sets to go: %1$d</string>
+    <string name="propuesta15_drag">Drag %1$s</string>
+    <string name="propuesta15_busy">Machine taken? Do another exercise first</string>
+    <string name="propuesta15_long_press_hint">Press and hold the name to change the order</string>
+</resources>

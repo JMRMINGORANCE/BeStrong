@@ -72,7 +72,7 @@ fun MenuScreen(
         },
     ) { contentPadding ->
         ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
-            item { ListHeader { Text(w.name, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+            item { ListHeader { Text(w.name, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) } }
             item {
                 Text(
                     pluralStringResource(R.plurals.sets_volume, w.completedSetCount, w.completedSetCount, unit.formatVolume(w.totalVolume)),
@@ -87,7 +87,7 @@ fun MenuScreen(
                 val done = we.sets.count { it.completed }
                 Button(
                     onClick = { session.selectExercise(i); onBack() },
-                    label = { Text(we.exercise.displayName(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = { Text(we.exercise.displayName(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     secondaryLabel = { Text(stringResource(R.string.done_of_sets, done, we.sets.size) + if (i == index) stringResource(R.string.current_suffix) else "") },
                     colors = if (done == we.sets.size) ButtonDefaults.outlinedButtonColors() else ButtonDefaults.filledTonalButtonColors(),
                     modifier = Modifier.fillMaxWidth(),
@@ -268,7 +268,7 @@ fun SummaryScreen(session: WorkoutSession, onDone: () -> Unit) {
     var openedOnPhone by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     ScreenScaffold(
         scrollState = listState,
-        edgeButton = { EdgeButton(onClick = onDone) { Text(stringResource(R.string.done)) } },
+        edgeButton = { EdgeButton(onClick = onDone) { EdgeLabel(stringResource(R.string.done)) } },
     ) { contentPadding ->
         ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
             // «Enfoque»: «TORSO A · 54:10» arriba, en pequeño; lo que manda son los anillos
@@ -277,7 +277,7 @@ fun SummaryScreen(session: WorkoutSession, onDone: () -> Unit) {
                     "${w.name.uppercase()} · ${formatDuration(w.durationSeconds())}",
                     style = KickerStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp),
@@ -462,7 +462,7 @@ private fun FinishEdgeButton(session: WorkoutSession, pending: Boolean) {
                 view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
             }
         },
-    ) { Text(stringResource(if (confirm) R.string.finish_confirm else R.string.finish), maxLines = 1) }
+    ) { EdgeLabel(stringResource(if (confirm) R.string.finish_confirm else R.string.finish)) }
 }
 
 /** Cuánto espera un «toca otra vez» antes de volver a su estado normal. */

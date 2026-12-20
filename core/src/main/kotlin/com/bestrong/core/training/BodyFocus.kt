@@ -74,11 +74,11 @@ object BodyFocus {
     /** Ejercicios extra de cada zona, por preferencia (de varios materiales). */
     private val extras: Map<FocusArea, List<String>> = mapOf(
         FocusArea.CHEST to listOf("pec_deck", "cable_crossover", "machine_chest_press", "db_fly", "db_incline_press", "push_up", "incline_push_up", "knee_push_up"),
-        FocusArea.BACK to listOf("seated_cable_row", "lat_pulldown", "straight_arm_pulldown", "db_row", "pull_up", "band_pull_up", "negative_pull_up", "shrug"),
+        FocusArea.BACK to listOf("seated_cable_row", "chest_supported_row", "lat_pulldown", "straight_arm_pulldown", "db_row", "pull_up", "band_pull_up", "negative_pull_up", "shrug"),
         FocusArea.SHOULDERS to listOf("cable_lateral_raise", "lateral_raise", "rear_delt_fly", "face_pull", "db_shoulder_press", "pike_push_up"),
         FocusArea.ARMS to listOf("triceps_pushdown", "cable_curl", "overhead_triceps_ext", "hammer_curl", "incline_db_curl", "db_curl", "diamond_push_up", "chin_up"),
         FocusArea.GLUTES to listOf("hip_thrust", "hip_abduction", "glute_kickback", "bulgarian_split_squat", "lunge", "hyperextension", "kb_swing"),
-        FocusArea.LEGS to listOf("leg_press", "seated_leg_curl", "leg_extension", "leg_curl", "goblet_squat", "bulgarian_split_squat", "romanian_deadlift", "air_squat"),
+        FocusArea.LEGS to listOf("leg_press", "seated_leg_curl", "leg_extension", "leg_curl", "goblet_squat", "bulgarian_split_squat", "romanian_deadlift", "hip_adduction", "air_squat"),
         FocusArea.CALVES to listOf("seated_calf_raise", "standing_calf_raise"),
         FocusArea.CORE to listOf("cable_crunch", "machine_crunch", "hanging_leg_raise", "ab_wheel", "side_plank", "plank", "hollow_hold", "crunch"),
     )

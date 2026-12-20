@@ -1,7 +1,4 @@
-- Nou disseny Bento: targetes grafit amb llima i menú flotant, també en clar. L’estil anterior segueix a Ajustos → Aparença.
-- Menjar té pestanya pròpia.
-- A l’entrenament: imatge gran de l’exercici i cada sèrie amb un toc.
-- Enganxa una rutina com a text: toca «Enganxar» al costat de les teves rutines.
-- En canviar per un altre exercici, tria el motiu: sense aquest material o si et molesta una zona.
-- El descans s’ajusta al teu esforç (RPE).
-Les tres últimes, a petició de la comunitat.
+- Ajusta el descans de 15 en 15 segons, a les rutines i durant l'entrenament, o tria una drecera.
+- Exercici nou: adducció de maluc a màquina, per treballar la cara interna de la cuixa.
+- Exercici nou: curl femoral a la politja, per treballar els isquiotibials dret o assegut sense màquina de curl.
+Tot, a petició de la comunitat.

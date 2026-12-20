@@ -45,7 +45,7 @@ object RoutineGenerator {
         "upper" to listOf(
             // Tanto tirón como empuje (salud del hombro)
             listOf("bench_press", "db_bench_press", "machine_chest_press", "push_up"),
-            listOf("barbell_row", "seated_cable_row", "db_row", "t_bar_row", "chin_up", "band_pull_up"),
+            listOf("barbell_row", "seated_cable_row", "db_row", "t_bar_row", "chest_supported_row", "chin_up", "band_pull_up"),
             listOf("overhead_press", "db_shoulder_press", "arnold_press", "pike_push_up"),
             listOf("lat_pulldown", "pull_up", "negative_pull_up", "chin_up"),
             listOf("db_incline_press", "incline_bench_press", "cable_crossover", "db_fly", "dips"),
@@ -57,7 +57,7 @@ object RoutineGenerator {
             listOf("squat", "hack_squat", "leg_press", "front_squat", "goblet_squat", "air_squat"),
             listOf("romanian_deadlift", "deadlift", "hip_thrust", "kb_swing", "hyperextension"),
             listOf("bulgarian_split_squat", "lunge", "shrimp_squat", "pistol_squat"),
-            listOf("leg_curl", "seated_leg_curl", "glute_kickback", "hyperextension"),
+            listOf("leg_curl", "seated_leg_curl", "cable_leg_curl", "glute_kickback", "hyperextension"),
             listOf("leg_extension", "wall_sit"),
             listOf("standing_calf_raise", "seated_calf_raise"),
             listOf("hanging_leg_raise", "plank", "ab_wheel", "hollow_hold", "side_plank"),
@@ -74,7 +74,7 @@ object RoutineGenerator {
             // Remo y jalón primero; la bisagra pesada va en el día de pierna
             listOf("barbell_row", "t_bar_row", "db_row", "pendlay_row", "chin_up"),
             listOf("pull_up", "lat_pulldown", "chin_up", "negative_pull_up", "band_pull_up"),
-            listOf("seated_cable_row", "db_row", "straight_arm_pulldown", "negative_pull_up"),
+            listOf("seated_cable_row", "chest_supported_row", "db_row", "straight_arm_pulldown", "negative_pull_up"),
             listOf("face_pull", "rear_delt_fly", "scapular_pull_up"),
             listOf("barbell_curl", "db_curl", "incline_db_curl", "cable_curl", "preacher_curl"),
             listOf("hammer_curl", "cable_curl", "shrug"),
@@ -85,7 +85,7 @@ object RoutineGenerator {
             listOf("romanian_deadlift", "hip_thrust", "deadlift", "kb_swing", "hyperextension"),
             listOf("leg_press", "bulgarian_split_squat", "lunge", "shrimp_squat", "pistol_squat"),
             listOf("leg_extension", "wall_sit"),
-            listOf("leg_curl", "seated_leg_curl", "glute_kickback", "hyperextension"),
+            listOf("leg_curl", "seated_leg_curl", "cable_leg_curl", "glute_kickback", "hyperextension"),
             listOf("standing_calf_raise", "seated_calf_raise"),
             listOf("hanging_leg_raise", "ab_wheel", "cable_crunch", "machine_crunch", "plank"),
         ),

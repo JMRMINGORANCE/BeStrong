@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #15: cambiar el orden de los ejercicios deslizando y «Hacer ahora». -->
+<resources>
+    <string name="propuesta15_title">Canviar l\'ordre</string>
+    <string name="propuesta15_hint">Llisca un exercici amunt o avall des de la nansa, o mantén-lo premut. Si separes una supersèrie, es desfà.</string>
+    <string name="propuesta15_apply">Desa l\'ordre</string>
+    <string name="propuesta15_do_now">Fes-lo ara</string>
+    <string name="propuesta15_status_now">Ara</string>
+    <string name="propuesta15_status_done">Fet</string>
+    <string name="propuesta15_status_sets">Sèries per fer: %1$d</string>
+    <string name="propuesta15_drag">Arrossega %1$s</string>
+    <string name="propuesta15_busy">Màquina ocupada? Fes un altre exercici abans</string>
+    <string name="propuesta15_long_press_hint">Mantén premut el nom per canviar l\'ordre</string>
+</resources>

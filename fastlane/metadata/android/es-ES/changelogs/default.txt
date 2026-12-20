@@ -1,7 +1,4 @@
-- Nuevo diseño Bento: tarjetas grafito con lima y menú flotante, también en versión clara. El estilo anterior sigue en Ajustes → Apariencia.
-- Comida tiene su propia pestaña.
-- En el entreno, imagen grande del ejercicio y cada serie con un toque.
-- Pega tu rutina como texto: toca «Pegar» junto a tus rutinas.
-- Al cambiar por otro ejercicio, elige el motivo: sin ese material o si te molesta una zona.
-- El descanso se ajusta a tu esfuerzo (RPE).
-Las tres últimas, a petición de la comunidad.
+- Ajusta el descanso de 15 en 15 segundos, en tus rutinas y durante el entreno, o elige un atajo.
+- Nuevo ejercicio: aducción de cadera en máquina, para trabajar la cara interna del muslo.
+- Nuevo ejercicio: curl femoral en polea, para trabajar los isquiotibiales de pie o sentado sin máquina de curl.
+Todo, a petición de la comunidad.

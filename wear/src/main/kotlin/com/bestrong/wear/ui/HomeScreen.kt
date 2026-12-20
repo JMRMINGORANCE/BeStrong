@@ -66,7 +66,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                     Button(
                         onClick = onStart,
                         label = { Text(stringResource(R.string.continue_)) },
-                        secondaryLabel = { Text(w.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        secondaryLabel = { Text(w.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -110,7 +110,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                 items(routines, key = { it.id }) { routine ->
                     Button(
                         onClick = { container.session.startRoutine(routine); onStart() },
-                        label = { Text(routine.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = { Text(routine.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         secondaryLabel = {
                             // Ejercicios y tiempo aproximado (series × 40 s + descansos)
                             val minutes = remember(routine) { (WorkoutEditor.estimatedRemainingSeconds(routine.toWorkout(0)) + 59) / 60 }
@@ -130,7 +130,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                         Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                     ) {
-                        Text(last.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+                        Text(last.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
                         Text(
                             "${formatDuration(last.durationSeconds())} · ${unit.formatVolume(last.totalVolume)}",
                             style = MaterialTheme.typography.labelSmall,
@@ -148,7 +148,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                 EdgeButton(
                     onClick = { container.session.startRoutine(startToday); onStart() },
                     colors = ButtonDefaults.buttonColors(containerColor = Brand, contentColor = MaterialTheme.colorScheme.onPrimary),
-                ) { Text(stringResource(R.string.enf_start), fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
+                ) { EdgeLabel(stringResource(R.string.enf_start), fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
             },
             content = body,
         )
@@ -162,9 +162,11 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
 private fun TodayHero(routine: com.bestrong.core.model.Routine) {
     // Rediseño Bento: «Toca hoy» en el bloque del color de acción, como en el móvil
     val scheme = MaterialTheme.colorScheme
+    // Primer elemento, arriba de una esfera redonda: más estrecho que la pantalla para que las esquinas del bloque
+    // no se corten por el borde (con letra grande del sistema el bloque crece y sube)
     androidx.compose.foundation.layout.Column(
         Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(TOP_ITEM_WIDTH)
             .padding(top = 12.dp, bottom = 4.dp)
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
             .background(scheme.primary)
@@ -188,3 +190,6 @@ private fun TodayHero(routine: com.bestrong.core.model.Routine) {
         )
     }
 }
+
+/** Ancho del bloque «Hoy toca» respecto a la pantalla: cabe entero en la parte de arriba de una esfera redonda. */
+private const val TOP_ITEM_WIDTH = 0.74f

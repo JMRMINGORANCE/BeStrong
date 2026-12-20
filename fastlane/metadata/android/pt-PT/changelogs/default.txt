@@ -1,7 +1,4 @@
-- Novo design Bento: blocos grafite com lima e menu flutuante, também em versão clara. O estilo anterior continua nas Definições.
-- Comida tem separador próprio.
-- No treino: imagem grande do exercício e cada série com um toque.
-- Cola a tua rotina como texto: toca em «Colar» junto às tuas rotinas.
-- Ao trocar de exercício, escolhe o motivo: sem esse material ou uma zona incomoda-te.
-- O descanso ajusta-se ao teu esforço (RPE).
-As três últimas, a pedido da comunidade.
+- Ajusta o descanso de 15 em 15 segundos, nas rotinas e durante o treino, ou escolhe um atalho.
+- Novo exercício: adução da anca na máquina, para trabalhar a parte interna da coxa.
+- Novo exercício: curl femoral na polia, para trabalhar os isquiotibiais de pé ou sentado sem máquina de curl.
+Tudo a pedido da comunidade.

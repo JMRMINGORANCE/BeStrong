@@ -1,7 +1,4 @@
-- Nouveau design Bento : tuiles graphite et citron vert, menu flottant, aussi en version claire. L’ancien style reste dans les réglages.
-- Repas a son propre onglet.
-- Séance : grande image de l’exercice et chaque série en un geste.
-- Colle ta routine sous forme de texte : touche « Coller » à côté de tes routines.
-- Pour remplacer un exercice, choisis la raison : pas ce matériel ou une zone te gêne.
-- Le repos s’adapte à ton effort (RPE).
-Les trois dernières, à la demande de la communauté.
+- Règle le repos par pas de 15 secondes, dans tes routines et pendant la séance, ou choisis un raccourci.
+- Nouvel exercice : adduction de hanche à la machine, pour travailler l'intérieur des cuisses.
+- Nouvel exercice : leg curl à la poulie, pour les ischio-jambiers debout ou assis sans machine à leg curl.
+Le tout, à la demande de la communauté.

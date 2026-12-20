@@ -63,7 +63,8 @@ class TodayTileService : TileService() {
                 Text.Builder(this, routine?.name ?: getString(R.string.tile_today_none))
                     .setTypography(Typography.TYPOGRAPHY_TITLE3)
                     .setColor(argb(0xFFFFFFFF.toInt()))
-                    .setMaxLines(3)
+                    // Dos líneas como máximo: con letra grande, tres empujaban el resto fuera del tile
+                    .setMaxLines(2)
                     .build(),
             )
         routine?.let {
