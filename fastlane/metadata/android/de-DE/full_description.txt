@@ -16,7 +16,7 @@ EINE APP, DIE MIT DIR WÄCHST
 TRAINIEREN
 • Satztabelle mit Gewicht × Wiederholungen, nur Wiederholungen oder Zeit, dazu die Spalte „Vorher“ mit dem letzten Mal.
 • Aufwärm-, normale, Drop- und Sätze bis zum Versagen, RPE, Notizen und Tempo pro Übung.
-• Automatischer Pausentimer nach jedem Satz, länger nach sehr harten Sätzen (RPE), auch bei ausgeschaltetem Bildschirm, mit Vibration oder dezentem Ton.
+• Automatische Pause nach jedem Satz, in 15-s-Schritten einstellbar, länger nach harten Sätzen (RPE), auch bei ausgeschaltetem Bildschirm, mit Vibration oder Ton.
 • Automatisches Aufwärmen und Scheibenrechner (kg oder lb).
 • Supersätze und Zirkel, Fokusmodus, „nächste Übung“ mit Countdown und schneller Übungstausch, wenn dir ein Gerät fehlt oder etwas wehtut.
 • Reihenfolge per Ziehen ändern oder andere Übung vorziehen, wenn das Gerät besetzt ist.
@@ -48,7 +48,7 @@ FALTBARE GERÄTE
 
 DEINE DATEN GEHÖREN DIR
 • Funktioniert offline und ohne Anmeldung.
-• Backups in einen Ordner deiner Wahl sowie CSV-Export und -Import.
+• Backups in einen Ordner deiner Wahl, CSV-Export und -Import.
 • Optional Health Connect: Deine Trainings erscheinen in Samsung Health.
 
 Außerdem: Übungsbibliothek mit Bildern und Technikhinweisen, eigene Übungen, Widget, Erinnerungen, helles oder dunkles Design und Akzentfarbe nach Wahl.

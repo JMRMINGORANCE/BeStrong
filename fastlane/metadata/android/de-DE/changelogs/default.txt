@@ -1,5 +1,4 @@
-- Ändere die Reihenfolge der Übungen während des Trainings: am Griff ziehen oder den Namen gedrückt halten.
-- Gerät besetzt? Tippe auf „Jetzt machen“, um zuerst eine andere Übung zu machen.
-- Neue Übung: Maschinenrudern mit Brustauflage, für den Rücken ohne Belastung des unteren Rückens.
-- Auf der Uhr wird Text bei großer Schrift nicht mehr abgeschnitten.
-Die ersten drei auf Wunsch der Community.
+- Stelle die Pause in 15-Sekunden-Schritten ein, in Routinen und im Training, oder wähle eine Vorgabe.
+- Neue Übung: Hüftadduktion an der Maschine für die Innenseite der Oberschenkel.
+- Neue Übung: Beinbeuger am Kabelzug, für die hintere Oberschenkelmuskulatur im Stehen oder Sitzen ohne Beinbeuger-Maschine.
+Alles auf Wunsch der Community.

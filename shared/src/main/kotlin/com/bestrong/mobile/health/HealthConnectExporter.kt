@@ -272,7 +272,7 @@ private val SEGMENT_TYPES: Map<String, Int> = listOf(
     listOf("lat_pulldown") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LAT_PULL_DOWN,
     listOf("pull_up", "chin_up", "chest_to_bar", "band_pull_up", "negative_pull_up") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_PULL_UP,
     listOf("leg_press") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LEG_PRESS,
-    listOf("leg_curl", "seated_leg_curl") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LEG_CURL,
+    listOf("leg_curl", "seated_leg_curl", "cable_leg_curl") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LEG_CURL,
     listOf("leg_extension") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LEG_EXTENSION,
     listOf("lunge", "bulgarian_split_squat") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LUNGE,
     listOf("lateral_raise", "cable_lateral_raise") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LATERAL_RAISE,

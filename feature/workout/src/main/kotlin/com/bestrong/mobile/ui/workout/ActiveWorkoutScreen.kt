@@ -75,6 +75,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -117,6 +118,8 @@ import com.bestrong.mobile.share.WorkoutShareCard
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.FoldPosture
 import com.bestrong.mobile.ui.components.LocalWeightUnit
+import com.bestrong.mobile.ui.components.REST_PRESETS
+import com.bestrong.mobile.ui.components.RestStepper
 import com.bestrong.mobile.ui.components.RestTimerBar
 import com.bestrong.mobile.ui.components.StatTile
 import com.bestrong.mobile.ui.components.displayName
@@ -1038,23 +1041,28 @@ private fun ExerciseCard(
     }
 
     if (editRest) {
-        val options = listOf(0, 30, 45, 60, 90, 120, 150, 180, 240, 300)
+        var restPick by remember(we.id) { mutableIntStateOf(we.restSeconds) }
         AlertDialog(
             onDismissRequest = { editRest = false },
             title = { Text(stringResource(R.string.rest)) },
             text = {
-                // Opciones excluyentes: TalkBack dice cuál está elegida y «3 de 10»
-                Column(Modifier.selectableGroup()) {
-                    options.forEach { s ->
-                        ListItem(
-                            headlineContent = { Text(if (s == 0) stringResource(R.string.no_rest) else formatDuration(s.toLong())) },
-                            modifier = Modifier.selectable(selected = s == we.restSeconds, role = Role.RadioButton) { vm.setRestSeconds(we.id, s); editRest = false },
-                            trailingContent = { if (s == we.restSeconds) Icon(Icons.Default.Check, null) },
-                        )
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    // Ajuste fino de 15 en 15 s (p. ej. 1:45); los atajos se aplican con un toque
+                    RestStepper(restPick, { restPick = it })
+                    // Opciones excluyentes: TalkBack dice cuál está elegida y «3 de 10»
+                    Column(Modifier.selectableGroup()) {
+                        REST_PRESETS.forEach { s ->
+                            ListItem(
+                                headlineContent = { Text(if (s == 0) stringResource(R.string.no_rest) else formatDuration(s.toLong())) },
+                                modifier = Modifier.selectable(selected = s == restPick, role = Role.RadioButton) { vm.setRestSeconds(we.id, s); editRest = false },
+                                trailingContent = { if (s == restPick) Icon(Icons.Default.Check, null) },
+                            )
+                        }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { editRest = false }) { Text(stringResource(R.string.action_close)) } },
+            confirmButton = { TextButton(onClick = { vm.setRestSeconds(we.id, restPick); editRest = false }) { Text(stringResource(R.string.action_apply)) } },
+            dismissButton = { TextButton(onClick = { editRest = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     if (editTempo) {

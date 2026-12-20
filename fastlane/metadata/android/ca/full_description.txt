@@ -16,7 +16,7 @@ UNA APP QUE CREIX AMB TU
 ENTRENA
 • Sèries amb pes × repeticions, només repeticions o temps, i la columna «Anterior» amb la darrera vegada.
 • Sèries d’escalfament, normals, drop i fins a la fallada, RPE, notes i tempo per exercici.
-• Descans automàtic després de cada sèrie, més llarg si ha estat molt dura (RPE), també amb la pantalla apagada, amb vibració o un so discret.
+• Descans automàtic després de cada sèrie, ajustable de 15 en 15 s i més llarg si ha estat molt dura (RPE), amb la pantalla apagada, vibració o un so discret.
 • Escalfament automàtic i calculadora de discos (kg o lb).
 • Superseries i circuits, mode focus, «següent exercici» amb compte enrere i canvi ràpid d’exercici si no tens el material o et molesta una zona.
 • Canvia l’ordre lliscant o fes un altre exercici abans si la màquina és ocupada.
@@ -48,7 +48,7 @@ PLEGABLES
 
 LES TEVES DADES SÓN TEVES
 • Funciona sense connexió i sense registre.
-• Còpies de seguretat a la carpeta que triïs i exportació i importació en CSV.
+• Còpies de seguretat a la carpeta que triïs i exportació/importació en CSV.
 • Health Connect opcional: els teus entrenaments apareixen a Samsung Health.
 
 I a més: biblioteca d’exercicis amb imatges i instruccions de tècnica, exercicis personalitzats, widget, recordatoris, tema clar o fosc i color d’accent al teu gust.
