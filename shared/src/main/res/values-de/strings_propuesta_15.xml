@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #15: cambiar el orden de los ejercicios deslizando y «Hacer ahora». -->
+<resources>
+    <string name="propuesta15_title">Reihenfolge ändern</string>
+    <string name="propuesta15_hint">Schiebe eine Übung am Griff nach oben oder unten oder halte sie gedrückt. Trennst du einen Supersatz, wird er aufgelöst.</string>
+    <string name="propuesta15_apply">Reihenfolge speichern</string>
+    <string name="propuesta15_do_now">Jetzt machen</string>
+    <string name="propuesta15_status_now">Jetzt</string>
+    <string name="propuesta15_status_done">Erledigt</string>
+    <string name="propuesta15_status_sets">Offene Sätze: %1$d</string>
+    <string name="propuesta15_drag">%1$s ziehen</string>
+    <string name="propuesta15_busy">Gerät besetzt? Mach zuerst eine andere Übung</string>
+    <string name="propuesta15_long_press_hint">Halte den Namen gedrückt, um die Reihenfolge zu ändern</string>
+</resources>

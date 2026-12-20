@@ -16,9 +16,10 @@ UNHA APP QUE MEDRA CONTIGO
 ADESTRA
 • Táboa de series con peso × repeticións, só repeticións ou tempo, e a columna «Anterior» co que fixeches a última vez.
 • Series de quecemento, normais, drop e ao fallo, RPE, notas e tempo por exercicio.
-• Descanso automático ao completar cada serie, máis longo tras unha serie moi dura (RPE), tamén na notificación coa pantalla apagada, con vibración ou un son discreto ao rematar.
+• Descanso automático tras cada serie, axustable de 15 en 15 s e máis longo se foi moi dura (RPE), tamén coa pantalla apagada, con vibración ou un son discreto.
 • Quecemento automático e calculadora de discos (kg ou lb).
 • Superseries e circuítos, modo foco, «seguinte exercicio» con conta atrás e cambio rápido de exercicio se non tes ese material ou che molesta unha zona.
+• Cambia a orde desprazando ou fai outro exercicio antes se a máquina está ocupada.
 
 PROGRAMAS E RUTINAS
 • Programas listos para comezar: Full Body, Push / Pull / Legs, Torso / Perna, 5×5 Forza, Glúteo e perna, Recomposición e máis, ou un plan á medida segundo o teu obxectivo, o teu material (banco, barra Z, soporte, barra de dominadas…) e as zonas que queres coidar ou reforzar, tamén para volver tras un parón.
@@ -40,7 +41,7 @@ RELOXOS WEAR OS
 • Adestra dende o reloxo ou dende o móbil: o adestramento compártese en directo e podes cambiar dun a outro.
 • Pulso en directo e calorías, descanso con vibración e guía de tempo.
 • Completa a serie co botón físico e axusta o peso co bisel ou a coroa.
-• Tiles no reloxo: «Hoxe toca», coa rutina do día e un botón para empezala, e a túa semana, con adestramentos, racha e botón para adestrar. E complicacións para a esfera.
+• Tiles «Hoxe toca» e da túa semana (adestramentos e racha), e complicacións para a esfera.
 
 PREGABLES
 • Pensada para o Galaxy Z Fold: lista e detalle lado a lado, panel lateral no adestramento e modo mesa.

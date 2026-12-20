@@ -1,7 +1,4 @@
-- New Bento design: graphite tiles with lime and a floating menu, also in a light version. The previous style is still in Settings → Appearance.
-- Food has its own tab.
-- Workouts: big exercise image and log each set with one tap.
-- Paste your routine as text: tap "Paste" next to your routines.
-- When you swap an exercise, pick the reason: no equipment for it or an area bothers you.
-- Rest adapts to your effort (RPE).
-The last three were requested by the community.
+- Adjust rest in 15-second steps, in your routines and during workouts, or pick a shortcut.
+- New exercise: machine hip adduction, to train your inner thighs.
+- New exercise: cable leg curl, to train your hamstrings standing or seated without a leg curl machine.
+All requested by the community.

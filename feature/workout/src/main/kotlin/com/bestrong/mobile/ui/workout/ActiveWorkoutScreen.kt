@@ -4,7 +4,7 @@ import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -74,7 +75,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,9 +85,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -98,7 +96,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.bestrong.core.library.ExerciseInfo
@@ -121,6 +118,8 @@ import com.bestrong.mobile.share.WorkoutShareCard
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.FoldPosture
 import com.bestrong.mobile.ui.components.LocalWeightUnit
+import com.bestrong.mobile.ui.components.REST_PRESETS
+import com.bestrong.mobile.ui.components.RestStepper
 import com.bestrong.mobile.ui.components.RestTimerBar
 import com.bestrong.mobile.ui.components.StatTile
 import com.bestrong.mobile.ui.components.displayName
@@ -133,7 +132,6 @@ import com.bestrong.mobile.ui.help.TipCard
 import com.bestrong.mobile.ui.rememberFoldPosture
 import com.bestrong.mobile.ui.theme.enfoque
 import com.bestrong.mobile.ui.theme.statusColors
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
@@ -163,6 +161,8 @@ fun ActiveWorkoutScreen(
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
+    // Propuesta 15: «Cambiar el orden» (desde el menú, la lista, cada ejercicio o «Siguiente ejercicio»)
+    var reordering by rememberSaveable { mutableStateOf(false) }
     var editingNotes by rememberSaveable { mutableStateOf(false) }
     // Modo gimnasio («Enfoque»): una serie a pantalla completa en vez de la tabla (activado de serie)
     var focusMode by rememberSaveable { mutableStateOf(settings.focusByDefault) }
@@ -272,7 +272,7 @@ fun ActiveWorkoutScreen(
     }
 
     val listContent: @Composable (Modifier) -> Unit = { m ->
-        ExerciseList(w, previous, suggestions, vm, onAddExercises, listState, m)
+        ExerciseList(w, previous, suggestions, vm, onAddExercises, { reordering = true }, listState, m)
     }
 
     Scaffold(
@@ -316,6 +316,7 @@ fun ActiveWorkoutScreen(
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.action_rename)) }, onClick = { menu = false; renaming = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.workout_notes)) }, onClick = { menu = false; editingNotes = true })
+                        if (w.exercises.size > 1) DropdownMenuItem(text = { Text(stringResource(R.string.propuesta15_title)) }, onClick = { menu = false; reordering = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.gym_switch_title)) }, onClick = { menu = false; openGyms() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.workout_discard)) }, onClick = { menu = false; confirmDiscard = true })
                     }
@@ -338,7 +339,16 @@ fun ActiveWorkoutScreen(
                         // Antes de cambiar de ejercicio, la tarjeta «Siguiente ejercicio» (propuesta 09) en vez de la barra
                         val nextExercise = nextExerciseAfterRest(w, r).takeIf { settings.nextExerciseCard }
                         if (nextExercise != null) {
-                            NextExercisePanel(w, nextExercise, r, vm, pinnedNotes[w.exercises[nextExercise.first].exercise.id], settings.exerciseBarKg[w.exercises[nextExercise.first].exercise.id], dumbbellTotal)
+                            NextExercisePanel(
+                                w,
+                                nextExercise,
+                                r,
+                                vm,
+                                pinnedNotes[w.exercises[nextExercise.first].exercise.id],
+                                settings.exerciseBarKg[w.exercises[nextExercise.first].exercise.id],
+                                dumbbellTotal,
+                                onReorder = { reordering = true },
+                            )
                         } else {
                             RestTimerBar(r, vm::adjustRest, vm::skipRest, next = nextSetLabel(w, dumbbellTotal).takeIf { _ -> r.workoutId == null || r.workoutId == w.id })
                         }
@@ -452,6 +462,7 @@ fun ActiveWorkoutScreen(
             dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
+    if (reordering) ReorderExercisesSheet(w, { vm.reorderExercises(it) }) { reordering = false }
     if (renaming) {
         var name by rememberSaveable { mutableStateOf(w.name) }
         AlertDialog(
@@ -660,7 +671,7 @@ private val PANEL_IMAGE_HEIGHT = 180.dp
 private const val PANEL_HISTORY_SETS = 6
 
 /** Colores para distinguir superseries (A, B, C…). */
-private val supersetColors = listOf(Color(0xFF7C4DFF), Color(0xFF00BFA5), Color(0xFFFFAB00), Color(0xFFFF4081))
+internal val supersetColors = listOf(Color(0xFF7C4DFF), Color(0xFF00BFA5), Color(0xFFFFAB00), Color(0xFFFF4081))
 
 @Composable
 private fun ExerciseList(
@@ -669,6 +680,7 @@ private fun ExerciseList(
     suggestions: Map<String, ProgressionSuggestion>,
     vm: ActiveWorkoutViewModel,
     onAddExercises: () -> Unit,
+    onReorder: () -> Unit,
     listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
@@ -700,13 +712,22 @@ private fun ExerciseList(
             val folded = we.supersetId == null && we.sets.isNotEmpty() && we.sets.all { it.completed } && we.id != lastDoneId && we.id !in reopened
             // Al saltar, mover o plegar, la tarjeta se desliza a su sitio en vez de aparecer de golpe (no se pierde de vista)
             androidx.compose.foundation.layout.Box(Modifier.animateItem()) {
-                if (folded) DoneExerciseRow(we) { reopened = reopened + we.id } else ExerciseItem(w, we, index, groupIndex, previous, suggestions, vm, current = we.id == currentId)
+                if (folded) DoneExerciseRow(we) { reopened = reopened + we.id } else ExerciseItem(w, we, index, groupIndex, previous, suggestions, vm, current = we.id == currentId, onReorder = onReorder)
             }
         }
         item {
             Button(onClick = onAddExercises, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Icon(Icons.Default.Add, null)
                 Text(stringResource(R.string.add_exercises), Modifier.padding(start = 8.dp))
+            }
+        }
+        // Propuesta 15: reordenar deslizando, en una hoja con todos los ejercicios del mismo tamaño
+        if (w.exercises.size > 1) {
+            item {
+                androidx.compose.material3.OutlinedButton(onClick = onReorder, modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                    Icon(Icons.Default.SwapVert, null)
+                    Text(stringResource(R.string.propuesta15_title), Modifier.padding(start = 8.dp))
+                }
             }
         }
         item { TipCard(SWIPE_TIP_ID, R.string.tip_swipe, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) }
@@ -723,6 +744,7 @@ private fun ExerciseItem(
     suggestions: Map<String, ProgressionSuggestion>,
     vm: ActiveWorkoutViewModel,
     current: Boolean,
+    onReorder: () -> Unit,
 ) {
     ExerciseCard(
         we = we,
@@ -736,6 +758,9 @@ private fun ExerciseItem(
         nextInSuperset = w.exercises.getOrNull(index + 1)?.supersetId?.let { it == we.supersetId } == true,
         vm = vm,
         current = current,
+        onReorder = onReorder,
+        // «Hacer ahora» solo si pasaría delante del que toca
+        canDoNow = WorkoutEditor.doNowTarget(w, we.id) != null,
     )
 }
 
@@ -752,6 +777,8 @@ private fun ExerciseCard(
     nextInSuperset: Boolean,
     vm: ActiveWorkoutViewModel,
     current: Boolean = false,
+    onReorder: () -> Unit = {},
+    canDoNow: Boolean = false,
 ) {
     val unit = LocalWeightUnit.current
     var menu by remember { mutableStateOf(false) }
@@ -776,20 +803,16 @@ private fun ExerciseCard(
     var showInfo by remember { mutableStateOf(false) }
     var showPlates by remember { mutableStateOf(false) }
     val recordVideo = rememberSetVideoRecorder(we)
-    // Arrastrar para reordenar: pulsación larga en el nombre y mover arriba/abajo
-    var dragY by remember { mutableFloatStateOf(0f) }
-    var cardHeight by remember { mutableIntStateOf(1) }
-    val dragHint = stringResource(R.string.drag_to_reorder)
+    // Propuesta 15: mantener pulsado el nombre abre «Cambiar el orden», donde se arrastra cómodo (todas las filas
+    // del mismo alto). Antes se arrastraba la tarjeta entera, que con la imagen grande saltaba de más o de menos
+    val dragHint = stringResource(R.string.propuesta15_long_press_hint)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
 
     // Cada ejercicio en su bloque redondeado (las superseries, juntas y con su barra de color)
     Row(
         Modifier.fillMaxWidth()
-            // El alto incluye el margen: arrastrar N tarjetas mueve N puestos
-            .onSizeChanged { cardHeight = it.height.coerceAtLeast(1) }
             .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = if (nextInSuperset) 0.dp else 6.dp)
             .height(IntrinsicSize.Min)
-            .graphicsLayer { translationY = dragY }
-            .zIndex(if (dragY != 0f) 1f else 0f)
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainer),
     ) {
@@ -814,19 +837,14 @@ private fun ExerciseCard(
                         fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier
                             .semantics { heading(); stateDescription = dragHint }
-                            .pointerInput(index, count) {
-                                detectDragGesturesAfterLongPress(
-                                    onDrag = { change, amount ->
-                                        change.consume()
-                                        dragY += amount.y
+                            .pointerInput(count) {
+                                detectTapGestures(
+                                    onLongPress = {
+                                        if (count > 1) {
+                                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                            onReorder()
+                                        }
                                     },
-                                    onDragEnd = {
-                                        val steps = (dragY / cardHeight).roundToInt()
-                                        val target = (index + steps).coerceIn(0, count - 1)
-                                        dragY = 0f
-                                        if (target != index) vm.moveExercise(index, target)
-                                    },
-                                    onDragCancel = { dragY = 0f },
                                 )
                             },
                     )
@@ -843,6 +861,9 @@ private fun ExerciseCard(
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.exercise_options, we.exercise.displayName())) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        // Propuesta 15: lo primero, por si la máquina del que toca está ocupada
+                        if (canDoNow) DropdownMenuItem(text = { Text(stringResource(R.string.propuesta15_do_now)) }, onClick = { menu = false; vm.doNow(we.id) })
+                        if (count > 1) DropdownMenuItem(text = { Text(stringResource(R.string.propuesta15_title)) }, onClick = { menu = false; onReorder() })
                         if (we.exercise.tracking == TrackingType.WEIGHT_REPS) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.add_warmup)) }, onClick = { menu = false; vm.addWarmup(we.id) })
                             DropdownMenuItem(text = { Text(stringResource(R.string.plates_title)) }, onClick = { menu = false; showPlates = true })
@@ -1020,23 +1041,28 @@ private fun ExerciseCard(
     }
 
     if (editRest) {
-        val options = listOf(0, 30, 45, 60, 90, 120, 150, 180, 240, 300)
+        var restPick by remember(we.id) { mutableIntStateOf(we.restSeconds) }
         AlertDialog(
             onDismissRequest = { editRest = false },
             title = { Text(stringResource(R.string.rest)) },
             text = {
-                // Opciones excluyentes: TalkBack dice cuál está elegida y «3 de 10»
-                Column(Modifier.selectableGroup()) {
-                    options.forEach { s ->
-                        ListItem(
-                            headlineContent = { Text(if (s == 0) stringResource(R.string.no_rest) else formatDuration(s.toLong())) },
-                            modifier = Modifier.selectable(selected = s == we.restSeconds, role = Role.RadioButton) { vm.setRestSeconds(we.id, s); editRest = false },
-                            trailingContent = { if (s == we.restSeconds) Icon(Icons.Default.Check, null) },
-                        )
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    // Ajuste fino de 15 en 15 s (p. ej. 1:45); los atajos se aplican con un toque
+                    RestStepper(restPick, { restPick = it })
+                    // Opciones excluyentes: TalkBack dice cuál está elegida y «3 de 10»
+                    Column(Modifier.selectableGroup()) {
+                        REST_PRESETS.forEach { s ->
+                            ListItem(
+                                headlineContent = { Text(if (s == 0) stringResource(R.string.no_rest) else formatDuration(s.toLong())) },
+                                modifier = Modifier.selectable(selected = s == restPick, role = Role.RadioButton) { vm.setRestSeconds(we.id, s); editRest = false },
+                                trailingContent = { if (s == restPick) Icon(Icons.Default.Check, null) },
+                            )
+                        }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { editRest = false }) { Text(stringResource(R.string.action_close)) } },
+            confirmButton = { TextButton(onClick = { vm.setRestSeconds(we.id, restPick); editRest = false }) { Text(stringResource(R.string.action_apply)) } },
+            dismissButton = { TextButton(onClick = { editRest = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     if (editTempo) {

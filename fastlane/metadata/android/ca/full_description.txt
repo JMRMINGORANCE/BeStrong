@@ -16,9 +16,10 @@ UNA APP QUE CREIX AMB TU
 ENTRENA
 • Sèries amb pes × repeticions, només repeticions o temps, i la columna «Anterior» amb la darrera vegada.
 • Sèries d’escalfament, normals, drop i fins a la fallada, RPE, notes i tempo per exercici.
-• Descans automàtic en completar cada sèrie, més llarg després d’una sèrie molt dura (RPE), també a la notificació amb la pantalla apagada, amb vibració o un so discret en acabar.
+• Descans automàtic després de cada sèrie, ajustable de 15 en 15 s i més llarg si ha estat molt dura (RPE), amb la pantalla apagada, vibració o un so discret.
 • Escalfament automàtic i calculadora de discos (kg o lb).
 • Superseries i circuits, mode focus, «següent exercici» amb compte enrere i canvi ràpid d’exercici si no tens el material o et molesta una zona.
+• Canvia l’ordre lliscant o fes un altre exercici abans si la màquina és ocupada.
 
 PROGRAMES I RUTINES
 • Programes a punt per començar: Full Body, Push / Pull / Legs, Tors / Cama, 5×5 Força, Glutis i cama, Recomposició i més, o un pla a mida segons el teu objectiu, el teu material (banc, barra Z, suport, barra de dominades…) i les zones que vols cuidar o reforçar, també per tornar després d’una aturada.
@@ -40,14 +41,14 @@ RELLOTGES WEAR OS
 • Entrena des del rellotge o des del mòbil: l’entrenament es comparteix en directe i pots canviar d’un a l’altre.
 • Pols en directe i calories, descans amb vibració i guia de tempo.
 • Completa la sèrie amb el botó físic i ajusta el pes amb el bisell o la corona.
-• Tiles al rellotge: «Avui toca», amb la rutina del dia a punt per començar, i la teva setmana, amb entrenaments i ratxa. I complicacions per a l’esfera.
+• Tiles «Avui toca» i de la teva setmana (entrenaments i ratxa), i complicacions per a l’esfera.
 
 PLEGABLES
 • Pensada per al Galaxy Z Fold: llista i detall de costat, panell lateral a l’entrenament i mode taula.
 
 LES TEVES DADES SÓN TEVES
 • Funciona sense connexió i sense registre.
-• Còpies de seguretat a la carpeta que triïs i exportació i importació en CSV.
+• Còpies de seguretat a la carpeta que triïs i exportació/importació en CSV.
 • Health Connect opcional: els teus entrenaments apareixen a Samsung Health.
 
 I a més: biblioteca d’exercicis amb imatges i instruccions de tècnica, exercicis personalitzats, widget, recordatoris, tema clar o fosc i color d’accent al teu gust.

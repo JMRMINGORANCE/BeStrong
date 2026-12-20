@@ -46,7 +46,7 @@ fun AmbientWorkoutScreen(session: WorkoutSession) {
     val factor = we?.let { settings.weightFactor(it.exercise) } ?: 1
     Box(Modifier.fillMaxSize().background(Color.Black).padding(24.dp).burnInShift(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(w.name, color = Color.Gray, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(w.name, color = Color.Gray, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             we?.let { Text(it.exercise.displayName(), color = Color.White, fontSize = 16.sp, maxLines = 2, textAlign = TextAlign.Center) }
             set?.let {
                 Text(
@@ -57,7 +57,7 @@ fun AmbientWorkoutScreen(session: WorkoutSession) {
                         setText(it, tracking, unit, stringResource(R.string.unit_reps), factor)
                     },
                     color = Color.White,
-                    fontSize = 26.sp,
+                    fontSize = fixedSp(26f),
                     fontWeight = FontWeight.Light,
                 )
             }
@@ -74,7 +74,7 @@ fun AmbientWorkoutScreen(session: WorkoutSession) {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val pattern = android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), if (android.text.format.DateFormat.is24HourFormat(context)) "Hm" else "hm")
                 val end = DateTimeFormatter.ofPattern(pattern).format(Instant.ofEpochMilli(r.endsAtEpochMs).atZone(ZoneId.systemDefault()))
-                Text(stringResource(R.string.rest_until, end), color = Color.Gray, fontSize = 13.sp, maxLines = 1)
+                Text(stringResource(R.string.rest_until, end), color = Color.Gray, fontSize = 13.sp, maxLines = 2, textAlign = TextAlign.Center)
             }
         }
     }
@@ -99,7 +99,7 @@ fun AmbientCardioScreen(cardio: com.bestrong.wear.session.CardioSession) {
     Box(Modifier.fillMaxSize().background(Color.Black).padding(24.dp).burnInShift(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(cardioLabel(s.type), color = Color.Gray, fontSize = 13.sp)
-            Text("%.2f km".format(s.distanceM / 1000), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Light)
+            Text("%.2f km".format(s.distanceM / 1000), color = Color.White, fontSize = fixedSp(26f), fontWeight = FontWeight.Light)
             Text("♥ ${s.heartRate ?: "--"}", color = Color.Gray, fontSize = 13.sp)
         }
     }

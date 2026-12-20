@@ -16,9 +16,10 @@ EINE APP, DIE MIT DIR WÄCHST
 TRAINIEREN
 • Satztabelle mit Gewicht × Wiederholungen, nur Wiederholungen oder Zeit, dazu die Spalte „Vorher“ mit dem letzten Mal.
 • Aufwärm-, normale, Drop- und Sätze bis zum Versagen, RPE, Notizen und Tempo pro Übung.
-• Automatischer Pausentimer nach jedem Satz, länger nach einem sehr harten Satz (RPE), auch in der Benachrichtigung bei ausgeschaltetem Bildschirm, mit Vibration oder dezentem Ton am Ende.
+• Automatische Pause nach jedem Satz, in 15-s-Schritten einstellbar, länger nach harten Sätzen (RPE), auch bei ausgeschaltetem Bildschirm, mit Vibration oder Ton.
 • Automatisches Aufwärmen und Scheibenrechner (kg oder lb).
 • Supersätze und Zirkel, Fokusmodus, „nächste Übung“ mit Countdown und schneller Übungstausch, wenn dir ein Gerät fehlt oder etwas wehtut.
+• Reihenfolge per Ziehen ändern oder andere Übung vorziehen, wenn das Gerät besetzt ist.
 
 PROGRAMME UND ROUTINEN
 • Startklare Programme: Full Body, Push / Pull / Legs, Oberkörper / Unterkörper, 5×5 Kraft, Po und Beine, Rekomposition und mehr, oder ein eigener Plan nach deinem Ziel, deiner Ausrüstung (Bank, SZ-Stange, Ständer, Klimmzugstange…) und den Bereichen, die du schonen oder stärken willst, auch für den Wiedereinstieg nach einer Pause.
@@ -40,14 +41,14 @@ WEAR-OS-UHREN
 • Trainiere mit der Uhr oder dem Handy: Das Training wird live geteilt und du kannst jederzeit wechseln.
 • Live-Puls und Kalorien, Pause mit Vibration und Tempo-Führung.
 • Schließe den Satz mit der Taste ab und stelle das Gewicht mit Lünette oder Krone ein.
-• Kacheln (Tiles): „Heute“ mit der Routine des Tages zum Starten und deine Woche mit Trainings und Serie. Dazu Komplikationen fürs Zifferblatt.
+• Kacheln „Heute“ und „Deine Woche“ (Trainings und Serie) sowie Komplikationen fürs Zifferblatt.
 
 FALTBARE GERÄTE
 • Gemacht für das Galaxy Z Fold: Liste und Detail nebeneinander, Seitenleiste im Training und Tischmodus.
 
 DEINE DATEN GEHÖREN DIR
 • Funktioniert offline und ohne Anmeldung.
-• Backups in einen Ordner deiner Wahl sowie CSV-Export und -Import.
+• Backups in einen Ordner deiner Wahl, CSV-Export und -Import.
 • Optional Health Connect: Deine Trainings erscheinen in Samsung Health.
 
 Außerdem: Übungsbibliothek mit Bildern und Technikhinweisen, eigene Übungen, Widget, Erinnerungen, helles oder dunkles Design und Akzentfarbe nach Wahl.

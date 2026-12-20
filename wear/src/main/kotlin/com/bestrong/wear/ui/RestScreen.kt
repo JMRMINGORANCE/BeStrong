@@ -3,7 +3,7 @@ package com.bestrong.wear.ui
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.MaterialTheme
@@ -92,11 +91,12 @@ fun RestScreen(session: WorkoutSession) {
                 NextExerciseContent(transition.first, transition.second, remaining, settings, session)
                 return@Box
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            // Dentro del anillo; con letra grande del sistema se desplaza con el dedo en vez de cortarse
+            AdaptiveScreenColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 22.dp), spacing = 2.dp) {
                 Text(stringResource(R.string.rest).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(formatDuration(remaining), style = FigureStyle, fontSize = 44.sp)
+                Text(formatDuration(remaining), style = FigureStyle, fontSize = fixedSp(44f), maxLines = 1)
                 val zone = session.heartRateZone(metrics.heartRate)
-                Text("♥ ${metrics.heartRate ?: "--"}" + if (zone > 0) " · " + stringResource(R.string.hr_zone, zone) else "", color = HeartRed, style = MaterialTheme.typography.labelSmall)
+                Text("♥ ${metrics.heartRate ?: "--"}" + if (zone > 0) " · " + stringResource(R.string.hr_zone, zone) else "", color = HeartRed, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 // Una sola línea de aviso (el récord manda): con las dos, los botones se iban contra el anillo
                 // Si no hay otro aviso: la serie recién hecha frente a la de la última vez («▲ Última vez: 80×7»)
                 when {
@@ -106,9 +106,9 @@ fun RestScreen(session: WorkoutSession) {
                 }
                 next?.let { (we, s) -> NextLine(we, s, settings) }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { session.adjustRest(-15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_minus))) { Text("-15") }
+                    TextButton(onClick = { session.adjustRest(-15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_minus))) { Text("-15", fontSize = fixedSp(15f), maxLines = 1) }
                     TextButton(onClick = session::stopRest, colors = TextButtonDefaults.filledTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_skip_rest))) { Text("⏭") }
-                    TextButton(onClick = { session.adjustRest(15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_plus))) { Text("+15") }
+                    TextButton(onClick = { session.adjustRest(15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_plus))) { Text("+15", fontSize = fixedSp(15f), maxLines = 1) }
                 }
             }
         }
@@ -142,15 +142,15 @@ private fun NextLine(we: WorkoutExercise, set: WorkoutSet, settings: SharedSetti
     Text(
         stringResource(R.string.enf_next, what),
         style = KickerStyle,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 28.dp),
+        modifier = Modifier.padding(horizontal = 8.dp),
     )
     if (loadsBar(we.exercise, set)) {
         val load = PlateCalculator.calculate(unit.fromKg(set.weightKg), unit, unit.fromKg(settings.barKgFor(we.exercise.id)))
         if (load.perSide.isNotEmpty()) {
-            Text(load.perSide.joinToString(" + ") { formatWeight(it) }, style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(load.perSide.joinToString(" + ") { formatWeight(it) }, style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, textAlign = TextAlign.Center)
         }
     }
 }
@@ -182,11 +182,7 @@ internal fun nextExerciseTransition(w: Workout): Pair<WorkoutExercise, WorkoutSe
 @Composable
 private fun NextExerciseContent(we: WorkoutExercise, set: WorkoutSet, remaining: Long, settings: SharedSettings, session: WorkoutSession) {
     val unit = LocalWeightUnit.current
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(1.dp),
-        modifier = Modifier.padding(horizontal = 22.dp),
-    ) {
+    AdaptiveScreenColumn(contentPadding = PaddingValues(horizontal = 22.dp, vertical = 22.dp), spacing = 1.dp) {
         Text(stringResource(R.string.next_exercise_title).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             we.exercise.displayName(),
@@ -208,18 +204,19 @@ private fun NextExerciseContent(we: WorkoutExercise, set: WorkoutSet, remaining:
                     stringResource(R.string.next_exercise_plates, load.perSide.joinToString(" + ") { formatWeight(it) }),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
         settings.pinnedNotes[we.exercise.id]?.takeIf { it.isNotBlank() }?.let { note ->
-            Text(note, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(note, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
-        Text(formatDuration(remaining), style = FigureStyle, fontSize = 28.sp)
+        Text(formatDuration(remaining), style = FigureStyle, fontSize = fixedSp(28f), maxLines = 1)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = { session.adjustRest(-15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_minus))) { Text("-15") }
+            TextButton(onClick = { session.adjustRest(-15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_minus))) { Text("-15", fontSize = fixedSp(15f), maxLines = 1) }
             TextButton(onClick = session::stopRest, colors = TextButtonDefaults.filledTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.next_exercise_start))) { Text("▶") }
-            TextButton(onClick = { session.adjustRest(15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_plus))) { Text("+15") }
+            TextButton(onClick = { session.adjustRest(15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_plus))) { Text("+15", fontSize = fixedSp(15f), maxLines = 1) }
         }
     }
 }

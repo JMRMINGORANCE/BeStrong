@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #15: cambiar el orden de los ejercicios deslizando y «Hacer ahora». -->
+<resources>
+    <string name="propuesta15_title">Mudar a ordem</string>
+    <string name="propuesta15_hint">Desliza um exercício para cima ou para baixo a partir da pega, ou mantém-no premido. Se separares uma supersérie, ela é desfeita.</string>
+    <string name="propuesta15_apply">Guardar ordem</string>
+    <string name="propuesta15_do_now">Fazer agora</string>
+    <string name="propuesta15_status_now">Agora</string>
+    <string name="propuesta15_status_done">Feito</string>
+    <string name="propuesta15_status_sets">Séries por fazer: %1$d</string>
+    <string name="propuesta15_drag">Arrastar %1$s</string>
+    <string name="propuesta15_busy">Máquina ocupada? Faz outro exercício antes</string>
+    <string name="propuesta15_long_press_hint">Mantém o nome premido para mudar a ordem</string>
+</resources>

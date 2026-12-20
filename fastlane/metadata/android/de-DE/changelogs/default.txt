@@ -1,7 +1,4 @@
-- Neues Bento-Design: Graphit-Kacheln mit Limette und schwebendes Menü, auch in Hell. Der alte Stil bleibt in den Einstellungen.
-- Essen hat einen eigenen Tab.
-- Training: großes Übungsbild und jeder Satz mit einem Tipp.
-- Füge deine Routine als Text ein: Tippe neben deinen Routinen auf „Einfügen“.
-- Beim Übung tauschen wählst du den Grund: Equipment fehlt oder eine Stelle schmerzt.
-- Die Pause passt sich deiner Anstrengung (RPE) an.
-Die letzten drei auf Wunsch der Community.
+- Stelle die Pause in 15-Sekunden-Schritten ein, in Routinen und im Training, oder wähle eine Vorgabe.
+- Neue Übung: Hüftadduktion an der Maschine für die Innenseite der Oberschenkel.
+- Neue Übung: Beinbeuger am Kabelzug, für die hintere Oberschenkelmuskulatur im Stehen oder Sitzen ohne Beinbeuger-Maschine.
+Alles auf Wunsch der Community.
