@@ -1,4 +1,3 @@
-- Stelle die Pause in 15-Sekunden-Schritten ein, in Routinen und im Training, oder wähle eine Vorgabe.
-- Neue Übung: Hüftadduktion an der Maschine für die Innenseite der Oberschenkel.
-- Neue Übung: Beinbeuger am Kabelzug, für die hintere Oberschenkelmuskulatur im Stehen oder Sitzen ohne Beinbeuger-Maschine.
-Alles auf Wunsch der Community.
+- Auf der Uhr passen Satz, Pause und Cardio jetzt vollständig auf jedes runde Display, auch mit der größten Schrift.
+- Auf der Uhr liegen das Menü und die nächste Übung jetzt links und rechts vom Gewicht, gut erreichbar.
+- Auf Wunsch der Community: Pause in 15-Sekunden-Schritten einstellbar und zwei neue Übungen, Hüftadduktion an der Maschine und Beinbeuger am Kabelzug.

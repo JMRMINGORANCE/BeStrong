@@ -44,10 +44,10 @@ fun AmbientWorkoutScreen(session: WorkoutSession) {
     val set = we?.sets?.firstOrNull { !it.completed }
     val tracking = we?.exercise?.tracking ?: com.bestrong.core.model.TrackingType.WEIGHT_REPS
     val factor = we?.let { settings.weightFactor(it.exercise) } ?: 1
-    Box(Modifier.fillMaxSize().background(Color.Black).padding(24.dp).burnInShift(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Box(Modifier.fillMaxSize().background(Color.Black).burnInShift(), contentAlignment = Alignment.Center) {
+        RoundScreenColumn(top = 14.dp, bottom = 14.dp, edgeMargin = 8.dp, spacing = if (compactScreen) 1.dp else 4.dp) {
             Text(w.name, color = Color.Gray, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            we?.let { Text(it.exercise.displayName(), color = Color.White, fontSize = 16.sp, maxLines = 2, textAlign = TextAlign.Center) }
+            we?.let { Text(it.exercise.displayName(), color = Color.White, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
             set?.let {
                 Text(
                     // Como en la pantalla normal: segundos, minutos o metros según el ejercicio (no «0 kg × 0»)

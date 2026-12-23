@@ -28,12 +28,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SwitchButton
@@ -66,7 +64,7 @@ fun ExerciseInfoScreen(session: WorkoutSession) {
 
     ScreenScaffold(scrollState = listState) { contentPadding ->
         ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
-            item { ListHeader { Text(we.exercise.displayName(), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) } }
+            item { ScreenTitle(we.exercise.displayName()) }
             item {
                 val text = if (previous.isEmpty()) {
                     stringResource(R.string.info_first_time)
@@ -93,7 +91,7 @@ fun ExerciseInfoScreen(session: WorkoutSession) {
             // Últimos 3 pesos como accesos rápidos para la serie actual
             val recent = session.recentWeights(we.exercise.id)
             if (recent.isNotEmpty() && set != null) {
-                item { ListHeader { Text(stringResource(R.string.quick_weights)) } }
+                item { ScreenTitle(stringResource(R.string.quick_weights)) }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         recent.forEach { kg ->

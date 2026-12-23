@@ -89,7 +89,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                item { ListHeader { Text(stringResource(R.string.routines)) } }
+                item { ScreenTitle(stringResource(R.string.routines)) }
                 if (routines.isEmpty()) {
                     item {
                         Text(
@@ -123,7 +123,7 @@ fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Un
                 }
             }
             history.firstOrNull()?.let { last ->
-                item { ListHeader { Text(stringResource(R.string.last)) } }
+                item { ScreenTitle(stringResource(R.string.last)) }
                 item {
                     // Solo información: texto normal (un botón desactivado se ve apagado y TalkBack dice «desactivado»)
                     androidx.compose.foundation.layout.Column(

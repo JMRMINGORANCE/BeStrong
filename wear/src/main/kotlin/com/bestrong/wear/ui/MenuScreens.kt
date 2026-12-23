@@ -72,17 +72,18 @@ fun MenuScreen(
         },
     ) { contentPadding ->
         ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
-            item { ListHeader { Text(w.name, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) } }
+            item { ScreenTitle(w.name) }
             item {
                 Text(
                     pluralStringResource(R.plurals.sets_volume, w.completedSetCount, w.completedSetCount, unit.formatVolume(w.totalVolume)),
                     style = MaterialTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 10.dp),
                 )
             }
             // Lo que queda (con el descanso en marcha) y a qué hora se acabaría
             item { RemainingEta(session, w) }
-            item { ListHeader { Text(stringResource(R.string.exercises)) } }
+            item { ScreenTitle(stringResource(R.string.exercises)) }
             itemsIndexed(w.exercises, key = { _, we -> we.id }) { i, we ->
                 val done = we.sets.count { it.completed }
                 Button(
@@ -203,7 +204,7 @@ private fun RemainingEta(session: WorkoutSession, w: Workout) {
     val pattern = android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), if (android.text.format.DateFormat.is24HourFormat(context)) "Hm" else "hm")
     val ends = java.time.format.DateTimeFormatter.ofPattern(pattern)
         .format(java.time.Instant.ofEpochMilli(now + remaining * 1000L).atZone(java.time.ZoneId.systemDefault()))
-    Text(stringResource(R.string.remaining_eta, (remaining + 59) / 60, ends), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+    Text(stringResource(R.string.remaining_eta, (remaining + 59) / 60, ends), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 10.dp))
 }
 
 /** Selector de ejercicios en el reloj: recientes primero, luego por grupo muscular. */
@@ -228,12 +229,12 @@ fun ExercisePickerScreen(container: WearContainer, onPick: (Exercise) -> Unit) {
             val m = muscle
             if (m == null) {
                 if (recent.isNotEmpty()) {
-                    item { ListHeader { Text(stringResource(R.string.recent)) } }
+                    item { ScreenTitle(stringResource(R.string.recent)) }
                     items(recent, key = { "r-" + it.id }) { ex ->
                         Button(onClick = { onPick(ex) }, label = { Text(ex.displayName(), maxLines = 2) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
                     }
                 }
-                item { ListHeader { Text(stringResource(R.string.muscle_group)) } }
+                item { ScreenTitle(stringResource(R.string.muscle_group)) }
                 items(MuscleGroup.entries.filter { g -> known.any { it.primaryMuscle == g } }, key = { it.name }) { g ->
                     Button(onClick = { muscle = g }, label = { Text(g.label()) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
                 }
@@ -312,7 +313,7 @@ fun SummaryScreen(session: WorkoutSession, onDone: () -> Unit) {
                 com.bestrong.core.util.ComparisonKind.of(w.exercises.firstOrNull { it.exercise.id == c.exerciseId }?.exercise?.tracking)
             val shown = s.comparisons.filter { kindOf(it) != com.bestrong.core.util.ComparisonKind.NONE }
             if (shown.isNotEmpty()) {
-                item { ListHeader { Text(stringResource(R.string.vs_last)) } }
+                item { ScreenTitle(stringResource(R.string.vs_last)) }
                 items(shown.take(5)) { c ->
                     val name = ExerciseLibrary.byId(c.exerciseId)?.displayName() ?: c.exerciseName
                     // Según el ejercicio: volumen con peso, reps sin peso, tiempo en los de tiempo
@@ -343,7 +344,7 @@ fun SummaryScreen(session: WorkoutSession, onDone: () -> Unit) {
             }
             // «La próxima vez»: el peso que toca subir (o mantener) en cada ejercicio
             if (s.nextTime.isNotEmpty()) {
-                item { ListHeader { Text(stringResource(R.string.next_time_title)) } }
+                item { ScreenTitle(stringResource(R.string.next_time_title)) }
                 items(s.nextTime.take(5)) { n ->
                     val name = ExerciseLibrary.byId(n.exerciseId)?.displayName() ?: n.exerciseName
                     val arrow = when {

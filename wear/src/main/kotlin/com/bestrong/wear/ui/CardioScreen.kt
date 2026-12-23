@@ -3,9 +3,8 @@ package com.bestrong.wear.ui
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
@@ -24,7 +22,6 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
-import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
@@ -57,7 +54,7 @@ fun CardioScreen(cardio: CardioSession, onDone: () -> Unit) {
             val listState = rememberScalingLazyListState()
             ScreenScaffold(scrollState = listState, edgeButton = { EdgeButton(onClick = { cardio.dismissFinished(); onDone() }) { EdgeLabel(stringResource(R.string.done)) } }) { padding ->
                 ScalingLazyColumn(state = listState, contentPadding = padding, modifier = Modifier.fillMaxWidth()) {
-                    item { ListHeader { Text(f.name, color = Brand) } }
+                    item { ScreenTitle(f.name, color = Brand) }
                     item {
                         Text(
                             stringResource(R.string.cardio_saved, "%.2f".format((set?.distanceM ?: 0.0) / 1000), formatDuration(f.durationSeconds())),
@@ -73,7 +70,7 @@ fun CardioScreen(cardio: CardioSession, onDone: () -> Unit) {
             val listState = rememberScalingLazyListState()
             ScreenScaffold(scrollState = listState) { padding ->
                 ScalingLazyColumn(state = listState, contentPadding = padding, modifier = Modifier.fillMaxWidth()) {
-                    item { ListHeader { Text(stringResource(R.string.cardio)) } }
+                    item { ScreenTitle(stringResource(R.string.cardio)) }
                     if (noSensors) {
                         item { Text(stringResource(R.string.cardio_needs_sensors), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
                     }
@@ -100,9 +97,11 @@ fun CardioScreen(cardio: CardioSession, onDone: () -> Unit) {
         }
         else -> {
             val now = rememberVisibleNow(1_000)
-            ScreenScaffold {
-                // Centrada si cabe; con letra grande del sistema se desplaza con el dedo
-                AdaptiveScreenColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 56.dp), spacing = 2.dp) {
+            val scroll = rememberScrollState()
+            // Con letra grande o en esferas pequeñas la hora deja su sitio a los datos de la carrera
+            val hideTime = compactScreen
+            ScreenScaffold(scrollState = scroll, timeText = timeUnless(hideTime)) {
+                RoundScreenColumn(scroll = scroll, top = topSpace(hideTime), bottom = edgeSpace) {
                     Text(cardioLabel(s.type), color = Brand, style = MaterialTheme.typography.labelMedium)
                     Text(formatDuration((now - s.startedAtEpochMs) / 1000), fontSize = fixedSp(30f), fontWeight = FontWeight.Bold, maxLines = 1)
                     Text(stringResource(R.string.cardio_distance, "%.2f".format(s.distanceM / 1000)), style = MaterialTheme.typography.titleMedium)
@@ -115,7 +114,7 @@ fun CardioScreen(cardio: CardioSession, onDone: () -> Unit) {
                     Text("♥ ${s.heartRate ?: "--"}", color = HeartRed, style = MaterialTheme.typography.labelMedium)
                     if (noGps) Text(stringResource(R.string.cardio_no_gps), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 }
-                EdgeButton(onClick = cardio::finish, modifier = Modifier.align(Alignment.BottomCenter)) { EdgeLabel(stringResource(R.string.finish)) }
+                EdgeButton(onClick = cardio::finish, buttonSize = edgeSize, modifier = Modifier.align(Alignment.BottomCenter)) { EdgeLabel(stringResource(R.string.finish)) }
             }
         }
     }

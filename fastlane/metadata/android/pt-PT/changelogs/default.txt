@@ -1,4 +1,3 @@
-- Ajusta o descanso de 15 em 15 segundos, nas rotinas e durante o treino, ou escolhe um atalho.
-- Novo exercício: adução da anca na máquina, para trabalhar a parte interna da coxa.
-- Novo exercício: curl femoral na polia, para trabalhar os isquiotibiais de pé ou sentado sem máquina de curl.
-Tudo a pedido da comunidade.
+- No relógio, a série, o descanso e o cardio veem-se por inteiro em qualquer ecrã redondo, mesmo com a letra maior.
+- No relógio, o menu e o exercício seguinte estão agora de cada lado do peso, mais à mão.
+- A pedido da comunidade: descanso ajustável de 15 em 15 segundos e dois exercícios novos, adução da anca na máquina e curl femoral na polia.
