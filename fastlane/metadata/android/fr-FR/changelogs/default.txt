@@ -1,4 +1,3 @@
-- Règle le repos par pas de 15 secondes, dans tes routines et pendant la séance, ou choisis un raccourci.
-- Nouvel exercice : adduction de hanche à la machine, pour travailler l'intérieur des cuisses.
-- Nouvel exercice : leg curl à la poulie, pour les ischio-jambiers debout ou assis sans machine à leg curl.
-Le tout, à la demande de la communauté.
+- Sur la montre, la série, le repos et le cardio s'affichent en entier sur tout écran rond, même avec la plus grande taille de texte.
+- Sur la montre, le menu et l'exercice suivant sont maintenant de chaque côté du poids, à portée de doigt.
+- À la demande de la communauté : repos réglable par pas de 15 secondes et deux nouveaux exercices, adduction de hanche à la machine et leg curl à la poulie.
