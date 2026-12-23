@@ -18,7 +18,6 @@ import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
-import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
@@ -74,7 +73,7 @@ fun RoutineCreateScreen(container: WearContainer, onSaved: () -> Unit) {
         },
     ) { padding ->
         ScalingLazyColumn(state = listState, contentPadding = padding, modifier = Modifier.fillMaxWidth()) {
-            item { ListHeader { Text(name.ifBlank { defaultName }, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) } }
+            item { ScreenTitle(name.ifBlank { defaultName }) }
             voice?.let { launch ->
                 item {
                     Button(onClick = launch, label = { Text(stringResource(R.string.routine_rename_voice)) }, colors = ButtonDefaults.outlinedButtonColors(), modifier = Modifier.fillMaxWidth())

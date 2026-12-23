@@ -3,10 +3,14 @@ package com.bestrong.wear.ui
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,6 +18,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.KeyEventType
@@ -26,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.CircularProgressIndicator
@@ -47,6 +53,7 @@ import com.bestrong.core.util.formatDuration
 import com.bestrong.core.util.formatWeight
 import com.bestrong.wear.R
 import com.bestrong.wear.session.WorkoutSession
+import kotlin.math.sqrt
 
 /** Descanso a pantalla completa con anillo de progreso por el borde de la esfera. */
 @Composable
@@ -80,40 +87,79 @@ fun RestScreen(session: WorkoutSession) {
         ) {
             CircularProgressIndicator(
                 progress = { progress },
-                modifier = Modifier.fillMaxSize().padding(4.dp),
+                modifier = Modifier.fillMaxSize().padding(RING_EDGE),
                 // «Enfoque»: anillo blanco; los últimos 10 s, en el color de acción (a punto de volver a la barra)
                 colors = ProgressIndicatorDefaults.colors(indicatorColor = if (remaining <= WARN_SECONDS) Brand else MaterialTheme.colorScheme.onSurface),
-                // Anillo grueso, como las esferas del rediseño Bento
-                strokeWidth = 12.dp,
+                strokeWidth = ringWidth,
             )
             val transition = workout?.takeIf { settings.nextExerciseCard }?.let(::nextExerciseTransition)
             if (transition != null) {
                 NextExerciseContent(transition.first, transition.second, remaining, settings, session)
                 return@Box
             }
-            // Dentro del anillo; con letra grande del sistema se desplaza con el dedo en vez de cortarse
-            AdaptiveScreenColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 22.dp), spacing = 2.dp) {
-                Text(stringResource(R.string.rest).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(formatDuration(remaining), style = FigureStyle, fontSize = fixedSp(44f), maxLines = 1)
+            InsideRing(session, stringResource(R.string.a11y_skip_rest), "⏭") {
+                // Sin sitio de sobra, el anillo y la cuenta atrás ya dicen que es el descanso
+                RoomyKicker(R.string.rest)
+                RestCountdown(remaining)
                 val zone = session.heartRateZone(metrics.heartRate)
                 Text("♥ ${metrics.heartRate ?: "--"}" + if (zone > 0) " · " + stringResource(R.string.hr_zone, zone) else "", color = HeartRed, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
-                // Una sola línea de aviso (el récord manda): con las dos, los botones se iban contra el anillo
+                // Un solo aviso (el récord manda, y va antes que lo que sigue)
+                if (record) Text(stringResource(R.string.new_record_live), color = Record, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                next?.let { (we, s) -> NextLine(we, s, settings) }
                 // Si no hay otro aviso: la serie recién hecha frente a la de la última vez («▲ Última vez: 80×7»)
                 when {
-                    record -> Text(stringResource(R.string.new_record_live), color = Record, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                    record -> Unit
                     recovered -> Text(stringResource(R.string.recovered), color = Done, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                     else -> LastSetLine(session, workout, unit)
-                }
-                next?.let { (we, s) -> NextLine(we, s, settings) }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { session.adjustRest(-15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_minus))) { Text("-15", fontSize = fixedSp(15f), maxLines = 1) }
-                    TextButton(onClick = session::stopRest, colors = TextButtonDefaults.filledTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_skip_rest))) { Text("⏭") }
-                    TextButton(onClick = { session.adjustRest(15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_plus))) { Text("+15", fontSize = fixedSp(15f), maxLines = 1) }
                 }
             }
         }
     }
 }
+
+/**
+ * Contenido dentro del anillo de la cuenta atrás, con −15 s, seguir ([symbol]) y +15 s fijos abajo, a la altura en la que
+ * los tres caben enteros en la esfera. Lo que no cabe (letra grande, esfera pequeña) se ve deslizando y no pasa por
+ * encima del anillo ni de los botones.
+ */
+@Composable
+private fun InsideRing(session: WorkoutSession, action: String, symbol: String, content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(RING_EDGE + ringWidth + 1.dp).clip(CircleShape)) {
+        val radius = minOf(maxWidth, maxHeight).value / 2
+        val halfRow = restButton.value * 1.5f + REST_GAP.value + 2f
+        val below = (radius - sqrt((radius * radius - halfRow * halfRow).coerceAtLeast(0f))).dp
+        RoundScreenColumn(top = 4.dp, bottom = below + restButton + 2.dp, edgeMargin = 2.dp, spacing = if (compactScreen) 0.dp else 2.dp, content = content)
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = below), horizontalArrangement = Arrangement.spacedBy(REST_GAP)) {
+            val round = Modifier.size(restButton)
+            TextButton(onClick = { session.adjustRest(-15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = round.describedAs(stringResource(R.string.a11y_rest_minus))) { Text("-15", fontSize = fixedSp(13f), maxLines = 1) }
+            TextButton(onClick = session::stopRest, colors = TextButtonDefaults.filledTextButtonColors(), modifier = round.describedAs(action)) { Text(symbol) }
+            TextButton(onClick = { session.adjustRest(15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = round.describedAs(stringResource(R.string.a11y_rest_plus))) { Text("+15", fontSize = fixedSp(13f), maxLines = 1) }
+        }
+    }
+}
+
+/** Título pequeño («DESCANSO»), solo donde sobra sitio. */
+@Composable
+private fun RoomyKicker(text: Int) {
+    if (!compactScreen) Text(stringResource(text).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun RestCountdown(remaining: Long) {
+    val size = if (compactScreen) 38f else 44f
+    FigureText(formatDuration(remaining), size, Modifier.height((size + 3).dp).wrapContentHeight())
+}
+
+/** Anillo grueso, como las esferas del rediseño Bento; más fino si hace falta el sitio. */
+private val ringWidth: Dp
+    @Composable get() = if (compactScreen) 6.dp else 12.dp
+
+/** Los tres botones de abajo: cuanto menores, más abajo caben y más sitio queda para lo demás. */
+private val restButton: Dp
+    @Composable get() = if (compactScreen) 36.dp else 40.dp
+
+private val RING_EDGE = 4.dp
+private val REST_GAP = 4.dp
 
 /** Botón rápido del Ultra (saltar el descanso) y corona o bisel (±15 s por paso, como los botones). */
 private fun Modifier.restInput(session: WorkoutSession, view: android.view.View, rotary: androidx.compose.runtime.MutableFloatState): Modifier =
@@ -141,11 +187,10 @@ private fun NextLine(we: WorkoutExercise, set: WorkoutSet, settings: SharedSetti
     val what = we.exercise.displayName().uppercase() + " " + setText(set, we.exercise.tracking, unit, stringResource(R.string.unit_reps), settings.weightFactor(we.exercise))
     Text(
         stringResource(R.string.enf_next, what),
-        style = KickerStyle,
+        style = fittedKicker,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 8.dp),
     )
     if (loadsBar(we.exercise, set)) {
         val load = PlateCalculator.calculate(unit.fromKg(set.weightKg), unit, unit.fromKg(settings.barKgFor(we.exercise.id)))
@@ -182,11 +227,12 @@ internal fun nextExerciseTransition(w: Workout): Pair<WorkoutExercise, WorkoutSe
 @Composable
 private fun NextExerciseContent(we: WorkoutExercise, set: WorkoutSet, remaining: Long, settings: SharedSettings, session: WorkoutSession) {
     val unit = LocalWeightUnit.current
-    AdaptiveScreenColumn(contentPadding = PaddingValues(horizontal = 22.dp, vertical = 22.dp), spacing = 1.dp) {
-        Text(stringResource(R.string.next_exercise_title).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    InsideRing(session, stringResource(R.string.next_exercise_start), "▶") {
+        RoomyKicker(R.string.next_exercise_title)
+        FigureText(formatDuration(remaining), if (compactScreen) 23f else 28f, Modifier.height(if (compactScreen) 27.dp else 32.dp).wrapContentHeight())
         Text(
             we.exercise.displayName(),
-            style = MaterialTheme.typography.titleSmall,
+            style = if (compactScreen) MaterialTheme.typography.labelMedium.copy(fontSize = cappedSp(14f, 16f)) else MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -194,8 +240,9 @@ private fun NextExerciseContent(we: WorkoutExercise, set: WorkoutSet, remaining:
         )
         Text(
             setText(set, we.exercise.tracking, unit, stringResource(R.string.unit_reps), settings.weightFactor(we.exercise)),
-            style = MaterialTheme.typography.titleMedium,
+            style = if (compactScreen) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
         )
         if (loadsBar(we.exercise, set)) {
             val load = PlateCalculator.calculate(unit.fromKg(set.weightKg), unit, unit.fromKg(settings.barKgFor(we.exercise.id)))
@@ -211,12 +258,6 @@ private fun NextExerciseContent(we: WorkoutExercise, set: WorkoutSet, remaining:
         }
         settings.pinnedNotes[we.exercise.id]?.takeIf { it.isNotBlank() }?.let { note ->
             Text(note, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-        }
-        Text(formatDuration(remaining), style = FigureStyle, fontSize = fixedSp(28f), maxLines = 1)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = { session.adjustRest(-15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_minus))) { Text("-15", fontSize = fixedSp(15f), maxLines = 1) }
-            TextButton(onClick = session::stopRest, colors = TextButtonDefaults.filledTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.next_exercise_start))) { Text("▶") }
-            TextButton(onClick = { session.adjustRest(15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.describedAs(stringResource(R.string.a11y_rest_plus))) { Text("+15", fontSize = fixedSp(15f), maxLines = 1) }
         }
     }
 }

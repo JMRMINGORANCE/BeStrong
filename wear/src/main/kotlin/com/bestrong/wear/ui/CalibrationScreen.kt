@@ -3,9 +3,9 @@ package com.bestrong.wear.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -75,10 +75,12 @@ fun CalibrationScreen(session: WorkoutSession, onDone: () -> Unit) {
     // Salir a medias no deja el contador en modo calibración (ni cambia el umbral)
     DisposableEffect(Unit) { onDispose { if (step == CalibrationStep.COUNTING) session.finishCalibration() } }
 
-    ScreenScaffold {
-        // Centrada si cabe; con letra grande del sistema se desplaza con el dedo
-        AdaptiveScreenColumn(contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 56.dp), spacing = 6.dp) {
-            Text(stringResource(R.string.calibrate), color = Brand, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+    val scroll = rememberScrollState()
+    val hideTime = compactScreen
+    ScreenScaffold(scrollState = scroll, timeText = timeUnless(hideTime)) {
+        RoundScreenColumn(scroll = scroll, top = topSpace(hideTime), bottom = edgeSpace) {
+            // El título sobra si quita sitio a lo que hay que hacer (se acaba de tocar «Calibrar»)
+            if (!hideTime) Text(stringResource(R.string.calibrate), color = Brand, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             CalibrationContent(step, countdown, reps, result)
         }
         val ok = result?.ok == true
@@ -90,6 +92,7 @@ fun CalibrationScreen(session: WorkoutSession, onDone: () -> Unit) {
                     CalibrationStep.RESULT -> if (ok) onDone() else attempt++
                 }
             },
+            buttonSize = edgeSize,
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             EdgeLabel(stringResource(edgeLabel(step, ok)))
