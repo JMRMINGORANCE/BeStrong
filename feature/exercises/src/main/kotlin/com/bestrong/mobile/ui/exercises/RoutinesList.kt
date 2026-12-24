@@ -169,7 +169,10 @@ private fun RoutineCard(r: Routine, lastDone: Long?, onClick: () -> Unit) {
         Column {
             Text(r.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                pluralStringResource(R.plurals.exercise_count, r.exercises.size, r.exercises.size),
+                listOfNotNull(
+                    pluralStringResource(R.plurals.exercise_count, r.exercises.size, r.exercises.size),
+                    com.bestrong.mobile.ui.components.routineDaysLabel(r.days),
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 fontFamily = FigureFont,
                 color = scheme.onSurfaceVariant,

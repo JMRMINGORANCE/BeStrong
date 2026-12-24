@@ -183,6 +183,8 @@ fun RoutineEditorScreen(vm: RoutineEditorViewModel, onAddExercises: () -> Unit, 
                             modifier = Modifier.fillMaxWidth(),
                         )
                         RoutineMetaLine(routine)
+                        // Qué días de la semana toca (Hoy la sugiere ese día)
+                        com.bestrong.mobile.ui.components.RoutineDaysRow(routine.days, vm::toggleDay, Modifier.padding(vertical = 4.dp))
                         OutlinedTextField(
                             routine.notes,
                             vm::setNotes,

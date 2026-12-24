@@ -11,6 +11,7 @@ import com.bestrong.core.model.SetType
 import com.bestrong.core.model.TrackingType
 import com.bestrong.core.model.moveKeepingSupersets
 import com.bestrong.core.model.normalizedSupersets
+import com.bestrong.core.model.withDayToggled
 import com.bestrong.core.training.Tempo
 import com.bestrong.mobile.data.BeStrongRepository
 import com.bestrong.mobile.shared.R
@@ -167,6 +168,9 @@ class RoutineEditorViewModel @Inject constructor(
     fun weightFactor(exercise: com.bestrong.core.model.Exercise): Int =
         if (settingsStore.settings.value.dumbbellTotal && exercise.equipment == com.bestrong.core.model.Equipment.DUMBBELL) 2 else 1
     fun setGym(id: String?) = _routine.update { it.copy(gymId = id) }
+
+    /** Pone o quita el día ISO [day] (1 = lunes … 7 = domingo) de la rutina. */
+    fun toggleDay(day: Int) = _routine.update { it.withDayToggled(day) }
     fun setNotes(notes: String) = _routine.update { it.copy(notes = notes) }
     fun setEmoji(emoji: String?) = _routine.update { it.copy(emoji = emoji) }
     fun setFolder(folder: String) = _routine.update { it.copy(folder = folder.trim().ifEmpty { null }) }

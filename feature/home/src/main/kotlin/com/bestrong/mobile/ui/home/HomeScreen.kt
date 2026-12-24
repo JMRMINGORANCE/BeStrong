@@ -327,6 +327,7 @@ private fun RoutineCard(
     val meta = listOfNotNull(
         androidx.compose.ui.res.pluralStringResource(R.plurals.exercise_count, count, count),
         "$minutes min".takeIf { minutes > 0 },
+        com.bestrong.mobile.ui.components.routineDaysLabel(routine.days),
         gymName,
         lastDays?.let { daysAgo(it) },
     ).joinToString(" · ")
