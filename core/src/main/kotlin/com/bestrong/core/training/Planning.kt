@@ -50,7 +50,7 @@ object RoutineGenerator {
             listOf("lat_pulldown", "pull_up", "negative_pull_up", "chin_up"),
             listOf("db_incline_press", "incline_bench_press", "cable_crossover", "db_fly", "dips"),
             listOf("lateral_raise", "face_pull", "cable_lateral_raise", "rear_delt_fly", "scapular_pull_up"),
-            listOf("db_curl", "barbell_curl", "hammer_curl", "cable_curl", "incline_db_curl"),
+            listOf("db_curl", "barbell_curl", "hammer_curl", "cable_curl", "incline_db_curl", "machine_preacher_curl"),
             listOf("triceps_pushdown", "overhead_triceps_ext", "skull_crusher", "diamond_push_up"),
         ),
         "lower" to listOf(
@@ -76,7 +76,7 @@ object RoutineGenerator {
             listOf("pull_up", "lat_pulldown", "chin_up", "negative_pull_up", "band_pull_up"),
             listOf("seated_cable_row", "chest_supported_row", "db_row", "straight_arm_pulldown", "negative_pull_up"),
             listOf("face_pull", "rear_delt_fly", "scapular_pull_up"),
-            listOf("barbell_curl", "db_curl", "incline_db_curl", "cable_curl", "preacher_curl"),
+            listOf("barbell_curl", "db_curl", "incline_db_curl", "cable_curl", "preacher_curl", "machine_preacher_curl", "cable_preacher_curl"),
             listOf("hammer_curl", "cable_curl", "shrug"),
             listOf("hyperextension", "dead_hang"),
         ),

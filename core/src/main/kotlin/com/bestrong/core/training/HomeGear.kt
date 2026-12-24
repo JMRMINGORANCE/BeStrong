@@ -13,7 +13,7 @@ object HomeGearRules {
     /** Ejercicios que necesitan un banco (plano o inclinable). */
     val NEEDS_BENCH = setOf(
         "bench_press", "incline_bench_press", "decline_bench_press", "close_grip_bench",
-        "db_bench_press", "db_incline_press", "db_fly", "incline_db_curl", "hip_thrust", "preacher_curl",
+        "db_bench_press", "db_incline_press", "db_fly", "incline_db_curl", "hip_thrust", "preacher_curl", "cable_preacher_curl",
     )
 
     /** Con barra: los que hay que sacar de un soporte (sentadillas, press de banca y press militar). */
