@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora de Progreso (Historial, Cuerpo, Fuerza y detalle del entreno) -->
+<resources>
+    <string name="aur_progreso_weekly_volume">Volume semanal</string>
+    <string name="aur_progreso_volume_chart">Volume das últimas %1$d semanas</string>
+    <string name="aur_progreso_latest_record">Novo recorde · %1$s</string>
+    <string name="aur_progreso_completed">Concluído</string>
+    <string name="aur_progreso_exercises">Exercícios</string>
+    <string name="aur_progreso_muscles_worked">Músculos trabalhados</string>
+    <string name="aur_progreso_sets_label">séries</string>
+    <string name="aur_progreso_muscle_map">Mapa muscular</string>
+    <string name="aur_progreso_week_sets">séries esta semana</string>
+    <string name="aur_progreso_legend">Séries esta semana</string>
+    <string name="aur_progreso_per_muscle">Por músculo</string>
+    <string name="aur_progreso_done_of_target">feitas / objetivo</string>
+    <string name="aur_progreso_missing">faltam %1$s</string>
+    <string name="aur_progreso_challenge">O teu desafio</string>
+    <string name="aur_progreso_challenge_lift">1RM em %1$s</string>
+    <string name="aur_progreso_challenge_now">%1$s agora</string>
+    <string name="aur_progreso_challenge_left">Faltam %1$s · até %2$s</string>
+    <string name="aur_progreso_weeks_short">sem</string>
+    <string name="aur_progreso_achievement_done">%1$s: conquistado</string>
+    <string name="aur_progreso_achievement_locked">%1$s: por conquistar (%2$s)</string>
+    <plurals name="aur_progreso_records_label">
+        <item quantity="one">recorde</item>
+        <item quantity="other">recordes</item>
+    </plurals>
+    <plurals name="aur_progreso_days_left">
+        <item quantity="one">falta %1$d dia</item>
+        <item quantity="other">faltam %1$d dias</item>
+    </plurals>
+</resources>

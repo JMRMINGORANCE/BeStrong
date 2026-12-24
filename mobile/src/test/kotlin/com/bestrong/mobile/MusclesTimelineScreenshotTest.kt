@@ -93,22 +93,24 @@ class MusclesTimelineScreenshotTest {
         compose.mainClock.autoAdvance = false
         seed()
         settle(30)
-        // Los músculos y patrones están en Progreso → Fuerza
+        // El mapa muscular está en Progreso → Cuerpo; los patrones y los récords, en Fuerza
         compose.onAllNodesWithText("PROGRESO")[0].performClick()
         settle(30)
-        compose.onNodeWithText("Fuerza").performClick()
+        compose.onNodeWithText("Cuerpo").performClick()
         settle(30)
-        scrollTo("Músculos")
+        scrollTo("Mapa muscular")
         shot("m_profile_muscles_week")
         compose.onNodeWithText("Tendencia").performClick()
         settle()
         shot("m_profile_muscles_trend")
+        compose.onNodeWithText("Fuerza").performClick()
+        settle(30)
         // Hasta la proporción del final: el radar queda entero a la vista
         scrollTo("Bisagra : sentadilla")
         assertNotNull(compose.onNodeWithText("Equilibrio de patrones").fetchSemanticsNode())
         shot("m_profile_patterns")
-        // Récords e hitos: reto, mejor 1RM por ejercicio y logros en una tarjeta
-        scrollTo("Récords e hitos")
+        // Fuerza: el reto, el mejor 1RM por ejercicio y los logros
+        scrollTo("Mejores 1RM estimados")
         assertNotNull(compose.onNodeWithText("Mejores 1RM estimados").fetchSemanticsNode())
         shot("m_profile_records")
         // Historial: el mapa de calor y el resumen del año, en un solo bloque

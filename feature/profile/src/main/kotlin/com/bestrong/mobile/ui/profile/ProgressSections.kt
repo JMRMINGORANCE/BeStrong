@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,11 +32,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bestrong.core.model.BodyMeasurement
-import com.bestrong.core.util.formatDuration
 import com.bestrong.core.util.formatVolume
 import com.bestrong.core.util.formatWeight
 import com.bestrong.mobile.shared.R
@@ -54,8 +55,9 @@ import com.bestrong.mobile.ui.theme.kickerCase
 import java.time.format.DateTimeFormatter
 
 /**
- * Progreso → Fuerza: récords e hitos primero (lo que más se mira), luego el volumen y los entrenos por semana, los
- * músculos, la carga, el equilibrio de patrones y las herramientas (calculadora de 1RM, puntuaciones, informe).
+ * Progreso → Fuerza: el reto, los mejores 1RM, los logros y los totales primero (lo que más se mira), luego el
+ * volumen y los entrenos por semana, la carga, el equilibrio de patrones y las herramientas (calculadora de 1RM,
+ * puntuaciones, informe). Los músculos están en Cuerpo.
  */
 @Composable
 fun StrengthSection(vm: ProfileViewModel, onOpenExercise: (String) -> Unit, onGoTrain: () -> Unit) {
@@ -73,8 +75,8 @@ fun StrengthSection(vm: ProfileViewModel, onOpenExercise: (String) -> Unit, onGo
         columns = GridCells.Adaptive(minSize = 340.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // Sin entrenos: un solo aviso con su botón (no cuatro ceros y varias gráficas vacías)
         if (stats.loaded && stats.totalWorkouts == 0) {
@@ -88,12 +90,13 @@ fun StrengthSection(vm: ProfileViewModel, onOpenExercise: (String) -> Unit, onGo
                 )
             }
         } else if (stats.loaded) {
-            item(span = { GridItemSpan(maxLineSpan) }) { RecordsCard(stats.topOneRepMax, advanced, vm::exerciseOf, onOpenExercise) }
-            item(span = { GridItemSpan(maxLineSpan) }) { TotalsTiles(stats) }
+            // Como en el diseño: el reto, los mejores 1RM, los logros y los totales; luego las gráficas y el equilibrio
+            advanced.challenge?.let { c -> item(span = { GridItemSpan(maxLineSpan) }) { ChallengeHero(c, stats.topOneRepMax) } }
+            item(span = { GridItemSpan(maxLineSpan) }) { BestOneRmCard(stats.topOneRepMax, vm::exerciseOf, onOpenExercise) }
+            if (advanced.achievements.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { AchievementsCard(advanced.achievements) }
+            item(span = { GridItemSpan(maxLineSpan) }) { StrengthTotalsCard(stats) }
             item { WeeklyVolumeCard(stats) }
             item { WorkoutsPerWeekCard(stats) }
-            // Músculos: semana (silueta), 30 días, tendencia y recuperación en una sola tarjeta
-            item { MusclesCard(stats, advanced, settings.weeklySetsTarget) { n -> vm.updateSettings { it.copy(weeklySetsTarget = n) } } }
             item { TrainingLoadCard(advanced) }
             item { PatternBalanceCard(advanced) }
         }
@@ -114,41 +117,10 @@ fun StrengthSection(vm: ProfileViewModel, onOpenExercise: (String) -> Unit, onGo
     }
 }
 
-/** Entrenos, racha, volumen y tiempo totales en cuatro cifras, y cómo es un entreno típico. */
-@Composable
-private fun TotalsTiles(stats: ProfileStats) {
-    val unit = LocalWeightUnit.current
-    androidx.compose.foundation.layout.BoxWithConstraints {
-        val tiles: List<Pair<String, String>> = listOf(
-            stringResource(R.string.stat_workouts) to "${stats.totalWorkouts}",
-            stringResource(R.string.stat_streak) to "${stats.weeklyStreak}",
-            stringResource(R.string.stat_total_volume) to unit.formatVolume(stats.totalVolume),
-            stringResource(R.string.stat_time) to formatDuration(stats.totalDurationSec),
-        )
-        // 4 en fila en el Fold desplegado; 2 × 2 en la pantalla exterior
-        val perRow = if (maxWidth < 600.dp) 2 else 4
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            tiles.chunked(perRow).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { (label, value) -> FigureTile(label, value, Modifier.weight(1f)) }
-                }
-            }
-            if (stats.totalWorkouts > 0) {
-                val n = stats.totalWorkouts
-                Text(
-                    stringResource(R.string.stat_average_workout, formatDuration(stats.totalDurationSec / n), stats.totalSets / n, unit.formatVolume(stats.totalVolume / n)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
 @Composable
 private fun WeeklyVolumeCard(stats: ProfileStats) {
     val unit = LocalWeightUnit.current
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
+    ProgressCard(contentPadding = 0.dp) {
         Column(Modifier.padding(16.dp)) {
             SectionHeader(stringResource(R.string.weekly_volume, unit.label))
             WeekVsAverage(stats.weeks, { it.volume }) { unit.formatVolume(it) }
@@ -162,7 +134,7 @@ private fun WeeklyVolumeCard(stats: ProfileStats) {
 
 @Composable
 private fun WorkoutsPerWeekCard(stats: ProfileStats) {
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
+    ProgressCard(contentPadding = 0.dp) {
         Column(Modifier.padding(16.dp)) {
             SectionHeader(stringResource(R.string.workouts_per_week))
             WeekVsAverage(stats.weeks, { it.workouts.toDouble() }) { formatWeight(it) }
@@ -229,23 +201,30 @@ internal fun FigureTile(label: String, value: String, modifier: Modifier = Modif
 }
 
 /**
- * Progreso → Cuerpo: peso, grasa y cintura de un vistazo, la gráfica del peso con su tendencia y su objetivo, la
+ * Progreso → Cuerpo: el mapa muscular de la semana y el avance de cada músculo frente a tu mínimo; luego peso,
+ * grasa y cintura de un vistazo, la gráfica del peso con su tendencia y su objetivo, la
  * composición corporal y las últimas medidas. Apuntar, corregir, fotos e importar siguen en «Todas las medidas».
  */
 @Composable
 fun BodySection(vm: ProfileViewModel, onOpenMeasurements: () -> Unit) {
     val unit = LocalBodyUnit.current
     val list by vm.measurements.collectAsStateWithLifecycle()
+    val stats by vm.stats.collectAsStateWithLifecycle()
+    val advanced by vm.advanced.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // Primero los músculos de la semana (mapa y lista por músculo); luego el peso y las medidas
+        item { MuscleMapCard(stats, advanced, settings.weeklySetsTarget) }
+        item { PerMuscleCard(stats.weeklyMuscles, settings.weeklySetsTarget) { n -> vm.updateSettings { it.copy(weeklySetsTarget = n) } } }
         item { BodyTiles(list) }
         val weights = list.filter { it.weightKg != null }.sortedBy { it.dateEpochMs }
         if (weights.size >= 2) {
             item {
-                com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
+                ProgressCard(contentPadding = 0.dp) {
                     Column(Modifier.padding(16.dp)) {
                         SectionHeader(stringResource(R.string.body_weight_unit, unit.label))
                         LineChart(weights.map { ChartPoint(formatShortDate(it.dateEpochMs), it.weightKg!!) }, valueFormatter = { unit.format(it) })
@@ -290,4 +269,11 @@ private fun LatestMeasures(list: List<BodyMeasurement>) {
             }
         }
     }
+}
+
+/** Tarjeta de Progreso: el panel de siempre y, en Aurora, con su borde fino. */
+@Composable
+internal fun ProgressCard(modifier: Modifier = Modifier, contentPadding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
+    val border = if (com.bestrong.mobile.ui.theme.isAurora) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large) else Modifier
+    com.bestrong.mobile.ui.components.Panel(modifier.then(border), contentPadding = contentPadding, content = content)
 }

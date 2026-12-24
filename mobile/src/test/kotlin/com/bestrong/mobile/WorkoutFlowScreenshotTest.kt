@@ -93,14 +93,14 @@ class WorkoutFlowScreenshotTest {
         shot("p2_home")
         scrollTo("Semana")
         shot("p2_home_week")
-        // Los músculos están en Progreso → Fuerza
+        // Los músculos están en Progreso → Cuerpo
         compose.onAllNodesWithText("PROGRESO")[0].performClick()
         settle()
-        compose.onNodeWithText("Fuerza").performClick()
+        compose.onNodeWithText("Cuerpo").performClick()
         settle()
-        // La tarjeta «Músculos» abre en la pestaña «Semana» (silueta y lista)
-        scrollTo("Músculos")
-        assertNotNull(compose.onNodeWithText("Músculos").fetchSemanticsNode())
+        // El «Mapa muscular» abre en la pestaña «Semana» (silueta y escala)
+        scrollTo("Mapa muscular")
+        assertNotNull(compose.onNodeWithText("Mapa muscular").fetchSemanticsNode())
         shot("p3_body_map")
     }
 
