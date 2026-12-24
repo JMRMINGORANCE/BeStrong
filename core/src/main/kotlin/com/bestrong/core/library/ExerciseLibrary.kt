@@ -56,7 +56,7 @@ object ExerciseLibrary {
         "row" to listOf("barbell_row", "db_row", "pendlay_row", "t_bar_row", "seated_cable_row", "chest_supported_row"),
         "overhead" to listOf("overhead_press", "db_shoulder_press", "arnold_press"),
         "pull" to listOf("pull_up", "chin_up", "lat_pulldown"),
-        "curl" to listOf("barbell_curl", "db_curl", "hammer_curl", "preacher_curl", "cable_curl", "incline_db_curl"),
+        "curl" to listOf("barbell_curl", "db_curl", "hammer_curl", "preacher_curl", "machine_preacher_curl", "cable_preacher_curl", "cable_curl", "incline_db_curl"),
     )
 
     fun familyOf(exerciseId: String): List<String> = families.values.firstOrNull { exerciseId in it } ?: listOf(exerciseId)
@@ -90,6 +90,8 @@ object ExerciseLibrary {
         "hip_abduction" to listOf("abductores", "maquina de abductores", "abrir piernas", "gluteo medio", "abductor machine"),
         "hip_adduction" to listOf("aductores", "maquina de aductores", "cerrar piernas", "adductor machine"),
         "cable_leg_curl" to listOf("curl de piernas en polea", "curl femoral con polea", "curl femoral sentado en polea", "femoral en polea", "cable hamstring curl"),
+        "machine_preacher_curl" to listOf("predicador maquina", "banco scott en maquina", "curl scott", "maquina de biceps", "curl de biceps en maquina", "preacher curl machine"),
+        "cable_preacher_curl" to listOf("predicador polea", "banco scott en polea", "curl scott", "curl predicador con polea", "preacher curl cable"),
     )
 
     val all: List<Exercise> = listOf(
@@ -134,6 +136,8 @@ object ExerciseLibrary {
         ex("db_curl", "Curl con mancuernas", BICEPS, DUMBBELL, FOREARMS),
         ex("hammer_curl", "Curl martillo", BICEPS, DUMBBELL, FOREARMS),
         ex("preacher_curl", "Curl predicador", BICEPS, BARBELL),
+        ex("machine_preacher_curl", "Curl predicador en máquina", BICEPS, MACHINE),
+        ex("cable_preacher_curl", "Curl predicador en polea", BICEPS, CABLE),
         ex("cable_curl", "Curl en polea", BICEPS, CABLE),
         ex("incline_db_curl", "Curl inclinado con mancuernas", BICEPS, DUMBBELL),
         ex("close_grip_bench", "Press banca agarre cerrado", TRICEPS, BARBELL, CHEST),
@@ -235,7 +239,7 @@ object ExerciseLibrary {
         // «Shrug (Barbell)» no: el de la biblioteca es con mancuernas (se importaría como el peso de cada una)
         "Shrug (Dumbbell)" to "shrug",
         "Bicep Curl (Barbell)" to "barbell_curl", "Curl (Barbell)" to "barbell_curl", "Bicep Curl (Dumbbell)" to "db_curl", "Curl (Dumbbell)" to "db_curl",
-        "Hammer Curl (Dumbbell)" to "hammer_curl", "Preacher Curl (Barbell)" to "preacher_curl", "Bicep Curl (Cable)" to "cable_curl",
+        "Hammer Curl (Dumbbell)" to "hammer_curl", "Preacher Curl (Barbell)" to "preacher_curl", "Preacher Curl (Machine)" to "machine_preacher_curl", "Preacher Curl (Cable)" to "cable_preacher_curl", "Bicep Curl (Cable)" to "cable_curl",
         "Incline Curl (Dumbbell)" to "incline_db_curl", "Bench Press - Close Grip (Barbell)" to "close_grip_bench", "Close Grip Bench Press" to "close_grip_bench",
         "Skullcrusher (Barbell)" to "skull_crusher", "Lying Triceps Extension (Barbell)" to "skull_crusher",
         "Triceps Pushdown" to "triceps_pushdown", "Triceps Pushdown (Cable - Straight Bar)" to "triceps_pushdown", "Triceps Rope Pushdown" to "triceps_pushdown",

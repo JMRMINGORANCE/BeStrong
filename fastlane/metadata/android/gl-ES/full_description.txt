@@ -51,6 +51,6 @@ OS TEUS DATOS SON TEUS
 • Copias de seguridade no cartafol que escollas e exportación e importación en CSV.
 • Health Connect opcional: os teus adestramentos aparecen en Samsung Health.
 
-E ademais: biblioteca de exercicios con imaxes e instrucións de técnica, exercicios personalizados, widget, lembretes, tema claro ou escuro e cor de acento ao teu gusto.
+E ademais: biblioteca de exercicios (barra, máquina, polea…) con imaxes e técnica, exercicios personalizados, widget, lembretes, tema claro ou escuro e cor de acento ao teu gusto.
 
 Tes unha idea? Envíaa dende Axustes: pode estar na próxima versión.

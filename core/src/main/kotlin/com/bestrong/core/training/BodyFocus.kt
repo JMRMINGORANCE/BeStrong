@@ -39,7 +39,7 @@ object BodyFocus {
         CareZone.SHOULDER to setOf("overhead_press", "arnold_press", "upright_row", "dips", "db_fly", "pike_push_up", "muscle_up", "clean_and_press"),
         // Tendones del codo al final del recorrido o con barra recta en supinación
         CareZone.ELBOW to setOf(
-            "skull_crusher", "overhead_triceps_ext", "close_grip_bench", "barbell_curl", "preacher_curl",
+            "skull_crusher", "overhead_triceps_ext", "close_grip_bench", "barbell_curl", "preacher_curl", "machine_preacher_curl", "cable_preacher_curl",
             "dips", "diamond_push_up", "chin_up", "muscle_up",
         ),
         // Muñeca muy extendida con carga (posición de rack, apoyos con todo el peso) o barra recta

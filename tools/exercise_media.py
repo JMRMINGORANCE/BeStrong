@@ -115,6 +115,8 @@ EDB_ALIASES = {
     "db_curl": ["dumbbell biceps curl"],
     "hammer_curl": ["dumbbell hammer curl"],
     "preacher_curl": ["ez barbell preacher curl", "barbell preacher curl"],
+    "machine_preacher_curl": ["lever preacher curl"],
+    "cable_preacher_curl": ["cable preacher curl"],
     "triceps_pushdown": ["cable pushdown"],
     "skull_crusher": ["ez barbell lying triceps extension", "barbell lying triceps extension skull crusher"],
     "lateral_raise": ["dumbbell lateral raise"],

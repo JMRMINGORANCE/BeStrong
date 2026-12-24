@@ -159,6 +159,16 @@
   "wgerName": "standing single leg curl",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "cable_preacher_curl": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/P2lNrGL.gif",
+  "wgerName": "cable preacher curl",
+  "wgerUrl": "https://exercisedb.dev"
+ },
  "chest_supported_row": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
@@ -653,6 +663,16 @@
   "source": "exercisedb",
   "url": "https://static.exercisedb.dev/media/8xUv4J7.gif",
   "wgerName": "cable seated crunch",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "machine_preacher_curl": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/b6hQYMb.gif",
+  "wgerName": "Machine Preacher Curl",
   "wgerUrl": "https://exercisedb.dev"
  },
  "muscle_up": {
