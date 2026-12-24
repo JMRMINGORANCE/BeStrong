@@ -71,9 +71,10 @@ internal fun HoyHeader(onOpenProfile: () -> Unit, actions: @Composable RowScope.
         EnfoqueHeader(kicker = date, title = stringResource(R.string.nav_today), onOpenProfile = onOpenProfile, actions = actions)
         return
     }
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(longToday(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // La fecha en su propia línea, a todo lo ancho: el gimnasio y la lupa no la cortan
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)) {
+        Text(longToday(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.nav_today),
                 style = MaterialTheme.typography.headlineLarge,
@@ -82,11 +83,11 @@ internal fun HoyHeader(onOpenProfile: () -> Unit, actions: @Composable RowScope.
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.6).sp,
                 maxLines = 1,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.weight(1f).semantics { heading() },
             )
+            actions()
+            ProfileAvatar(onOpenProfile)
         }
-        actions()
-        ProfileAvatar(onOpenProfile)
     }
 }
 
