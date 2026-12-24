@@ -14,17 +14,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Mic
@@ -36,7 +37,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,7 +47,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
@@ -71,7 +70,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -199,22 +197,14 @@ fun ExercisePickerScreen(vm: ExercisesViewModel, onBack: () -> Unit, onPicked: (
     // Con el teclado abierto, «Añadir N» y los últimos resultados suben por encima de él
     Scaffold(
         contentWindowInsets = androidx.compose.material3.ScaffoldDefaults.contentWindowInsets.union(androidx.compose.foundation.layout.WindowInsets.ime),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.add_exercises)) },
-                navigationIcon = { IconButton(onClick = leave) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
-            )
-        },
-        floatingActionButton = {
-            if (picked.isNotEmpty()) {
-                val label = stringResource(R.string.add_n, picked.size)
-                ExtendedFloatingActionButton(
-                    onClick = { onPicked(picked.toList()) },
-                    // Etiqueta explícita: TalkBack (y UiAutomator) leen el botón aunque el texto esté animado
-                    modifier = Modifier.semantics { contentDescription = label },
-                    icon = { Icon(Icons.Default.Check, null) },
-                    text = { Text(stringResource(R.string.add_n, picked.size)) },
-                )
+        // Rediseño Aurora: Volver cuadrado y cuántos llevas; abajo, «＋ Añadir N» a todo el ancho
+        topBar = { PickerTopBar(picked.size, leave) },
+        bottomBar = {
+            // Siempre ocupa al menos la barra del sistema o el teclado: la lista no queda debajo de ellos
+            androidx.compose.foundation.layout.Box(
+                Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.navigationBars.union(androidx.compose.foundation.layout.WindowInsets.ime)),
+            ) {
+                if (picked.isNotEmpty()) PickerAddBar(picked.size, { onPicked(picked.toList()) })
             }
         },
     ) { padding ->

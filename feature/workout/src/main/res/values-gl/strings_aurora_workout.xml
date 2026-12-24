@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora: entreno en curso, descanso y resumen -->
+<resources>
+    <string name="aur_wo_now">Agora</string>
+    <string name="aur_wo_rest_after">Descanso de %1$s despois</string>
+    <string name="aur_wo_exercises_done">%1$d de %2$d exercicios feitos</string>
+    <string name="aur_wo_current_kicker">Agora · %1$d de %2$d</string>
+    <string name="aur_wo_remaining">Restante</string>
+    <string name="aur_wo_summary_title">Adestramento completado!</string>
+</resources>

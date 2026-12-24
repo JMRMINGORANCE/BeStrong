@@ -1,6 +1,7 @@
 package com.bestrong.mobile.ui.routines
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -13,23 +14,23 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragIndicator
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -42,12 +43,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,15 +58,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bestrong.core.model.SetType
@@ -125,28 +125,24 @@ fun RoutineEditorScreen(vm: RoutineEditorViewModel, onAddExercises: () -> Unit, 
     Scaffold(
         snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (isNew) R.string.routine_new else R.string.routine_edit)) },
-                navigationIcon = { IconButton(onClick = leave) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_cancel)) } },
-                actions = {
-                    if (!isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, stringResource(R.string.routine_delete)) }
-                    TextButton(onClick = { vm.save(onClose) }) { Text(stringResource(R.string.action_save)) }
+            RoutineEditorTopBar(
+                title = stringResource(if (isNew) R.string.routine_new else R.string.routine_edit),
+                onBack = leave,
+                menuItems = if (isNew) {
+                    null
+                } else {
+                    { close ->
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(R.string.routine_delete), color = MaterialTheme.colorScheme.error) },
+                            leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                            onClick = { close(); confirmDelete = true },
+                        )
+                    }
                 },
             )
         },
-        // Siempre a mano, aunque la rutina sea larga
-        bottomBar = {
-            // En el tablero la biblioteca ya está a la vista
-            if (!wide) {
-                Button(
-                    onClick = onAddExercises,
-                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).height(52.dp),
-                ) {
-                    Icon(Icons.Default.Add, null)
-                    Text(stringResource(R.string.add_exercises), Modifier.padding(start = 8.dp), fontWeight = FontWeight.Bold)
-                }
-            }
-        },
+        // Siempre a mano, aunque la rutina sea larga: añadir (en el tablero la biblioteca ya está a la vista) y guardar
+        bottomBar = { RoutineEditorBottomBar(showAdd = !wide, onAdd = onAddExercises, onSave = { vm.save(onClose) }) },
     ) { padding ->
         var moreOptions by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
         // El teclado también cuenta como borde (con barra inferior, el Scaffold no lo suma): así las series de
@@ -170,28 +166,36 @@ fun RoutineEditorScreen(vm: RoutineEditorViewModel, onAddExercises: () -> Unit, 
                 }
                 item {
                     Column(content, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
+                        // El nombre en grande, como título de la pantalla (subrayado fino; la etiqueta encima)
+                        androidx.compose.material3.TextField(
                             routine.name,
                             vm::rename,
                             label = { Text(stringResource(R.string.routine_name)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
-                            textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            textStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                            colors = androidx.compose.material3.TextFieldDefaults.colors(
+                                focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                            ),
+                            trailingIcon = { Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        RoutineMetaLine(routine)
                         OutlinedTextField(
                             routine.notes,
                             vm::setNotes,
                             label = { Text(stringResource(R.string.notes)) },
                             keyboardOptions = KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
+                            shape = RoundedCornerShape(16.dp),
+                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.Notes, null) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                         // Lo que se toca poco (emoji, carpeta, gimnasio y los ajustes para toda la rutina), plegado
                         val moreState = stringResource(if (moreOptions) R.string.folder_expanded else R.string.folder_collapsed)
-                        com.bestrong.mobile.ui.components.Panel(
-                            onClick = { moreOptions = !moreOptions },
-                            contentPadding = 14.dp,
-                            modifier = Modifier.semantics { stateDescription = moreState },
+                        RtCard(
+                            Modifier.clip(MaterialTheme.shapes.large).clickable { moreOptions = !moreOptions }.semantics { stateDescription = moreState },
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.Tune, null, tint = MaterialTheme.colorScheme.primary)
@@ -208,10 +212,20 @@ fun RoutineEditorScreen(vm: RoutineEditorViewModel, onAddExercises: () -> Unit, 
                             RoutineTempoRow(vm, routine)
                         }
                         if (routine.exercises.isNotEmpty()) {
-                            com.bestrong.mobile.ui.components.SectionHeader(
-                                androidx.compose.ui.res.pluralStringResource(R.plurals.exercise_count, routine.exercises.size, routine.exercises.size),
-                                large = true,
-                            )
+                            // «Ejercicios» a la izquierda y cuántos a la derecha
+                            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    stringResource(R.string.nav_exercises),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f).semantics { heading() },
+                                )
+                                Text(
+                                    androidx.compose.ui.res.pluralStringResource(R.plurals.exercise_count, routine.exercises.size, routine.exercises.size),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
@@ -250,28 +264,6 @@ fun RoutineEditorScreen(vm: RoutineEditorViewModel, onAddExercises: () -> Unit, 
             editor(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize())
         }
     }
-}
-
-@Composable
-private fun SmallNumberField(label: String, value: String, modifier: Modifier, decimal: Boolean = false, onChange: (String) -> Unit) {
-    // Texto local: así "82," no se convierte en "82" mientras se escribe
-    // Un 0 se ve como pista, no como texto: así se escribe «8» y no «08» sin tener que borrar antes
-    var text by remember { mutableStateOf(value.takeUnless { it == "0" }.orEmpty()) }
-    OutlinedTextField(
-        value = text,
-        onValueChange = { new ->
-            val f = new.filter { it.isDigit() || (decimal && (it == '.' || it == ',')) }.take(6)
-            // Un solo separador: «82,,5» no se lee y se guardaban 0 kg
-            text = if (f.count { it == '.' || it == ',' } > 1) text else f
-            onChange(text)
-        },
-        label = { Text(label) },
-        placeholder = { Text("0") },
-        singleLine = true,
-        // «Siguiente» del teclado pasa de kg a reps (y a la serie de abajo) sin tocar la pantalla
-        keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number, imeAction = androidx.compose.ui.text.input.ImeAction.Next),
-        modifier = modifier,
-    )
 }
 
 /** Diálogos del editor: salir con cambios, borrar la rutina y elegir el descanso. */
@@ -507,20 +499,32 @@ private fun RoutineExerciseCard(
     onEditRest: (String) -> Unit,
 ) {
     var extras by androidx.compose.runtime.saveable.rememberSaveable(re.id, tempoVersion) { mutableStateOf(re.notes.isNotBlank() || !re.tempo.isNullOrBlank() || re.targetRpe != null) }
-    com.bestrong.mobile.ui.components.Panel(content, contentPadding = 0.dp) {
-        Column(Modifier.padding(12.dp)) {
+    // Rediseño Aurora: tarjeta con borde fino; el número del ejercicio en su recuadro violeta junto a la imagen,
+    // «4 × 6–8 · RPE 8» y el descanso como chip
+    RtCard(content, padding = 12.dp) {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Tablero: asa para reordenar arrastrando (subir y bajar siguen en el menú, también para TalkBack)
                 if (reorderable) ReorderHandle(vm, re, index, routine.exercises.size)
-                com.bestrong.mobile.ui.components.ExerciseThumb(re.exercise, 56.dp, Modifier.padding(end = 12.dp))
+                ExerciseNumberTile(index + 1, Modifier.padding(end = 10.dp))
+                com.bestrong.mobile.ui.components.ExerciseThumb(re.exercise, 44.dp, Modifier.padding(end = 12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(re.exercise.displayName(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        stringResource(R.string.rest_value, formatDuration(re.restSeconds.toLong())),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.minimumInteractiveComponentSize().clickable(onClickLabel = stringResource(R.string.rest)) { onEditRest(re.id) },
-                    )
+                    Text(re.exercise.displayName(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val summary = routineExerciseSummary(re)
+                        if (summary.isNotEmpty()) {
+                            Text(
+                                summary,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                        }
+                        RestChip(re.restSeconds) { onEditRest(re.id) }
+                    }
                 }
                 // Subir, bajar y duplicar en un menú: con cuatro botones al lado, el nombre se partía palabra a palabra
                 var reMenu by remember { mutableStateOf(false) }
@@ -562,10 +566,14 @@ private fun RoutineExerciseCard(
                 )
                 com.bestrong.mobile.ui.components.TargetRpeChips(re.exercise.tracking, re.targetRpe) { vm.setTargetRpe(re.id, it) }
             }
-            re.sets.forEachIndexed { i, set ->
-                key(re.id, i, re.sets.size) { RoutineSetRow(vm, re, i, set) }
+            // La tabla de series: cabecera y cada serie en su fila redondeada
+            if (re.sets.isNotEmpty()) RoutineSetHeader(re, removeSlot = 48.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+                re.sets.forEachIndexed { i, set ->
+                    key(re.id, i, re.sets.size) { RoutineSetRow(vm, re, i, set) }
+                }
             }
-            OutlinedButton(onClick = { vm.addSet(re.id) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_set)) }
+            AddSetDashed { vm.addSet(re.id) }
         }
     }
 }
@@ -574,31 +582,37 @@ private fun RoutineExerciseCard(
 @Composable
 private fun RoutineSetRow(vm: RoutineEditorViewModel, re: com.bestrong.core.model.RoutineExercise, i: Int, set: com.bestrong.core.model.RoutineSet) {
     val unit = LocalWeightUnit.current
-    Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         // Tocar el número cambia el tipo de serie (C calentamiento, D drop, F al fallo)
         Text(
             set.type.short.ifEmpty { "${i + 1}" },
-            Modifier.minimumInteractiveComponentSize().clickable(onClickLabel = stringResource(R.string.set_type_change), role = Role.Button) { vm.cycleSetType(re.id, i) }
+            Modifier.width(SET_LABEL_WIDTH).minimumInteractiveComponentSize()
+                .clickable(onClickLabel = stringResource(R.string.set_type_change), role = Role.Button) { vm.cycleSetType(re.id, i) }
                 .wrapContentSize(),
             fontWeight = FontWeight.Bold,
-            color = if (set.type == SetType.NORMAL) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.tertiary,
+            fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+            color = if (set.type == SetType.NORMAL) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary,
         )
         if (re.exercise.tracking == TrackingType.CARDIO) {
-            SmallNumberField(stringResource(R.string.set_minutes), (set.durationSec / 60).toString(), Modifier.weight(1f)) { v ->
+            CompactNumberField(stringResource(R.string.set_minutes), (set.durationSec / 60).toString(), Modifier.weight(1f)) { v ->
                 vm.updateSet(re.id, i) { it.copy(durationSec = (v.toIntOrNull() ?: 0) * 60) }
             }
         } else if (re.exercise.tracking == TrackingType.DURATION) {
-            SmallNumberField(stringResource(R.string.seconds_short), set.durationSec.toString(), Modifier.weight(1f)) { v -> vm.updateSet(re.id, i) { it.copy(durationSec = v.toIntOrNull() ?: 0) } }
+            CompactNumberField(stringResource(R.string.seconds_short), set.durationSec.toString(), Modifier.weight(1f)) { v -> vm.updateSet(re.id, i) { it.copy(durationSec = v.toIntOrNull() ?: 0) } }
         } else {
             val factor = vm.weightFactor(re.exercise)
-            SmallNumberField(unit.label, unit.format(set.weightKg * factor), Modifier.weight(1f), decimal = true) { v ->
+            CompactNumberField(unit.label, unit.format(set.weightKg * factor), Modifier.weight(1f), decimal = true) { v ->
                 // Vacío = 0 kg; un texto a medias que no se lee no borra el peso que había
                 val kg = if (v.isEmpty()) 0.0 else unit.parseToKg(v)
                 if (kg != null) vm.updateSet(re.id, i) { it.copy(weightKg = kg / factor) }
             }
             // De distancia, solo el peso (las reps no se usan; los metros salen de la última vez)
             if (re.exercise.tracking != TrackingType.DISTANCE) {
-                SmallNumberField(stringResource(R.string.reps_short), set.reps.toString(), Modifier.weight(1f)) { v -> vm.updateSet(re.id, i) { it.copy(reps = v.toIntOrNull() ?: 0) } }
+                CompactNumberField(stringResource(R.string.reps_short), set.reps.toString(), Modifier.weight(1f)) { v -> vm.updateSet(re.id, i) { it.copy(reps = v.toIntOrNull() ?: 0) } }
             }
         }
         IconButton(onClick = { vm.removeSet(re.id, i) }) { Icon(Icons.Default.Close, stringResource(R.string.remove_set), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
