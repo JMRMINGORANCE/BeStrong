@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -33,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -75,12 +77,19 @@ fun ProgressPhotosSection(vm: ProfileViewModel) {
     )
     val unlockTitle = stringResource(R.string.progress_unlock_title)
 
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AuroraCard(padding = 0.dp) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionHeader(stringResource(R.string.progress_photos))
-            Text(stringResource(R.string.progress_photos_locked), style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Lock, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.progress_photos_locked), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (!unlocked) {
-                Button(onClick = { BiometricLock.authenticate(context, unlockTitle, onSuccess = { unlocked = true }) }) {
+                Button(
+                    onClick = { BiometricLock.authenticate(context, unlockTitle, onSuccess = { unlocked = true }) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    shape = MaterialTheme.shapes.medium,
+                ) {
                     Icon(Icons.Default.Lock, null)
                     Text(stringResource(R.string.progress_unlock), Modifier.padding(start = 8.dp))
                 }
@@ -107,8 +116,8 @@ fun ProgressPhotosSection(vm: ProfileViewModel) {
                             model = p.file,
                             contentDescription = desc,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(width = 110.dp, height = 146.dp).clip(RoundedCornerShape(12.dp))
-                                .then(if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)) else Modifier)
+                            modifier = Modifier.size(width = 110.dp, height = 146.dp).clip(RoundedCornerShape(18.dp))
+                                .then(if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(18.dp)) else Modifier)
                                 .semantics { selected = isSelected }
                                 .clickable {
                                     if (comparing) {

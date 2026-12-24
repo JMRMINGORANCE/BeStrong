@@ -7,35 +7,33 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -47,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -65,7 +65,6 @@ import com.bestrong.mobile.ui.components.displayName
 import com.bestrong.mobile.ui.components.formatDate
 import com.bestrong.mobile.ui.components.formatShortDate
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MeasurementsScreen(vm: ProfileViewModel, onBack: () -> Unit) {
     val unit = LocalBodyUnit.current
@@ -74,14 +73,10 @@ fun MeasurementsScreen(vm: ProfileViewModel, onBack: () -> Unit) {
     var adding by rememberSaveable { mutableStateOf(false) }
     // Medida que se está corrigiendo (null = nueva)
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
-    // Resto de medidas: una gráfica por cada una con al menos dos datos
-    val others: List<Pair<String, (BodyMeasurement) -> Double?>> = listOf(
-        stringResource(R.string.f_fat) to { m: BodyMeasurement -> m.bodyFatPct },
-        stringResource(R.string.f_waist) to { m: BodyMeasurement -> m.waistCm },
-        stringResource(R.string.f_chest) to { m: BodyMeasurement -> m.chestCm },
-        stringResource(R.string.f_arm) to { m: BodyMeasurement -> m.armCm },
-        stringResource(R.string.f_thigh) to { m: BodyMeasurement -> m.thighCm },
-    )
+    val startNew = {
+        editingId = null
+        adding = true
+    }
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     UndoMeasurementDelete(vm, snackbar)
     // Cambio de peso frente a la medida anterior con peso (la lista va de la más reciente a la más antigua)
@@ -89,82 +84,40 @@ fun MeasurementsScreen(vm: ProfileViewModel, onBack: () -> Unit) {
     Scaffold(
         snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.measurements)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
-                actions = {
-                    ImportMeasurementsButton(vm)
-                    ExportMeasurementsButton(vm, list)
-                    ShareProgressButton(vm, list, unit)
-                },
-            )
-        },
-        floatingActionButton = {
-            // Sin medidas ya está el botón grande de la tarjeta de bienvenida
-            if (list.isNotEmpty()) {
-                FloatingActionButton(onClick = {
-                    editingId = null
-                    adding = true
-                }) { Icon(Icons.Default.Add, stringResource(R.string.add_measurement)) }
+            com.bestrong.mobile.ui.components.BackHeader(null, onBack, Modifier.statusBarsPadding().padding(horizontal = 20.dp)) {
+                ImportMeasurementsButton(vm)
+                ExportMeasurementsButton(vm, list)
+                ShareProgressButton(vm, list, unit)
             }
         },
+        // Aurora: «Añadir medida» como botón ancho abajo (sin medidas ya está el de la tarjeta de bienvenida)
+        bottomBar = { if (list.isNotEmpty()) AddMeasurementBar(startNew) },
     ) { padding ->
-        LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val weights = list.filter { it.weightKg != null }.sortedBy { it.dateEpochMs }
+        LazyColumn(
+            Modifier.padding(padding).fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            item(key = "title") {
+                Text(
+                    stringResource(R.string.measurements),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
             // Sin medidas: qué se puede apuntar y el botón para la primera, en grande
-            if (list.isEmpty()) {
-                item(key = "empty") {
-                    com.bestrong.mobile.ui.components.HeroCard(onClick = {
-                        editingId = null
-                        adding = true
-                    }) {
-                        Icon(Icons.Default.Straighten, null, Modifier.size(40.dp))
-                        Text(stringResource(R.string.measurements_empty_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
-                        Text(stringResource(R.string.measurements_empty_body), style = MaterialTheme.typography.bodyMedium)
-                        Text("+ " + stringResource(R.string.add_measurement), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
-                    }
-                }
-            }
-            if (weights.size >= 2) {
-                item {
-                    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-                        Column(Modifier.padding(16.dp)) {
-                            SectionHeader(stringResource(R.string.body_weight_unit, unit.label))
-                            LineChart(weights.map { ChartPoint(formatShortDate(it.dateEpochMs), it.weightKg!!) }, valueFormatter = { unit.format(it) })
-                            WeightTrendLine(weights.map { it.dateEpochMs to it.weightKg!! }, unit)
-                            WeightGoalLine(vm, weights.map { it.dateEpochMs to it.weightKg!! }, unit)
-                        }
-                    }
-                }
-            }
-            item { BodyCompositionCard(vm, list) }
-            // Siempre visible: sirve precisamente para empezar a pesarse con regularidad
-            item { com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) { Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) { WeighInReminder(vm) } } }
-            others.forEach { (label, value) ->
-                val points = list.filter { value(it) != null }.sortedBy { it.dateEpochMs }
-                if (points.size >= 2) {
-                    item(key = "chart-$label") {
-                        com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-                            Column(Modifier.padding(16.dp)) {
-                                SectionHeader(label)
-                                LineChart(points.map { ChartPoint(formatShortDate(it.dateEpochMs), value(it)!!) }, valueFormatter = { formatWeight(it) })
-                            }
-                        }
-                    }
-                }
-            }
-            relative?.let { (lift, data) ->
-                item(key = "relative") {
-                    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-                        Column(Modifier.padding(16.dp)) {
-                            SectionHeader(stringResource(R.string.relative_strength, ExerciseLibrary.byId(lift)?.displayName() ?: lift))
-                            Text(stringResource(R.string.relative_strength_hint), style = MaterialTheme.typography.bodySmall)
-                            LineChart(data.map { (d, bw, rm) -> ChartPoint(formatShortDate(d), rm / bw) }, valueFormatter = { "%.2f".format(it) })
-                        }
-                    }
-                }
-            }
+            if (list.isEmpty()) item(key = "empty") { MeasurementsWelcome(startNew) }
+            val weights = list.filter { it.weightKg != null }.sortedBy { it.dateEpochMs }
+            if (weights.isNotEmpty()) item(key = "weight") { WeightHero(vm, weights.map { it.dateEpochMs to it.weightKg!! }, unit) }
+            // Sin datos de esos bloques no se añade la fila (si no, queda un hueco del espaciado)
+            if (list.any { m -> listOf(m.bodyFatPct, m.waistCm, m.chestCm, m.armCm, m.thighCm).any { it != null } }) item(key = "metrics") { MetricGrid(list) }
+            if (list.any { it.waistCm != null || (it.weightKg != null && it.bodyFatPct != null) }) item(key = "composition") { BodyCompositionCard(vm, list) }
+            relative?.let { (lift, data) -> item(key = "relative") { RelativeStrengthCard(lift, data) } }
             item(key = "photos") { ProgressPhotosSection(vm) }
+            // Siempre visible: sirve precisamente para empezar a pesarse con regularidad
+            item(key = "reminder") { WeighInReminder(vm) }
+            if (list.isNotEmpty()) item(key = "history") { BlockTitle(stringResource(R.string.aur_profile_history)) }
             items(list, key = { it.id }) { m ->
                 MeasurementItem(m, deltas[m.id], unit, onEdit = {
                     editingId = m.id
@@ -192,6 +145,40 @@ fun MeasurementsScreen(vm: ProfileViewModel, onBack: () -> Unit) {
     }
 }
 
+/** Botón ancho «Añadir medida» fijo abajo, sobre la barra de navegación del sistema. */
+@Composable
+private fun AddMeasurementBar(onAdd: () -> Unit) {
+    Button(
+        onClick = onAdd,
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp).heightIn(min = 56.dp),
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Icon(Icons.Default.Add, null)
+        Text(stringResource(R.string.add_measurement), Modifier.padding(start = 8.dp), fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Sin medidas: qué se puede apuntar y el botón para la primera, en el bloque de acción. */
+@Composable
+private fun MeasurementsWelcome(onAdd: () -> Unit) {
+    com.bestrong.mobile.ui.components.HeroBlock(onClick = onAdd, onClickLabel = stringResource(R.string.add_measurement)) {
+        Icon(Icons.Default.Straighten, null, Modifier.size(40.dp))
+        Text(stringResource(R.string.measurements_empty_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.measurements_empty_body), style = MaterialTheme.typography.bodyMedium)
+        Text("+ " + stringResource(R.string.add_measurement), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+/** Fuerza relativa: el 1RM estimado del básico dividido entre tu peso, con su evolución. */
+@Composable
+private fun RelativeStrengthCard(lift: String, data: List<Triple<Long, Double, Double>>) {
+    AuroraCard(spacing = 8.dp) {
+        SectionHeader(stringResource(R.string.relative_strength, ExerciseLibrary.byId(lift)?.displayName() ?: lift))
+        Text(stringResource(R.string.relative_strength_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LineChart(data.map { (d, bw, rm) -> ChartPoint(formatShortDate(d), rm / bw) }, valueFormatter = { "%.2f".format(it) })
+    }
+}
+
 /** Una medida de la lista con el cambio de peso; tocarla deja corregirla (mismo día y misma medida). */
 @Composable
 private fun MeasurementItem(m: BodyMeasurement, delta: Double?, unit: WeightUnit, onEdit: () -> Unit, onDelete: () -> Unit) {
@@ -205,12 +192,15 @@ private fun MeasurementItem(m: BodyMeasurement, delta: Double?, unit: WeightUnit
         m.armCm?.let { stringResource(R.string.m_arm, formatWeight(it)) },
         m.thighCm?.let { stringResource(R.string.m_thigh, formatWeight(it)) },
     )
-    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit)) {
-        ListItem(
-            headlineContent = { Text(formatDate(m.dateEpochMs) + change) },
-            supportingContent = { Text(parts.joinToString(" · ")) },
-            trailingContent = { IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, stringResource(R.string.action_delete)) } },
-        )
+    Row(
+        Modifier.fillMaxWidth().card(MaterialTheme.shapes.large).clickable(onClick = onEdit).padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(formatDate(m.dateEpochMs) + change, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
@@ -231,9 +221,9 @@ private fun ImportMeasurementsButton(vm: ProfileViewModel) {
             }
         }
     }
-    IconButton(onClick = { launcher.launch(arrayOf("text/*", "text/csv", "text/comma-separated-values", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) }) {
-        Icon(Icons.Default.FileUpload, stringResource(R.string.import_measurements))
-    }
+    com.bestrong.mobile.ui.components.SquareIconButton(Icons.Default.FileUpload, stringResource(R.string.import_measurements), {
+        launcher.launch(arrayOf("text/*", "text/csv", "text/comma-separated-values", "application/csv", "application/vnd.ms-excel", "application/octet-stream"))
+    })
 }
 
 /** Guarda las medidas en un CSV (fecha y cada medida). */
@@ -246,9 +236,7 @@ private fun ExportMeasurementsButton(vm: ProfileViewModel, list: List<BodyMeasur
     val launcher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         uri?.let { vm.exportMeasurementsCsv(it) { ok -> android.widget.Toast.makeText(context, if (ok) done else failed, android.widget.Toast.LENGTH_SHORT).show() } }
     }
-    IconButton(onClick = { launcher.launch("bestrong-medidas.csv") }) {
-        Icon(Icons.Default.FileDownload, stringResource(R.string.export_measurements))
-    }
+    com.bestrong.mobile.ui.components.SquareIconButton(Icons.Default.FileDownload, stringResource(R.string.export_measurements), { launcher.launch("bestrong-medidas.csv") })
 }
 
 /** Id → cambio de peso (kg) frente a la medida anterior que tenía peso; sin entrada si no hay con qué comparar. */
@@ -416,9 +404,17 @@ private fun WeighInReminder(vm: ProfileViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val askNotifications = com.bestrong.mobile.ui.components.rememberNotificationPermission()
-    Column(Modifier.padding(top = 8.dp)) {
-        Text(stringResource(R.string.weigh_in_reminder, com.bestrong.mobile.data.WEIGH_IN_HOUR), style = MaterialTheme.typography.labelMedium)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    AuroraCard(spacing = 8.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            com.bestrong.mobile.ui.components.IconTile(Icons.Default.NotificationsActive, androidx.compose.ui.graphics.Color.Unspecified)
+            Text(
+                stringResource(R.string.weigh_in_reminder, com.bestrong.mobile.data.WEIGH_IN_HOUR),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             androidx.compose.material3.FilterChip(
                 selected = settings.weighInDay == null,
                 onClick = { vm.updateSettings { it.copy(weighInDay = null) } },
@@ -438,13 +434,13 @@ private fun WeighInReminder(vm: ProfileViewModel) {
         // Y una vez al mes, las medidas con cinta
         // Toda la fila es el interruptor: TalkBack lo lee con su nombre (y tocar el texto también lo cambia)
         Row(
-            Modifier.fillMaxWidth().padding(top = 8.dp).toggleable(value = settings.measureReminder, role = androidx.compose.ui.semantics.Role.Switch) { on ->
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = settings.measureReminder, role = androidx.compose.ui.semantics.Role.Switch) { on ->
                 if (on) askNotifications()
                 vm.updateSettings { it.copy(measureReminder = on) }
             },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.measure_reminder), style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.measure_reminder), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             androidx.compose.material3.Switch(checked = settings.measureReminder, onCheckedChange = null)
         }
     }
@@ -539,12 +535,10 @@ private fun ShareProgressButton(vm: ProfileViewModel, list: List<BodyMeasurement
         }
         addAll(measurementChanges(list, labels))
     }
-    IconButton(
-        onClick = {
-            val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, (listOf(title) + lines).joinToString("\n"))
-            context.startActivity(android.content.Intent.createChooser(send, null))
-        },
-    ) { Icon(Icons.Default.Share, stringResource(R.string.share_progress)) }
+    com.bestrong.mobile.ui.components.SquareIconButton(Icons.Default.Share, stringResource(R.string.share_progress), {
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, (listOf(title) + lines).joinToString("\n"))
+        context.startActivity(android.content.Intent.createChooser(send, null))
+    })
 }
 
 /** «Cintura (cm): 84 (−2)»: cada medida, la última y su cambio desde la primera. */
@@ -575,8 +569,8 @@ internal fun BodyCompositionCard(vm: ProfileViewModel, list: List<BodyMeasuremen
     val fat = both?.bodyFatPct
     if (waist == null && (weight == null || fat == null)) return
     val height = settings.heightCm
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    AuroraCard(padding = 0.dp) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionHeader(stringResource(R.string.body_comp_title))
             // La cintura objetivo no necesita la altura
             waist?.let { WaistGoalLine(vm, sorted.mapNotNull { m -> m.waistCm?.let { m.dateEpochMs to it } }.reversed(), settings.waistGoalCm, settings.waistGoalStartCm) }

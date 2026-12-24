@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Campaign
@@ -45,49 +45,52 @@ import com.bestrong.mobile.shared.R
 @Composable
 fun CommunitySection(onPropose: () -> Unit, onMine: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // Rediseño Bento: proponer, lo más importante de la pestaña, en el bloque de acción
-        com.bestrong.mobile.ui.components.HeroBlock {
-            Text(
-                stringResource(R.string.community_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(stringResource(R.string.community_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(onClick = onPropose, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        // Aurora: proponer, lo más importante, en una tarjeta con la bombilla en violeta y el botón ancho
+        AuroraCard(spacing = 14.dp) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(
+                    Modifier.size(44.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Default.Lightbulb, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        stringResource(R.string.community_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(stringResource(R.string.community_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Button(onClick = onPropose, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = MaterialTheme.shapes.large) {
                 Icon(Icons.Default.Lightbulb, null, Modifier.size(20.dp))
                 Text(stringResource(R.string.proposals_open), Modifier.padding(start = 8.dp), fontWeight = FontWeight.Bold)
             }
-            OutlinedButton(onClick = onMine, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            OutlinedButton(onClick = onMine, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = MaterialTheme.shapes.large) {
                 Text(stringResource(R.string.proposals_tab_mine), color = androidx.compose.material3.LocalContentColor.current)
             }
         }
-        com.bestrong.mobile.ui.components.Panel {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(
-                    stringResource(R.string.community_how),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Step(Icons.Default.Lightbulb, R.string.community_step1)
-                Step(Icons.Default.Forum, R.string.community_step2)
-                Step(Icons.Default.RocketLaunch, R.string.community_step3)
-                Step(Icons.Default.TrackChanges, R.string.community_step4)
-            }
+        AuroraCard(spacing = 14.dp) {
+            Text(
+                stringResource(R.string.community_how),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
+            )
+            Step(Icons.Default.Lightbulb, R.string.community_step1)
+            Step(Icons.Default.Forum, R.string.community_step2)
+            Step(Icons.Default.RocketLaunch, R.string.community_step3)
+            Step(Icons.Default.TrackChanges, R.string.community_step4)
         }
     }
 }
 
 @Composable
 private fun Step(icon: ImageVector, text: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(
-            Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
-        }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        com.bestrong.mobile.ui.components.IconTile(icon, androidx.compose.ui.graphics.Color.Unspecified)
         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }
@@ -107,13 +110,12 @@ fun CommunityDialog(onPropose: () -> Unit, onMine: () -> Unit, onDismiss: () -> 
         com.bestrong.mobile.ui.theme.ScreenBackdrop {
             androidx.compose.material3.Scaffold(
                 topBar = {
-                    androidx.compose.material3.TopAppBar(
-                        title = { Text(stringResource(R.string.community_tab)) },
-                        navigationIcon = {
-                            androidx.compose.material3.IconButton(onClick = onDismiss) {
-                                Icon(Icons.Default.Close, stringResource(R.string.action_close))
-                            }
-                        },
+                    com.bestrong.mobile.ui.components.BackHeader(
+                        stringResource(R.string.community_tab),
+                        onDismiss,
+                        Modifier.statusBarsPadding().padding(horizontal = 20.dp),
+                        backIcon = Icons.Default.Close,
+                        backLabel = stringResource(R.string.action_close),
                     )
                 },
             ) { padding ->
@@ -132,10 +134,10 @@ fun CommunityDialog(onPropose: () -> Unit, onMine: () -> Unit, onDismiss: () -> 
 /** Avisos del equipo, el más reciente primero; sin ninguno, se explica dónde llegarán. */
 @Composable
 internal fun AnnouncementsPanel(list: List<com.bestrong.mobile.notify.Announcement>) {
-    com.bestrong.mobile.ui.components.Panel {
+    AuroraCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Default.Campaign, null, tint = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                com.bestrong.mobile.ui.components.IconTile(Icons.Default.Campaign, androidx.compose.ui.graphics.Color.Unspecified)
                 Text(
                     stringResource(R.string.community_announcements),
                     style = MaterialTheme.typography.titleMedium,

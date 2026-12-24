@@ -79,6 +79,7 @@ import com.bestrong.mobile.ui.components.SettingsPage
 import com.bestrong.mobile.ui.components.SettingsRow
 import com.bestrong.mobile.ui.components.SettingsSwitchRow
 import com.bestrong.mobile.ui.components.SettingsTint
+import com.bestrong.mobile.ui.components.label
 import com.bestrong.mobile.ui.help.HelpDialog
 import com.bestrong.mobile.ui.help.TutorialDialog
 
@@ -122,10 +123,18 @@ fun SettingsTab(vm: ProfileViewModel, modifier: Modifier = Modifier, openPage: S
     }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-        SettingsGroup(null) {
+        // Aurora: un solo grupo «General» con los cinco apartados y, debajo, «Ayuda e información»
+        SettingsGroup(stringResource(R.string.aur_profile_general)) {
             SettingsNavRow(stringResource(R.string.s_training_title), Icons.Default.FitnessCenter, SettingsTint.Blue, { page = SettingsPageId.TRAINING }, stringResource(R.string.s_training_summary))
             SettingsDivider()
-            SettingsNavRow(stringResource(R.string.appearance), Icons.Default.Palette, SettingsTint.Purple, { page = SettingsPageId.APPEARANCE }, stringResource(R.string.s_appearance_summary))
+            SettingsNavRow(
+                stringResource(R.string.appearance),
+                Icons.Default.Palette,
+                SettingsTint.Purple,
+                { page = SettingsPageId.APPEARANCE },
+                // El estilo elegido delante («Aurora · Tema, color…»): sin quitar sitio al título
+                settings.appearance.style.label() + " · " + stringResource(R.string.s_appearance_summary),
+            )
             SettingsDivider()
             SettingsNavRow(stringResource(R.string.s_data_title), Icons.Default.Backup, SettingsTint.Teal, { page = SettingsPageId.DATA }, stringResource(R.string.s_data_summary))
             SettingsDivider()
@@ -137,8 +146,7 @@ fun SettingsTab(vm: ProfileViewModel, modifier: Modifier = Modifier, openPage: S
                 summary = if (permissions.ready == permissions.total) stringResource(R.string.perm_all_ready) else stringResource(R.string.perm_ready, permissions.ready, permissions.total),
                 badge = permissions.essentialMissing.takeIf { it > 0 }?.toString(),
             )
-        }
-        SettingsGroup(null) {
+            SettingsDivider()
             SettingsNavRow(stringResource(R.string.s_advanced_title), Icons.Default.Tune, SettingsTint.Slate, { page = SettingsPageId.ADVANCED }, stringResource(R.string.s_advanced_summary))
         }
         SettingsGroup(stringResource(R.string.settings_help)) {
