@@ -26,13 +26,28 @@ val FigureStyle = androidx.compose.ui.text.TextStyle(
     fontFeatureSettings = "tnum",
 )
 
-/** Etiqueta pequeña en mayúsculas con aire («PRESS BANCA · 3/5»). */
+/** Etiqueta pequeña en mayúsculas con aire («HOY TOCA», «SIGUIENTE»): Aurora, letra de palo seco y espaciada. */
 val KickerStyle = androidx.compose.ui.text.TextStyle(
-    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-    fontSize = 10.sp,
-    letterSpacing = 1.5.sp,
+    fontSize = 11.sp,
+    letterSpacing = 1.3.sp,
 )
+
+/** Aurora: violeta claro de las etiquetas, el acento aclarado (se lee bien sobre negro con cualquier acento). */
+val KickerTint: Color
+    @Composable @ReadOnlyComposable
+    get() = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primary, Color.White, KICKER_LIGHTEN)
+
+/** Aurora: borde fino de las tarjetas y píldoras (blanco al 7 %). */
+val CardEdge = Color.White.copy(alpha = 0.07f)
+
+/** Aurora: pista apagada de anillos y arcos, y fondo de los círculos sin hacer. */
+val TrackColor: Color
+    @Composable @ReadOnlyComposable
+    get() = MaterialTheme.colorScheme.onSurface.copy(alpha = TRACK_ALPHA)
+
+private const val KICKER_LIGHTEN = 0.45f
+private const val TRACK_ALPHA = 0.12f
 
 /** Unidad de peso elegida en el móvil. */
 val LocalWeightUnit = staticCompositionLocalOf { WeightUnit.KG }
@@ -58,12 +73,7 @@ private fun wearColors(style: String, accent: String): ColorScheme {
     val bento = style == "BENTO" || style == "BENTO_CLARO"
     // Aurora (el de serie, también si llega un nombre desconocido): violeta eléctrico sobre negro azulado
     val aurora = style == "AURORA" || style == "AURORA_CLARO" || style !in KnownStyles
-    val surface = when {
-        aurora -> 0xFF15151F
-        titanio -> 0xFF222326
-        bento -> 0xFF17191C
-        else -> 0xFF151517
-    }
+    val surface = surfaceFor(aurora, titanio, bento)
     // Acento elegido en el móvil (con fondo negro siempre se usan sus tonos oscuros). El verde no se aplica en el
     // reloj: es el color de «hecho» y en la pantalla pequeña acción y hecho se confundirían
     return when (accent) {
@@ -82,6 +92,14 @@ private fun wearColors(style: String, accent: String): ColorScheme {
             scheme(0xFFE10600, 0xFFFFFFFF, 0xFF4A0703, 0xFFFFDAD5, 0xFFFFB547, 0xFF2A1A00, surface)
         }
     }
+}
+
+/** Fondo de tarjetas y botones de cada estilo. */
+private fun surfaceFor(aurora: Boolean, titanio: Boolean, bento: Boolean): Long = when {
+    aurora -> 0xFF15151F
+    titanio -> 0xFF222326
+    bento -> 0xFF17191C
+    else -> 0xFF151517
 }
 
 /** Nombres de estilo que conoce el reloj; uno nuevo del móvil se ve como Aurora. */

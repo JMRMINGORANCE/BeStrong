@@ -88,8 +88,11 @@ fun RestScreen(session: WorkoutSession) {
             CircularProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.fillMaxSize().padding(RING_EDGE),
-                // «Enfoque»: anillo blanco; los últimos 10 s, en el color de acción (a punto de volver a la barra)
-                colors = ProgressIndicatorDefaults.colors(indicatorColor = if (remaining <= WARN_SECONDS) Brand else MaterialTheme.colorScheme.onSurface),
+                // Aurora: anillo violeta sobre una pista apagada; los últimos 10 s, en blanco (a punto de volver a la barra)
+                colors = ProgressIndicatorDefaults.colors(
+                    indicatorColor = if (remaining <= WARN_SECONDS) MaterialTheme.colorScheme.onSurface else Brand,
+                    trackColor = TrackColor,
+                ),
                 strokeWidth = ringWidth,
             )
             val transition = workout?.takeIf { settings.nextExerciseCard }?.let(::nextExerciseTransition)
@@ -102,7 +105,7 @@ fun RestScreen(session: WorkoutSession) {
                 RoomyKicker(R.string.rest)
                 RestCountdown(remaining)
                 val zone = session.heartRateZone(metrics.heartRate)
-                Text("♥ ${metrics.heartRate ?: "--"}" + if (zone > 0) " · " + stringResource(R.string.hr_zone, zone) else "", color = HeartRed, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                HeartRate("${metrics.heartRate ?: "--"}" + if (zone > 0) " · " + stringResource(R.string.hr_zone, zone) else "")
                 // Un solo aviso (el récord manda, y va antes que lo que sigue)
                 if (record) Text(stringResource(R.string.new_record_live), color = Record, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
                 next?.let { (we, s) -> NextLine(we, s, settings) }
@@ -131,28 +134,35 @@ private fun InsideRing(session: WorkoutSession, action: String, symbol: String, 
         RoundScreenColumn(top = 4.dp, bottom = below + restButton + 2.dp, edgeMargin = 2.dp, spacing = if (compactScreen) 0.dp else 2.dp, content = content)
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = below), horizontalArrangement = Arrangement.spacedBy(REST_GAP)) {
             val round = Modifier.size(restButton)
-            TextButton(onClick = { session.adjustRest(-15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = round.describedAs(stringResource(R.string.a11y_rest_minus))) { Text("-15", fontSize = fixedSp(13f), maxLines = 1) }
+            TextButton(onClick = { session.adjustRest(-15) }, colors = restSideColors(), modifier = round.describedAs(stringResource(R.string.a11y_rest_minus))) { Text("-15", fontSize = fixedSp(13f), maxLines = 1) }
             TextButton(onClick = session::stopRest, colors = TextButtonDefaults.filledTextButtonColors(), modifier = round.describedAs(action)) { Text(symbol) }
-            TextButton(onClick = { session.adjustRest(15) }, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = round.describedAs(stringResource(R.string.a11y_rest_plus))) { Text("+15", fontSize = fixedSp(13f), maxLines = 1) }
+            TextButton(onClick = { session.adjustRest(15) }, colors = restSideColors(), modifier = round.describedAs(stringResource(R.string.a11y_rest_plus))) { Text("+15", fontSize = fixedSp(13f), maxLines = 1) }
         }
     }
 }
 
-/** Título pequeño («DESCANSO»), solo donde sobra sitio. */
+/** ±15 s: píldoras oscuras de Aurora. */
+@Composable
+private fun restSideColors() = TextButtonDefaults.filledTonalTextButtonColors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    contentColor = MaterialTheme.colorScheme.onSurface,
+)
+
+/** Título pequeño en violeta claro («DESCANSO», «SIGUIENTE»), solo donde sobra sitio. */
 @Composable
 private fun RoomyKicker(text: Int) {
-    if (!compactScreen) Text(stringResource(text).uppercase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (!compactScreen) Text(stringResource(text).uppercase(), style = KickerStyle, color = KickerTint)
 }
 
 @Composable
 private fun RestCountdown(remaining: Long) {
-    val size = if (compactScreen) 38f else 44f
+    val size = if (compactScreen) 38f else 46f
     FigureText(formatDuration(remaining), size, Modifier.height((size + 3).dp).wrapContentHeight())
 }
 
-/** Anillo grueso, como las esferas del rediseño Bento; más fino si hace falta el sitio. */
+/** Anillo fino de Aurora; aún más fino si hace falta el sitio. */
 private val ringWidth: Dp
-    @Composable get() = if (compactScreen) 6.dp else 12.dp
+    @Composable get() = if (compactScreen) 5.dp else 7.dp
 
 /** Los tres botones de abajo: cuanto menores, más abajo caben y más sitio queda para lo demás. */
 private val restButton: Dp
@@ -228,8 +238,8 @@ internal fun nextExerciseTransition(w: Workout): Pair<WorkoutExercise, WorkoutSe
 private fun NextExerciseContent(we: WorkoutExercise, set: WorkoutSet, remaining: Long, settings: SharedSettings, session: WorkoutSession) {
     val unit = LocalWeightUnit.current
     InsideRing(session, stringResource(R.string.next_exercise_start), "▶") {
+        FigureText(formatDuration(remaining), if (compactScreen) 24f else 34f, Modifier.height(if (compactScreen) 28.dp else 38.dp).wrapContentHeight())
         RoomyKicker(R.string.next_exercise_title)
-        FigureText(formatDuration(remaining), if (compactScreen) 23f else 28f, Modifier.height(if (compactScreen) 27.dp else 32.dp).wrapContentHeight())
         Text(
             we.exercise.displayName(),
             style = if (compactScreen) MaterialTheme.typography.labelMedium.copy(fontSize = cappedSp(14f, 16f)) else MaterialTheme.typography.titleSmall,
@@ -247,6 +257,7 @@ private fun NextExerciseContent(we: WorkoutExercise, set: WorkoutSet, remaining:
         if (loadsBar(we.exercise, set)) {
             val load = PlateCalculator.calculate(unit.fromKg(set.weightKg), unit, unit.fromKg(settings.barKgFor(we.exercise.id)))
             if (load.perSide.isNotEmpty()) {
+                if (!compactScreen) PlateBar(load.perSide)
                 Text(
                     stringResource(R.string.next_exercise_plates, load.perSide.joinToString(" + ") { formatWeight(it) }),
                     style = MaterialTheme.typography.labelSmall,
@@ -267,3 +278,32 @@ private fun loadsBar(exercise: com.bestrong.core.model.Exercise, set: com.bestro
     val barbell = exercise.equipment == com.bestrong.core.model.Equipment.BARBELL || exercise.equipment == com.bestrong.core.model.Equipment.SMITH
     return barbell && exercise.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS && set.weightKg > 0
 }
+
+/** Dibujo de la barra cargada: los discos de un lado (más altos cuanto más pesan), reflejados en el otro. */
+@Composable
+private fun PlateBar(perSide: List<Double>) {
+    val plate = MaterialTheme.colorScheme.onSurfaceVariant
+    val bar = MaterialTheme.colorScheme.onSurface.copy(alpha = BAR_ALPHA)
+    androidx.compose.foundation.Canvas(Modifier.padding(vertical = 3.dp).size(width = 112.dp, height = 18.dp)) {
+        val mid = size.height / 2
+        drawLine(bar, androidx.compose.ui.geometry.Offset(0f, mid), androidx.compose.ui.geometry.Offset(size.width, mid), strokeWidth = 3.dp.toPx())
+        val heaviest = perSide.maxOrNull()?.takeIf { it > 0 } ?: return@Canvas
+        val w = 5.dp.toPx()
+        val gap = 2.dp.toPx()
+        // Del collarín hacia fuera: el disco más pesado, pegado a él
+        val collar = size.width * COLLAR
+        perSide.take(MAX_PLATES).forEachIndexed { i, kg ->
+            val h = size.height * (MIN_PLATE + (1 - MIN_PLATE) * (kg / heaviest).toFloat())
+            val corner = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx())
+            val plateSize = androidx.compose.ui.geometry.Size(w, h)
+            val left = collar - (i + 1) * (w + gap)
+            drawRoundRect(plate, androidx.compose.ui.geometry.Offset(left, mid - h / 2), plateSize, corner)
+            drawRoundRect(plate, androidx.compose.ui.geometry.Offset(size.width - left - w, mid - h / 2), plateSize, corner)
+        }
+    }
+}
+
+private const val BAR_ALPHA = 0.35f
+private const val COLLAR = 0.4f
+private const val MIN_PLATE = 0.45f
+private const val MAX_PLATES = 6

@@ -25,6 +25,9 @@ object WearRoutes {
     const val CARDIO = "cardio"
     const val ROUTINE_NEW = "routine_new"
     const val CALIBRATE = "calibrate"
+    const val ROUTINE_PREVIEW = "routine_preview/{id}"
+
+    fun routinePreview(id: String) = "routine_preview/$id"
 }
 
 @Composable
@@ -94,7 +97,7 @@ fun WearApp(container: WearContainer, startRequest: StateFlow<String?>, ambient:
             }
             // Solo en pantallas sin nada a medias (el editor de rutinas perdería lo añadido y el cardio su resumen)
             val route = nav.currentBackStackEntryAsState().value?.destination?.route
-            if (isAmbient && route in setOf(WearRoutes.HOME, WearRoutes.SUMMARY)) {
+            if (isAmbient && route in setOf(WearRoutes.HOME, WearRoutes.SUMMARY, WearRoutes.ROUTINE_PREVIEW)) {
                 AmbientIdleScreen()
                 return@CompositionLocalProvider
             }
@@ -107,7 +110,16 @@ fun WearApp(container: WearContainer, startRequest: StateFlow<String?>, ambient:
                             onStart = { nav.navigate(WearRoutes.WORKOUT) { launchSingleTop = true } },
                             onCardio = { nav.navigate(WearRoutes.CARDIO) { launchSingleTop = true } },
                             onCreateRoutine = { nav.navigate(WearRoutes.ROUTINE_NEW) },
+                            onPreview = { id -> nav.navigate(WearRoutes.routinePreview(id)) },
                         )
+                    }
+                    composable(WearRoutes.ROUTINE_PREVIEW) { entry ->
+                        RoutinePreviewScreen(container, entry.arguments?.getString("id").orEmpty()) {
+                            nav.navigate(WearRoutes.WORKOUT) {
+                                popUpTo(WearRoutes.HOME)
+                                launchSingleTop = true
+                            }
+                        }
                     }
                     composable(WearRoutes.WORKOUT) {
                         WorkoutScreen(
@@ -133,7 +145,8 @@ fun WearApp(container: WearContainer, startRequest: StateFlow<String?>, ambient:
                     composable(WearRoutes.CARDIO) {
                         // Al salir (también deslizando) el resumen del cardio ya visto no vuelve a salir
                         DisposableEffect(Unit) { onDispose { if (container.cardio.state.value == null) container.cardio.dismissFinished() } }
-                        CardioScreen(container.cardio) { nav.navigate(WearRoutes.HOME) { popUpTo(0) } }
+                        val history by container.store.history.collectAsStateWithLifecycle()
+                        CardioScreen(container.cardio, history) { nav.navigate(WearRoutes.HOME) { popUpTo(0) } }
                     }
                     composable(WearRoutes.ROUTINE_NEW) { RoutineCreateScreen(container) { nav.popBackStack() } }
                     composable(WearRoutes.CALIBRATE) { CalibrationScreen(session) { nav.popBackStack() } }
