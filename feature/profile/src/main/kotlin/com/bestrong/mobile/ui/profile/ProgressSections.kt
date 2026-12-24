@@ -92,7 +92,7 @@ fun StrengthSection(vm: ProfileViewModel, onOpenExercise: (String) -> Unit, onGo
         } else if (stats.loaded) {
             // Como en el diseño: el reto, los mejores 1RM, los logros y los totales; luego las gráficas y el equilibrio
             advanced.challenge?.let { c -> item(span = { GridItemSpan(maxLineSpan) }) { ChallengeHero(c, stats.topOneRepMax) } }
-            item(span = { GridItemSpan(maxLineSpan) }) { BestOneRmCard(stats.topOneRepMax, vm::exerciseOf, onOpenExercise) }
+            item(span = { GridItemSpan(maxLineSpan) }) { BestOneRmCard(stats.topOneRepMax, vm::exerciseOf, onOpenExercise, stats.oneRmTrends) }
             if (advanced.achievements.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { AchievementsCard(advanced.achievements) }
             item(span = { GridItemSpan(maxLineSpan) }) { StrengthTotalsCard(stats) }
             item { WeeklyVolumeCard(stats) }

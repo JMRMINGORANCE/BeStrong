@@ -112,7 +112,12 @@ private fun ProgressRing(progress: Float) {
 
 /** «Mejores 1RM estimados»: uno por ejercicio con su fecha; tocarlo abre su detalle (donde están las demás marcas). */
 @Composable
-fun BestOneRmCard(best: List<PersonalRecord>, exerciseOf: (String) -> Exercise?, onOpenExercise: (String) -> Unit) {
+fun BestOneRmCard(
+    best: List<PersonalRecord>,
+    exerciseOf: (String) -> Exercise?,
+    onOpenExercise: (String) -> Unit,
+    trends: Map<String, List<Double>> = emptyMap(),
+) {
     ProgressCard(contentPadding = 16.dp) {
         Text(stringResource(R.string.best_1rm), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         if (best.isEmpty()) Text(stringResource(R.string.complete_sets_for_records), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -121,13 +126,13 @@ fun BestOneRmCard(best: List<PersonalRecord>, exerciseOf: (String) -> Exercise?,
             // Con mancuernas como total del par, el mismo número que en el detalle del ejercicio (también los propios)
             val pair = (exerciseOf(pr.exerciseId) ?: com.bestrong.core.library.ExerciseLibrary.byId(pr.exerciseId))
                 ?.let { com.bestrong.mobile.ui.components.pairFactor(it) } ?: 1
-            BestRow(pr, pair) { onOpenExercise(pr.exerciseId) }
+            BestRow(pr, pair, trends[pr.exerciseId].orEmpty()) { onOpenExercise(pr.exerciseId) }
         }
     }
 }
 
 @Composable
-private fun BestRow(pr: PersonalRecord, pair: Int, onClick: () -> Unit) {
+private fun BestRow(pr: PersonalRecord, pair: Int, trend: List<Double>, onClick: () -> Unit) {
     val unit = LocalWeightUnit.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(MaterialTheme.shapes.extraSmall).clickable(onClick = onClick).padding(vertical = 6.dp),
@@ -140,8 +145,50 @@ private fun BestRow(pr: PersonalRecord, pair: Int, onClick: () -> Unit) {
             Text(pr.exerciseLabel(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(formatShortDate(pr.dateEpochMs), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (trend.size >= 2) OneRmTrendColumn(trend.map { it * pair })
         Text(unit.format(pr.value * pair), style = MaterialTheme.typography.titleLarge, fontFamily = FigureFont, fontWeight = FontWeight.Bold)
         Text(unit.label, Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Mini gráfica de los últimos 1RM y el cambio desde el primero («+4 kg»: verde si sube, apagado si no). */
+@Composable
+private fun OneRmTrendColumn(trend: List<Double>) {
+    val unit = LocalWeightUnit.current
+    // En unidades enteras: un 1RM estimado tiene decimales que aquí solo serían ruido («+3,33 kg»)
+    val steps = kotlin.math.round(unit.fromKg(com.bestrong.core.stats.OneRmTrend.delta(trend) ?: 0.0))
+    val up = steps > 0
+    val sign = when {
+        up -> "+"
+        steps < 0 -> "\u2212"
+        else -> ""
+    }
+    Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.End) {
+        Sparkline(trend, MaterialTheme.colorScheme.primary)
+        Text(
+            sign + unit.format(unit.toKg(kotlin.math.abs(steps)), withUnit = true),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = if (up) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun Sparkline(values: List<Double>, color: androidx.compose.ui.graphics.Color) {
+    Canvas(Modifier.size(64.dp, 24.dp).clearAndSetSemantics {}) {
+        val min = values.min()
+        val range = (values.max() - min).takeIf { it > 0 } ?: 1.0
+        val stroke = 2.dp.toPx()
+        val stepX = (size.width - stroke) / (values.size - 1)
+        val h = size.height - stroke
+        fun point(i: Int) = Offset(stroke / 2 + i * stepX, stroke / 2 + (h * (1 - (values[i] - min) / range)).toFloat())
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(point(0).x, point(0).y)
+            for (i in 1 until values.size) point(i).let { lineTo(it.x, it.y) }
+        }
+        drawPath(path, color, style = Stroke(stroke, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawCircle(color, stroke * 1.4f, point(values.size - 1))
     }
 }
 

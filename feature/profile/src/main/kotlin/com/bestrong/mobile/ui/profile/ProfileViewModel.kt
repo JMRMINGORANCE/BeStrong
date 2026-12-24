@@ -68,6 +68,10 @@ data class ProfileStats(
     val totalSets: Int = 0,
     /** Series por músculo de las últimas 8 semanas (el más trabajado primero). */
     val muscleTrend: Map<MuscleGroup, List<Pair<java.time.LocalDate, Double>>> = emptyMap(),
+    /** Últimos mejores 1RM por entreno de cada ejercicio de [topOneRepMax] (mini gráfica y cambio). */
+    val oneRmTrends: Map<String, List<Double>> = emptyMap(),
+    /** «Miembro desde»: lo primero entre el primer entreno y la instalación de la app; null si no hay ninguno. */
+    val memberSinceEpochMs: Long? = null,
 )
 
 /** Estadísticas de la fase 3 (equilibrio, logros, recuperación…). */
@@ -124,9 +128,20 @@ class ProfileViewModel @Inject constructor(
         _messages.tryEmit(context.getString(R.string.hc_import_weight_done, fresh.size))
     }
 
+    /** Cuándo se instaló la app (la primera vez); null si no se sabe. */
+    private val installTime: Long? by lazy {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime }.getOrNull()?.takeIf { it > 0 }
+    }
+
     val stats: StateFlow<ProfileStats> = repo.history.map { history ->
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
+        // Solo ejercicios de peso y reps: en los de peso corporal lastrados el 1RM saldría solo del lastre
+        val top = WorkoutStats.personalRecords(history).values
+            .mapNotNull { it[RecordType.BEST_ONE_REP_MAX] }
+            .filter { r -> history.any { w -> w.exercises.any { it.exercise.id == r.exerciseId && it.exercise.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS } } }
+            .sortedByDescending { it.value }
+            .take(8)
         ProfileStats(
             loaded = true,
             totalWorkouts = history.size,
@@ -136,12 +151,9 @@ class ProfileViewModel @Inject constructor(
             weeklyStreak = WorkoutStats.weeklyStreak(history, today, zone),
             weeks = WorkoutStats.weeklySummary(history, 12, today, zone),
             muscles30d = WorkoutStats.setsPerMuscle(history, System.currentTimeMillis() - 30L * 24 * 3600 * 1000),
-            // Solo ejercicios de peso y reps: en los de peso corporal lastrados el 1RM saldría solo del lastre
-            topOneRepMax = WorkoutStats.personalRecords(history).values
-                .mapNotNull { it[RecordType.BEST_ONE_REP_MAX] }
-                .filter { r -> history.any { w -> w.exercises.any { it.exercise.id == r.exerciseId && it.exercise.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS } } }
-                .sortedByDescending { it.value }
-                .take(8),
+            topOneRepMax = top,
+            memberSinceEpochMs = listOfNotNull(history.minOfOrNull { it.startedAtEpochMs }?.takeIf { it > 0 }, installTime).minOrNull(),
+            oneRmTrends = top.associate { it.exerciseId to com.bestrong.core.stats.OneRmTrend.series(it.exerciseId, history) },
             weeklyMuscles = WorkoutStats.weeklySetsPerMuscle(history, today, zone),
             muscleTrend = WorkoutStats.muscleTrend(history, today, zone),
         )
