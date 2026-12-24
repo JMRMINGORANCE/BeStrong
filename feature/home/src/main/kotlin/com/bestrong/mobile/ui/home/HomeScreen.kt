@@ -23,10 +23,12 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -36,7 +38,6 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -67,7 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -145,44 +146,54 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Solo tres cosas: lo que toca hoy (con los accesos rápidos, discretos), la semana y las rutinas
+            // Lo que toca hoy (o el entreno abierto), la semana y las rutinas; sin rutinas, cómo empezar
             item(span = full) {
-                Greeting(onOpenProfile) {
+                HoyHeader(onOpenProfile) {
                     GymChip(vm)
                     IconButton(onClick = onOpenSearch) { Icon(Icons.Default.Search, stringResource(R.string.srch_open)) }
                 }
             }
+            val noRoutines = routines.none { !it.archived }
+            // Recién llegado: «Tu primer entreno» en vez de los accesos rápidos (y sin semana vacía que enseñar)
+            val newcomer = noRoutines && active == null && today == null
             active?.let { w -> item(span = full) { ActiveWorkoutCard(w, vm.rest.collectAsStateWithLifecycle().value, onOpenWorkout) } }
             if (active == null) todayItems(vm, TodayData(today, suggested, history, lastByRoutine), onOpenWorkout)
-            item(span = full) {
-                QuickActions(
-                    // Si arriba ya hay una tarjeta destacada (entreno abierto, lo que toca), el entreno libre no compite con ella
-                    highlightEmpty = active == null && today == null && suggested == null,
-                    onEmpty = { vm.startEmpty(onOpenWorkout) },
-                    onWatch = { vm.startOnWatch(null); Unit }.takeIf { active != null || (today == null && suggested == null) },
-                    onPrograms = { showPrograms = true },
-                )
+            if (newcomer) {
+                item(span = full) { FirstWorkoutCard(onEmpty = { vm.startEmpty(onOpenWorkout) }, onPrograms = { showPrograms = true }) }
+            } else {
+                item(span = full) {
+                    QuickActions(
+                        // Si arriba ya hay una tarjeta destacada (entreno abierto, lo que toca), el entreno libre no compite con ella
+                        highlightEmpty = active == null && today == null && suggested == null,
+                        onEmpty = { vm.startEmpty(onOpenWorkout) },
+                        onWatch = { vm.startOnWatch(null); Unit }.takeIf { active != null || (today == null && suggested == null) },
+                        onPrograms = { showPrograms = true },
+                    )
+                }
             }
-            // La semana en una sola tarjeta: días, racha, volumen y cardio (los músculos están en Perfil)
-            item(span = full) { WeekStrip(week, canChangeGoal = today == null, onGoalChange = vm::setWeeklyGoal) { CardioWeekLine(vm) } }
+            // La semana: días, racha, volumen y cardio (los músculos están en Progreso)
+            if (!newcomer || history.any { it.isFinished }) {
+                item(span = full) { WeekStrip(week, canChangeGoal = today == null, onGoalChange = vm::setWeeklyGoal) { CardioWeekLine(vm) } }
+            }
+            if (newcomer) {
+                item(span = full) {
+                    ReadyPrograms(
+                        quick = remember { QUICK_PROGRAM_IDS.mapNotNull { id -> vm.programs.firstOrNull { it.id == id } } },
+                        onQuick = vm::addProgram,
+                        onSeeAll = { showPrograms = true },
+                    )
+                }
+                item(span = full) { WatchRow { vm.startOnWatch(null) } }
+            }
             item(span = full) {
                 Column {
                     var pasting by rememberSaveable { mutableStateOf(false) }
                     if (pasting) PasteRoutineDialog(vm) { pasting = false }
-                    RoutinesHeader(hasRoutines = routines.any { !it.archived }, onSearch = onOpenSearch, onNew = { onEditRoutine(null) }, onPaste = { pasting = true })
+                    RoutinesHeader(hasRoutines = !noRoutines, onSearch = onOpenSearch, onNew = { onEditRoutine(null) }, onPaste = { pasting = true })
                     RoutineSearchField(routines.size, routineQuery, nothingShown = shownRoutines.isEmpty()) { routineQuery = it }
                 }
             }
-            if (routines.none { !it.archived }) {
-                item(span = full) {
-                    NoRoutines(
-                        quick = remember { QUICK_PROGRAM_IDS.mapNotNull { id -> vm.programs.firstOrNull { it.id == id } } },
-                        onQuick = vm::addProgram,
-                        onPrograms = { showPrograms = true },
-                        onNew = { onEditRoutine(null) },
-                    )
-                }
-            }
+            if (noRoutines) item(span = full) { NoRoutines(onNew = { onEditRoutine(null) }) }
             // Buscando, todo abierto (también las archivadas, cuya clave en el conjunto significa «abierta»), y
             // tocar una cabecera no cambia las carpetas de verdad
             routineItems(
@@ -217,8 +228,8 @@ fun HomeScreen(
 }
 
 /**
- * Accesos rápidos en teselas iguales (rediseño Bento): entreno libre (en el color de acción solo si no hay nada que hacer
- * arriba), en el reloj y programas. Con letra grande el texto pasa a dos líneas sin cortarse.
+ * Accesos rápidos en teselas iguales: entreno libre (en el color de acción solo si no hay nada que hacer arriba), en el
+ * reloj y programas. Con letra grande el texto pasa a dos líneas sin cortarse.
  */
 @Composable
 private fun QuickActions(highlightEmpty: Boolean, onEmpty: () -> Unit, onWatch: (() -> Unit)?, onPrograms: () -> Unit) {
@@ -226,71 +237,51 @@ private fun QuickActions(highlightEmpty: Boolean, onEmpty: () -> Unit, onWatch: 
         val tile = Modifier.weight(1f).fillMaxHeight()
         ActionTile(Icons.Default.Add, stringResource(R.string.home_empty_workout), highlightEmpty, onEmpty, tile)
         onWatch?.let { ActionTile(Icons.Default.Watch, stringResource(R.string.home_on_watch), highlighted = false, onClick = it, modifier = tile) }
-        ActionTile(Icons.Default.Star, stringResource(R.string.home_programs), highlighted = false, onClick = onPrograms, modifier = tile)
+        ActionTile(Icons.Default.AutoAwesome, stringResource(R.string.home_programs), highlighted = false, onClick = onPrograms, modifier = tile)
     }
 }
 
-/** Una tesela de acceso rápido: icono encima y el texto debajo, centrados. */
+/** Una tesela de acceso rápido: el icono en su cuadro y el texto debajo, a la izquierda. */
 @Composable
 private fun ActionTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, highlighted: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
     Column(
         modifier
-            .heightIn(min = 80.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(if (highlighted) scheme.primary else scheme.surfaceContainer)
+            .heightIn(min = 96.dp)
+            .then(if (highlighted) Modifier.clip(shape).background(scheme.primary) else Modifier.cardSurface(shape))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(icon, null, Modifier.size(22.dp), tint = if (highlighted) scheme.onPrimary else scheme.primary)
+        Box(
+            Modifier.size(36.dp).clip(MaterialTheme.shapes.extraSmall).background(if (highlighted) scheme.onPrimary.copy(alpha = 0.18f) else scheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, Modifier.size(20.dp), tint = if (highlighted) scheme.onPrimary else enfoque.action)
+        }
         // Letra algo menor y guion al partir: «Entrenamiento» no cabe entero en un tercio de pantalla
         Text(
             label,
-            style = MaterialTheme.typography.labelMedium.copy(
+            style = MaterialTheme.typography.labelLarge.copy(
                 hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
                 lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph,
             ),
             fontWeight = FontWeight.SemiBold,
             color = if (highlighted) scheme.onPrimary else scheme.onSurface,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
-/**
- * Sin rutinas (rediseño Bento): tres programas listos para empezar con un toque (los más elegidos) y, debajo, ver
- * todos o crear una rutina desde cero. Antes, una ilustración ocupaba media pantalla.
- */
+/** Sin rutinas: cómo se hacen (o guardar un entreno como rutina) y «+ Nueva rutina» para crear una desde cero. */
 @Composable
-private fun NoRoutines(quick: List<com.bestrong.core.library.TrainingProgram>, onQuick: (com.bestrong.core.library.TrainingProgram) -> Unit, onPrograms: () -> Unit, onNew: () -> Unit) {
-    val language = com.bestrong.mobile.ui.components.appLanguage()
+private fun NoRoutines(onNew: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.home_no_routines), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.quick_programs_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        quick.forEach { program ->
-            Row(
-                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer)
-                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(R.string.quick_program_add)) { onQuick(program) }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(program.name(language), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.quick_program_days, program.daysPerWeek), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.onPrimary)
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = onPrograms, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.home_browse_programs), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-            OutlinedButton(onClick = onNew, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.home_new_routine), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+        OutlinedButton(onClick = onNew, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = MaterialTheme.shapes.small) {
+            Text(stringResource(R.string.home_new_routine), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
@@ -298,35 +289,28 @@ private fun NoRoutines(quick: List<com.bestrong.core.library.TrainingProgram>, o
 /** Los programas que se ofrecen sin rutinas: los más elegidos para 3, 4 y 6 días. */
 private val QUICK_PROGRAM_IDS = listOf("full_body_3", "upper_lower_4", "ppl_6")
 
-/** Cabecera de la sección de rutinas: «Rutinas», y a la derecha Buscar y Nueva (sin rutinas ya está el botón grande). */
+/** Cabecera de la sección de rutinas: «Rutinas», y a la derecha Buscar, Pegar y Nueva (sin rutinas ya está el botón grande). */
 @Composable
 private fun RoutinesHeader(hasRoutines: Boolean, onSearch: () -> Unit, onNew: () -> Unit, onPaste: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(R.string.enf_home_routines),
-            Modifier.weight(1f).semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        TextButton(onClick = onSearch) {
-            Icon(Icons.Default.Search, null, Modifier.size(16.dp))
-            Text(stringResource(R.string.enf_home_search), Modifier.padding(start = 4.dp), fontFamily = FigureFont, style = MaterialTheme.typography.labelMedium)
-        }
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        BlockTitle(stringResource(R.string.enf_home_routines), Modifier.weight(1f))
+        HeaderAction(Icons.Default.Search, stringResource(R.string.enf_home_search), onSearch)
         // Pegar una rutina escrita en otro sitio (notas, un mensaje, otra app)
-        TextButton(onClick = onPaste) {
-            Icon(Icons.Default.ContentPaste, null, Modifier.size(16.dp))
-            Text(stringResource(R.string.propuesta13_paste), Modifier.padding(start = 4.dp), fontFamily = FigureFont, style = MaterialTheme.typography.labelMedium)
-        }
-        if (hasRoutines) {
-            TextButton(onClick = onNew) {
-                Icon(Icons.Default.Add, null, Modifier.size(16.dp))
-                Text(stringResource(R.string.routine_new_short), Modifier.padding(start = 4.dp), fontFamily = FigureFont, style = MaterialTheme.typography.labelMedium)
-            }
-        }
+        HeaderAction(Icons.Default.ContentPaste, stringResource(R.string.propuesta13_paste), onPaste)
+        if (hasRoutines) HeaderAction(Icons.Default.Add, stringResource(R.string.routine_new_short), onNew)
     }
 }
 
-/** Una rutina en la lista: icono, nombre, «6 ejercicios · 55 min», hace cuánto y, a la derecha, empezar y su menú. */
+/** Acción pequeña de la cabecera de rutinas: icono y texto en el color de acción legible. */
+@Composable
+private fun HeaderAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 8.dp)) {
+        Icon(icon, null, Modifier.size(16.dp), tint = accentText)
+        Text(label, Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelLarge, color = accentText, fontWeight = FontWeight.Medium)
+    }
+}
+
+/** Una rutina en la lista: su inicial (o la imagen del primer ejercicio), nombre, «6 ejercicios · 55 min · hace 3 d», empezar y su menú. */
 @Composable
 private fun RoutineCard(
     routine: Routine,
@@ -344,30 +328,56 @@ private fun RoutineCard(
         androidx.compose.ui.res.pluralStringResource(R.plurals.exercise_count, count, count),
         "$minutes min".takeIf { minutes > 0 },
         gymName,
+        lastDays?.let { daysAgo(it) },
     ).joinToString(" · ")
     // TalkBack: «toca dos veces para editar» (no un «activar» sin más)
-    // Cada rutina en su tesela, con la imagen de su primer ejercicio (rediseño Bento)
     Row(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(onClickLabel = stringResource(R.string.action_edit), onClick = onEdit).padding(start = 10.dp, top = 10.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().cardSurface(MaterialTheme.shapes.medium)
+            .clickable(onClickLabel = stringResource(R.string.action_edit), onClick = onEdit).padding(start = 14.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val first = routine.exercises.firstOrNull()?.exercise
-        if (first != null) com.bestrong.mobile.ui.components.ExerciseThumb(first, 44.dp, enlargeOnTap = false) else RowIcon(Icons.Default.FitnessCenter)
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+        RoutineBadge(routine)
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
             Text(routine.displayName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(meta, fontFamily = FigureFont, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(meta, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        lastDays?.let { Text(daysAgo(it), fontFamily = FigureFont, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp)) }
         if (routine.exercises.isNotEmpty()) {
-            IconButton(onClick = onStart) { Icon(Icons.Default.PlayArrow, stringResource(R.string.routine_start), tint = enfoque.action) }
+            IconButton(onClick = onStart) {
+                Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.PlayArrow, stringResource(R.string.routine_start), Modifier.size(20.dp), tint = accentText)
+                }
+            }
         }
         var open by remember { mutableStateOf(false) }
         Box {
-            IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.routine_options)) }
+            IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.routine_options), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) { menu { open = false } }
         }
     }
+}
+
+/**
+ * A la izquierda de cada rutina: en Aurora su inicial en un cuadro violeta («Pierna B» → B); en los demás estilos, la
+ * imagen de su primer ejercicio.
+ */
+@Composable
+private fun RoutineBadge(routine: Routine) {
+    val first = routine.exercises.firstOrNull()?.exercise
+    if (!com.bestrong.mobile.ui.theme.isAurora) {
+        if (first != null) com.bestrong.mobile.ui.components.ExerciseThumb(first, 44.dp, enlargeOnTap = false) else RowIcon(Icons.Default.FitnessCenter)
+        return
+    }
+    Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+        Text(monogram(routine.displayName), color = accentText, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics {})
+    }
+}
+
+/** La letra de una rutina: la última palabra si es una letra («Torso A» → A), si no la inicial del nombre. */
+private fun monogram(name: String): String {
+    val words = name.trim().split(' ').filter { it.isNotBlank() }
+    val last = words.lastOrNull().orEmpty()
+    val letter = if (words.size > 1 && last.length <= 2) last else words.firstOrNull()?.take(1).orEmpty()
+    return letter.uppercase().ifEmpty { "·" }
 }
 
 /** Icono en un cuadrado redondeado, a la izquierda de cada fila de la lista. */
@@ -643,14 +653,6 @@ private val MARKS = Regex("\\p{Mn}+")
 
 /** A partir de cuántas rutinas sale el buscador. */
 private const val ROUTINE_SEARCH_MIN = 8
-
-/** Cabecera de Hoy: la fecha encima, «Hoy» grande, [actions] (gimnasio, buscar) y el avatar que abre Tú. */
-@Composable
-private fun Greeting(onOpenProfile: () -> Unit, actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {}) {
-    val now = java.time.LocalDate.now()
-    val date = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMM", androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).format(now)
-    com.bestrong.mobile.ui.components.EnfoqueHeader(kicker = date, title = stringResource(R.string.nav_today), onOpenProfile = onOpenProfile, actions = actions)
-}
 
 /** ¿Se quedó un entreno abierto sin querer? Ofrecer terminarlo a la hora de la última serie. */
 @Composable

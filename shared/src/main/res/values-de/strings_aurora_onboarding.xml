@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur_onb_title_a">Trainiere mit</string>
+    <string name="aur_onb_title_b">Absicht.</string>
+    <string name="aur_onb_f1_t">In Sekunden erfasst</string>
+    <string name="aur_onb_f1_d">Am Handy oder an der Uhr</string>
+    <string name="aur_onb_f2_t">Automatische Progression</string>
+    <string name="aur_onb_f2_d">Wir sagen dir, wie viel du nächstes Mal auflegst</string>
+    <string name="aur_onb_f3_t">Deine Daten, auf deinem Handy</string>
+    <string name="aur_onb_f3_d">Alles bleibt auf deinem Gerät</string>
+    <string name="aur_onb_step">Schritt %1$d von %2$d</string>
+    <string name="aur_onb_place_gym_d">Scheiben, Stangen und Maschinen</string>
+    <string name="aur_onb_place_home_d">Kurzhanteln oder was du hast</string>
+</resources>

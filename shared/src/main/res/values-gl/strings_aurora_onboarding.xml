@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur_onb_title_a">Adestra con</string>
+    <string name="aur_onb_title_b">intención.</string>
+    <string name="aur_onb_f1_t">Rexistra en segundos</string>
+    <string name="aur_onb_f1_d">Dende o móbil ou dende o reloxo</string>
+    <string name="aur_onb_f2_t">Progresión automática</string>
+    <string name="aur_onb_f2_d">Dicímosche canto cargar a próxima vez</string>
+    <string name="aur_onb_f3_t">Os teus datos, no teu móbil</string>
+    <string name="aur_onb_f3_d">Todo queda no teu dispositivo</string>
+    <string name="aur_onb_step">Paso %1$d de %2$d</string>
+    <string name="aur_onb_place_gym_d">Discos, barras e máquinas</string>
+    <string name="aur_onb_place_home_d">Mancuernas ou o que teñas</string>
+</resources>
