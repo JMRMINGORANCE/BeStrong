@@ -274,12 +274,7 @@ private fun ProgressCard(s: ExerciseDetailState, f: Int, metric: Int, showMetric
         stringResource(R.string.metric_reps),
     )
     // Sin series que cuenten (asistidas, negativas) no hay 1RM, peso ni reps de ese día: no se pinta un 0
-    val points = s.progress.filter { p ->
-        when (metric) { 0 -> p.bestOneRepMax > 0; 1 -> p.heaviestWeight > 0; 2 -> true; else -> p.bestReps > 0 }
-    }.takeLast(30).map { p ->
-        // Peso con mancuernas como total del par, como en las series; el volumen, como en el resto de la app
-        ChartPoint(formatShortDate(p.dateEpochMs), when (metric) { 0 -> p.bestOneRepMax * f; 1 -> p.heaviestWeight * f; 2 -> p.volume; else -> p.bestReps.toDouble() })
-    }
+    val points = progressPoints(s, f, metric)
     // Peso en tu unidad, volumen con su unidad y las reps tal cual
     val formatter: (Double) -> String = when (metric) {
         2 -> { v -> unit.formatVolume(v) }
@@ -296,15 +291,28 @@ private fun ProgressCard(s: ExerciseDetailState, f: Int, metric: Int, showMetric
             )
             ChangePill(points, if (metric < 2) { v -> unit.format(v, withUnit = true) } else formatter)
         }
-        points.lastOrNull()?.let { p ->
-            when (metric) {
-                2 -> BigFigure(unit.formatVolume(p.value), null)
-                3 -> BigFigure(p.value.toInt().toString(), stringResource(R.string.reps_short))
-                else -> BigFigure(unit.format(p.value), unit.label)
-            }
-        }
+        points.lastOrNull()?.let { p -> MetricFigure(p.value, metric) }
         AreaChart(points, chartSpoken(points, formatter), formatter, Modifier.fillMaxWidth())
         if (showMetrics) MetricChips(labels, metric, onMetric)
+    }
+}
+
+/** Los puntos de la métrica elegida (sin series que cuenten no hay 1RM, peso ni reps de ese día: no se pinta un 0). */
+private fun progressPoints(s: ExerciseDetailState, f: Int, metric: Int): List<ChartPoint> = s.progress.filter { p ->
+    when (metric) { 0 -> p.bestOneRepMax > 0; 1 -> p.heaviestWeight > 0; 2 -> true; else -> p.bestReps > 0 }
+}.takeLast(30).map { p ->
+    // Peso con mancuernas como total del par, como en las series; el volumen, como en el resto de la app
+    ChartPoint(formatShortDate(p.dateEpochMs), when (metric) { 0 -> p.bestOneRepMax * f; 1 -> p.heaviestWeight * f; 2 -> p.volume; else -> p.bestReps.toDouble() })
+}
+
+/** La última cifra de la métrica en grande, con su unidad. */
+@Composable
+private fun MetricFigure(value: Double, metric: Int) {
+    val unit = LocalWeightUnit.current
+    when (metric) {
+        2 -> BigFigure(unit.formatVolume(value), null)
+        3 -> BigFigure(value.toInt().toString(), stringResource(R.string.reps_short))
+        else -> BigFigure(unit.format(value), unit.label)
     }
 }
 

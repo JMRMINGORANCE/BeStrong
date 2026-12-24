@@ -261,6 +261,16 @@ private fun FilterChips(vm: ExercisesViewModel, filter: ExerciseFilter, onCreate
     }
 }
 
+/** «Ya añadido · Pecho · Barra · Propio · 12 veces». */
+@Composable
+private fun exerciseMeta(ex: Exercise, added: Boolean, times: Int?): String = listOfNotNull(
+    if (added) stringResource(R.string.picker_already_added) else null,
+    ex.primaryMuscle.label(),
+    ex.equipment.label(),
+    if (ex.isCustom) stringResource(R.string.custom) else null,
+    times?.let { pluralStringResource(R.plurals.n_times, it, it) },
+).joinToString(" · ")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseSearchList(
@@ -338,14 +348,7 @@ fun ExerciseSearchList(
             }
             items(results.size, key = { results[it].id }) { i ->
                 val ex = results[i]
-                val times = usage[ex.id]
-                val meta = listOfNotNull(
-                    if (ex.id in existing) stringResource(R.string.picker_already_added) else null,
-                    ex.primaryMuscle.label(),
-                    ex.equipment.label(),
-                    if (ex.isCustom) stringResource(R.string.custom) else null,
-                    times?.let { pluralStringResource(R.plurals.n_times, it, it) },
-                ).joinToString(" · ")
+                val meta = exerciseMeta(ex, ex.id in existing, usage[ex.id])
                 // Última vez y su mejor serie, para elegir sin abrir la ficha
                 val lastLine = last[ex.id]?.let { (date, set) -> stringResource(R.string.exercise_last_time, formatShortDate(date), describeSet(set, ex, unit, vm.weightFactor(ex))) }
                 ExerciseCard(

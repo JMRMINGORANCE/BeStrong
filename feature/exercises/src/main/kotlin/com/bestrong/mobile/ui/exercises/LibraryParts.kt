@@ -195,9 +195,7 @@ internal fun AreaChart(points: List<ChartPoint>, summary: String, valueFormatter
         )
         Canvas(
             Modifier.fillMaxWidth().height(height).pointerInput(points.size) {
-                detectTapGestures { o ->
-                    selected = if (points.size == 1) 0 else (o.x / size.width * (points.size - 1) + 0.5f).toInt().coerceIn(0, points.size - 1)
-                }
+                detectTapGestures { o -> selected = nearestIndex(o.x, size.width.toFloat(), points.size) }
             },
         ) {
             val stepX = if (points.size > 1) size.width / (points.size - 1) else 0f
@@ -218,9 +216,19 @@ internal fun AreaChart(points: List<ChartPoint>, summary: String, valueFormatter
             drawCircle(surface, 6.dp.toPx(), end)
             drawCircle(line, 6.dp.toPx(), end, style = Stroke(width = 2.5.dp.toPx()))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-            Text(points.first().label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            if (points.size > 1) Text(points.last().label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        ChartEnds(points)
+    }
+}
+
+/** El punto más cercano a donde se ha tocado. */
+private fun nearestIndex(x: Float, width: Float, count: Int): Int =
+    if (count == 1) 0 else (x / width * (count - 1) + 0.5f).toInt().coerceIn(0, count - 1)
+
+/** Las fechas de los extremos debajo de la gráfica. */
+@Composable
+private fun ChartEnds(points: List<ChartPoint>) {
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        Text(points.first().label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        if (points.size > 1) Text(points.last().label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

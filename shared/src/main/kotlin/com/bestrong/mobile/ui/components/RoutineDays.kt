@@ -61,7 +61,7 @@ fun routineDaysLabel(days: List<Int>): String? {
 @Composable
 fun RoutineDaysRow(days: List<Int>, onToggle: (Int) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        (1..7).forEach { day -> DayToggle(day, day in days) { onToggle(day) } }
+        for (day in 1..7) DayToggle(day, day in days) { onToggle(day) }
     }
 }
 
