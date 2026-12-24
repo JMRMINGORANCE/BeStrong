@@ -26,7 +26,9 @@ import com.bestrong.mobile.data.ExerciseImage
 import com.bestrong.mobile.data.ExerciseMediaStore
 import com.bestrong.mobile.data.MediaItem
 import com.bestrong.mobile.data.SettingsStore
+import com.bestrong.mobile.ui.components.appLanguage
 import com.bestrong.mobile.ui.components.displayName
+import com.bestrong.mobile.ui.components.programTexts
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -190,6 +192,28 @@ class ExercisesViewModel @Inject constructor(
     /** Rutinas de la Biblioteca (sin las archivadas), en su orden. */
     val routines: StateFlow<List<com.bestrong.core.model.Routine>> = repo.routines.map { list -> list.filter { !it.archived }.sortedBy { it.position } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Última vez que se hizo cada rutina (id de rutina → fecha del entreno terminado más reciente). */
+    val routineLastDone: StateFlow<Map<String, Long>> = repo.history.map { h ->
+        h.filter { it.isFinished }.mapNotNull { w -> w.routineId?.let { it to w.startedAtEpochMs } }.groupBy({ it.first }, { it.second }).mapValues { (_, dates) -> dates.max() }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Programa activo y la sesión que toca (para la tarjeta «Tu programa» de Rutinas); null si no se sigue ninguno. */
+    val programSession: StateFlow<com.bestrong.core.training.ProgramSession?> = combine(repo.activeProgram, repo.history) { active, history ->
+        active?.let {
+            Periodization.sessionWithDeload(
+                it,
+                history,
+                context.appLanguage(),
+                context.programTexts(),
+                context.getString(com.bestrong.mobile.shared.R.string.deload_label),
+            )
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Ejercicios visibles en la biblioteca (sin los ocultos), para la cabecera. */
+    val visibleCount: StateFlow<Int> = combine(hidden, repo.exercises) { h, all -> all.count { it.id !in h } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     /** Cuántos ocultos existen todavía (los personalizados borrados no cuentan). */
     val hiddenCount: StateFlow<Int> = combine(hidden, repo.exercises) { h, all -> all.count { it.id in h } }
