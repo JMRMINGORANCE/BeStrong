@@ -148,7 +148,7 @@ class MusclesTimelineScreenshotTest {
         compose.mainClock.autoAdvance = false
         seed()
         settle(30)
-        scrollTo("Semana")
+        scrollTo("Esta semana")
         shot("m_home_week")
     }
 }

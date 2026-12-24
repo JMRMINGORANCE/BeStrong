@@ -91,7 +91,7 @@ class WorkoutFlowScreenshotTest {
         compose.onAllNodesWithContentDescription("Hoy")[0].performClick()
         settle()
         shot("p2_home")
-        scrollTo("Semana")
+        scrollTo("Esta semana")
         shot("p2_home_week")
         // Los músculos están en Progreso → Cuerpo
         compose.onAllNodesWithContentDescription("Progreso")[0].performClick()

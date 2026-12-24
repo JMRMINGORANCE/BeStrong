@@ -1,6 +1,7 @@
 package com.bestrong.mobile
 
 import android.os.Looper
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -55,7 +57,7 @@ class SearchCompareDiaryScreenshotTest {
 
     /** Un entreno de press banca con [kg] en la primera serie; con [tag], se etiqueta en el resumen. */
     private fun workout(kg: String, tag: String? = null, summaryShot: String? = null) {
-        compose.onAllNodesWithContentDescription("Hoy")[0].performClick()
+        compose.onAllNodes(hasClickAction() and (hasContentDescription("Hoy") or hasText("Hoy")))[0].performClick()
         settle()
         compose.onNodeWithText("Entrenamiento vacío").performClick()
         settle()
@@ -83,7 +85,7 @@ class SearchCompareDiaryScreenshotTest {
             auto { compose.onNode(hasText("Añadir etiqueta") and hasSetTextAction()).performScrollTo() }
             compose.onNode(hasText("Añadir etiqueta") and hasSetTextAction()).performTextInput(tag)
             settle()
-            compose.onNode(hasContentDescription("Añadir etiqueta")).performClick()
+            compose.onNode(hasText("Añadir etiqueta") and hasSetTextAction()).performImeAction()
             settle()
             summaryShot?.let { captureScreenRoboImage("build/outputs/roborazzi/$it.png") }
         }
@@ -125,7 +127,7 @@ class SearchCompareDiaryScreenshotTest {
         androidx.test.espresso.Espresso.pressBack()
         settle()
         // Búsqueda universal desde Inicio
-        compose.onAllNodesWithContentDescription("Hoy")[0].performClick()
+        compose.onAllNodes(hasClickAction() and (hasContentDescription("Hoy") or hasText("Hoy")))[0].performClick()
         settle()
         compose.onNodeWithContentDescription("Buscar en BeStrong").performClick()
         settle()
