@@ -68,7 +68,7 @@ internal fun ExerciseTimelineSection(vm: ExercisesViewModel, exercise: Exercise,
     var open by rememberSaveable(exercise.id) { mutableStateOf<String?>(null) }
     val note = remember(exercise.id, vm.mediaVersion.collectAsStateWithLifecycle().value) { vm.note(exercise.id) }
 
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 16.dp) {
+    DetailPanel(contentPadding = 16.dp) {
         SectionHeader(stringResource(R.string.tl_title))
         if (note.isNotBlank()) Banner(Icons.Default.PushPin, stringResource(R.string.tl_pinned, note), MaterialTheme.colorScheme.onSurfaceVariant)
         val shown = if (showAll) milestones else milestones.take(SHOWN)

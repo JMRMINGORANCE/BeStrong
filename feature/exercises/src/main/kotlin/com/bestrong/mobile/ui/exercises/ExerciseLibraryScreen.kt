@@ -5,6 +5,7 @@ import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,11 +27,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -127,21 +130,18 @@ fun ExerciseLibraryScreen(
         listPane = {
             AnimatedPane {
                 Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                    com.bestrong.mobile.ui.components.EnfoqueHeader(
-                        stringResource(R.string.enf_lib_kicker),
-                        stringResource(R.string.nav_library),
-                        onOpenProfile,
-                        Modifier.padding(horizontal = 20.dp),
-                    )
+                    val routines by vm.routines.collectAsStateWithLifecycle()
+                    LibraryHeader(vm, routines.size, onOpenProfile)
                     com.bestrong.mobile.ui.components.EnfoqueSegments(
                         listOf(stringResource(R.string.enf_lib_routines), stringResource(R.string.enf_lib_exercises)),
                         segment,
                         { segment = it },
-                        Modifier.padding(horizontal = 20.dp).padding(bottom = 6.dp),
+                        Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
                     )
                     if (segment == 0) {
-                        val routines by vm.routines.collectAsStateWithLifecycle()
-                        RoutinesList(routines, onEditRoutine)
+                        val lastDone by vm.routineLastDone.collectAsStateWithLifecycle()
+                        val program by vm.programSession.collectAsStateWithLifecycle()
+                        RoutinesList(routines, onEditRoutine, lastDone = lastDone, program = program)
                     } else {
                         ExerciseSearchList(
                             vm = vm,
@@ -149,6 +149,7 @@ fun ExerciseLibraryScreen(
                             selected = setOfNotNull((navigator.currentDestination?.contentKey as? String)),
                             multiSelect = false,
                             onClick = { scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, it.id) } },
+                            browse = true,
                         )
                     }
                 }
@@ -172,6 +173,19 @@ fun ExerciseLibraryScreen(
             }
         },
     )
+}
+
+/** Cabecera de la Biblioteca: «186 ejercicios · 4 rutinas» encima del título y el avatar que abre Tú. */
+@Composable
+private fun LibraryHeader(vm: ExercisesViewModel, routineCount: Int, onOpenProfile: () -> Unit) {
+    val count by vm.visibleCount.collectAsStateWithLifecycle()
+    val kicker = if (count > 0) {
+        pluralStringResource(R.plurals.exercise_count, count, count) + " · " +
+            pluralStringResource(com.bestrong.mobile.feature.exercises.R.plurals.aur_lib_routine_count, routineCount, routineCount)
+    } else {
+        stringResource(R.string.enf_lib_kicker)
+    }
+    com.bestrong.mobile.ui.components.EnfoqueHeader(kicker, stringResource(R.string.nav_library), onOpenProfile, Modifier.padding(horizontal = 20.dp))
 }
 
 /** Selector a pantalla completa (añadir ejercicios a un entrenamiento o rutina). */
@@ -234,20 +248,26 @@ fun ExercisePickerScreen(vm: ExercisesViewModel, onBack: () -> Unit, onPicked: (
 @Composable
 private fun FilterChips(vm: ExercisesViewModel, filter: ExerciseFilter, onCreate: (() -> Unit)?) {
     Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         EnumFilter(stringResource(R.string.filter_muscle), MuscleGroup.entries, filter.muscle, { it.label() }) { vm.filter.value = filter.copy(muscle = it) }
         EnumFilter(stringResource(R.string.filter_equipment), Equipment.entries, filter.equipment, { it.label() }) { vm.filter.value = filter.copy(equipment = it) }
         SortChip(filter.sort) { vm.filter.value = filter.copy(sort = it) }
-        FilterChip(selected = filter.favoritesOnly, onClick = { vm.filter.value = filter.copy(favoritesOnly = !filter.favoritesOnly) }, label = { Text(stringResource(R.string.filter_favorites)) })
-        FilterChip(selected = filter.noEquipment, onClick = { vm.filter.value = filter.copy(noEquipment = !filter.noEquipment) }, label = { Text(stringResource(R.string.filter_no_equipment)) })
+        LibChip(
+            stringResource(R.string.filter_favorites).removePrefix("★").trim(),
+            filter.favoritesOnly,
+            { vm.filter.value = filter.copy(favoritesOnly = !filter.favoritesOnly) },
+            icon = if (filter.favoritesOnly) Icons.Default.Star else Icons.Default.StarBorder,
+        )
+        LibChip(stringResource(R.string.filter_no_equipment), filter.noEquipment, { vm.filter.value = filter.copy(noEquipment = !filter.noEquipment) })
         // Solo si hay alguno oculto: para encontrarlos y volver a mostrarlos
         val hiddenCount by vm.hiddenCount.collectAsStateWithLifecycle()
         if (hiddenCount > 0 || filter.showHidden) {
-            FilterChip(selected = filter.showHidden, onClick = { vm.filter.value = filter.copy(showHidden = !filter.showHidden) }, label = { Text(stringResource(R.string.filter_hidden, hiddenCount)) })
+            LibChip(stringResource(R.string.filter_hidden, hiddenCount), filter.showHidden, { vm.filter.value = filter.copy(showHidden = !filter.showHidden) })
         }
-        onCreate?.let { FilterChip(selected = false, onClick = it, label = { Text(stringResource(R.string.create_short)) }) }
+        onCreate?.let { LibChip(stringResource(R.string.create_short), false, it, icon = Icons.Default.Add) }
     }
 }
 
@@ -262,6 +282,8 @@ fun ExerciseSearchList(
     modifier: Modifier = Modifier,
     /** Los que ya tiene la rutina o el entreno («Ya añadido»). */
     existing: Set<String> = emptySet(),
+    /** Biblioteca: sin buscar ni filtrar, arriba «Por músculo» y «Tus favoritos» antes de la lista completa. */
+    browse: Boolean = false,
 ) {
     val filter by vm.filter.collectAsStateWithLifecycle()
     val results by vm.results.collectAsStateWithLifecycle()
@@ -302,10 +324,17 @@ fun ExerciseSearchList(
             state = gridState,
             columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(minSize = 320.dp),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 112.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            // Sin buscar ni filtrar: los músculos en teselas y los favoritos, y debajo todos
+            // (solo con resultados: si se añadieran antes de la lista, esta se quedaría anclada abajo al cargar)
+            if (browse && results.isNotEmpty() && filter.copy(sort = ExerciseSort.RECENT) == ExerciseFilter()) {
+                browseSections(results, favorites, onMuscle = { vm.filter.value = filter.copy(muscle = it) }, onAllFavorites = { vm.filter.value = filter.copy(favoritesOnly = true) }) { ex ->
+                    FavoriteRow(ex, last[ex.id], vm, unit, onClick = { onClick(ex) })
+                }
+            }
             // Nada encontrado: quitar filtros o crear el ejercicio con lo buscado
             if (results.isEmpty()) {
                 item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
@@ -370,8 +399,8 @@ fun ExerciseSearchList(
 }
 
 /**
- * Fila de la lista: la imagen en un cuadrado pequeño, el nombre, «músculo · material» y la última vez; a la derecha,
- * la estrella de favorito (o la casilla al elegir varios).
+ * Fila de la lista: tarjeta con la imagen del ejercicio en un cuadrado, el nombre, «músculo · material» y la última
+ * vez; a la derecha, la estrella de favorito (o la casilla al elegir varios).
  */
 @Composable
 private fun ExerciseCard(
@@ -385,45 +414,65 @@ private fun ExerciseCard(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Column {
-        Row(
-            Modifier.fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(if (selected) scheme.primary.copy(alpha = 0.12f) else androidx.compose.ui.graphics.Color.Transparent)
-                // En selección múltiple toda la fila es la casilla (TalkBack: «Press banca, casilla, marcada»)
-                .then(if (multiSelect) Modifier.toggleable(value = selected, role = Role.Checkbox) { onClick() } else Modifier.clickable(onClick = onClick))
-                .padding(vertical = 10.dp, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            // Rediseño Bento: la imagen del ejercicio más grande, para reconocerlo de un vistazo
-            Box(Modifier.size(LIBRARY_IMAGE_SIZE).clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerHigh)) {
-                com.bestrong.mobile.ui.components.ExerciseImage(ex, Modifier.matchParentSize())
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(ex.displayName(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(meta, style = MaterialTheme.typography.labelSmall, fontFamily = com.bestrong.mobile.ui.theme.FigureFont, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                lastLine?.let { Text(it, style = MaterialTheme.typography.labelSmall, fontFamily = com.bestrong.mobile.ui.theme.FigureFont, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
-            if (multiSelect) {
+    val shape = MaterialTheme.shapes.medium
+    Row(
+        Modifier.fillMaxWidth()
+            .then(if (selected) Modifier.border(1.5.dp, scheme.primary, shape) else Modifier.cardBorder(shape))
+            .clip(shape)
+            .background(if (selected) scheme.primaryContainer else scheme.surfaceContainer)
+            // En selección múltiple toda la fila es la casilla (TalkBack: «Press banca, casilla, marcada»)
+            .then(if (multiSelect) Modifier.toggleable(value = selected, role = Role.Checkbox) { onClick() } else Modifier.clickable(onClick = onClick))
+            .padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        ExerciseThumb(ex, LIBRARY_IMAGE_SIZE)
+        ExerciseTexts(ex.displayName(), meta, lastLine, Modifier.weight(1f))
+        if (multiSelect) {
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 Box(
-                    Modifier.size(26.dp).clip(CircleShape).background(if (selected) scheme.primary else scheme.surfaceContainerHigh),
+                    Modifier.size(26.dp).clip(CircleShape).background(if (selected) scheme.primary else scheme.surfaceContainerHighest),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (selected) Icon(Icons.Default.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(18.dp))
                 }
-            } else {
-                IconToggleButton(checked = favorite, onCheckedChange = { onToggleFavorite() }) {
-                    Icon(
-                        if (favorite) Icons.Default.Star else Icons.Default.StarBorder,
-                        stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add, ex.displayName()),
-                        tint = if (favorite) com.bestrong.mobile.ui.theme.enfoque.record else scheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
             }
+        } else {
+            FavoriteStar(ex, favorite, onToggleFavorite)
         }
-        androidx.compose.material3.HorizontalDivider(color = scheme.outlineVariant)
+    }
+}
+
+/** Nombre, datos y (si la hay) la última vez, en tres líneas que se cortan con «…». */
+@Composable
+internal fun ExerciseTexts(name: String, meta: String, lastLine: String?, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(meta, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        lastLine?.let { Text(it, style = MaterialTheme.typography.labelMedium, fontFamily = com.bestrong.mobile.ui.theme.FigureFont, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }
+}
+
+/** La imagen del ejercicio en un cuadrado de esquinas suaves. */
+@Composable
+internal fun ExerciseThumb(ex: Exercise, size: androidx.compose.ui.unit.Dp) {
+    val shape = RoundedCornerShape(16.dp)
+    Box(Modifier.size(size).cardBorder(shape).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        com.bestrong.mobile.ui.components.ExerciseImage(ex, Modifier.matchParentSize())
+    }
+}
+
+/** Estrella de favorito (violeta si lo es). */
+@Composable
+internal fun FavoriteStar(ex: Exercise, favorite: Boolean, onToggle: () -> Unit) {
+    IconToggleButton(checked = favorite, onCheckedChange = { onToggle() }) {
+        Icon(
+            if (favorite) Icons.Default.Star else Icons.Default.StarBorder,
+            stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add, ex.displayName()),
+            tint = if (favorite) linkColor() else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 
@@ -470,7 +519,7 @@ private fun SortChip(selected: ExerciseSort, onSelect: (ExerciseSort) -> Unit) {
         )
     }
     Column {
-        FilterChip(selected = selected != ExerciseSort.RECENT, onClick = { open = true }, label = { Text("⇅ " + label(selected)) })
+        LibChip(label(selected), selected != ExerciseSort.RECENT, { open = true }, icon = Icons.Default.SwapVert)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             ExerciseSort.entries.forEach { s -> DropdownMenuItem(text = { Text(label(s)) }, onClick = { onSelect(s); open = false }) }
         }
@@ -481,11 +530,7 @@ private fun SortChip(selected: ExerciseSort, onSelect: (ExerciseSort) -> Unit) {
 private fun <T> EnumFilter(label: String, values: List<T>, selected: T?, name: @Composable (T) -> String, onSelect: (T?) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Column {
-        FilterChip(
-            selected = selected != null,
-            onClick = { open = true },
-            label = { Text(if (selected != null) name(selected) else label) },
-        )
+        LibChip(if (selected != null) name(selected) else label, selected != null, { open = true }, trailing = Icons.Default.ArrowDropDown)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.all)) }, onClick = { onSelect(null); open = false })
             values.forEach { v -> DropdownMenuItem(text = { Text(name(v)) }, onClick = { onSelect(v); open = false }) }
@@ -600,4 +645,4 @@ private fun takenHint(taken: Boolean): (@Composable () -> Unit)? = if (taken) {
 }
 
 /** Lado de la imagen de cada ejercicio en la lista. */
-private val LIBRARY_IMAGE_SIZE = 60.dp
+private val LIBRARY_IMAGE_SIZE = 64.dp
