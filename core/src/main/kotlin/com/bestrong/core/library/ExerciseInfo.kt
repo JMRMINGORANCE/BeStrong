@@ -40,6 +40,8 @@ object ExerciseInfo {
         "db_curl" to "Supina la muñeca al subir. Alterna o a la vez, sin mover los codos.",
         "hammer_curl" to "Agarre neutro (palmas enfrentadas). Sube sin girar la muñeca.",
         "preacher_curl" to "Axilas pegadas al banco Scott. Baja casi hasta estirar el brazo sin rebotar.",
+        "machine_preacher_curl" to "Ajusta el asiento para que los codos queden alineados con el eje de la máquina y pega los brazos al apoyo. Baja lento casi hasta estirar.",
+        "cable_preacher_curl" to "Banco Scott frente a la polea baja, con barra Z o cuerda. Axilas pegadas al banco y muñecas rectas; frena la bajada hasta casi estirar.",
         "cable_curl" to "Codos fijos junto al torso. Sube apretando y baja resistiendo.",
         "incline_db_curl" to "Banco a 45°, brazos colgando por detrás del torso. Gran estiramiento del bíceps.",
         "close_grip_bench" to "Manos a la anchura de los hombros, codos pegados. Baja a la parte baja del pecho.",
