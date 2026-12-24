@@ -1,12 +1,15 @@
 package com.bestrong.mobile.ui.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MarkChatUnread
 import androidx.compose.material3.Icon
@@ -41,7 +45,6 @@ import com.bestrong.mobile.community.ProposalRequest
 import com.bestrong.mobile.community.ProposalsInbox
 import com.bestrong.mobile.notify.AnnouncementsWorker
 import com.bestrong.mobile.shared.R
-import com.bestrong.mobile.ui.components.Panel
 import com.bestrong.mobile.ui.theme.enfoque
 
 /**
@@ -62,20 +65,7 @@ fun IdeasScreen(onOpenProfile: () -> Unit) {
                 stringResource(R.string.nav_ideas),
                 onOpenProfile,
             )
-            if (unread) {
-                Panel(
-                    onClick = { open(ProposalRequest(tab = 1)) },
-                    onClickLabel = stringResource(R.string.proposals_tab_mine),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Default.MarkChatUnread, null, tint = enfoque.action)
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.ideas_unread_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            Text(stringResource(R.string.ideas_unread_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
+            if (unread) UnreadCard { open(ProposalRequest(tab = 1)) }
             CommunitySection(onPropose = { open(ProposalRequest()) }, onMine = { open(ProposalRequest(tab = 1)) })
             CommunityIdeasPanel()
             AnnouncementsPanel(announcements)
@@ -84,10 +74,33 @@ fun IdeasScreen(onOpenProfile: () -> Unit) {
     }
 }
 
+/** Respuestas nuevas del equipo: tarjeta con el borde y el icono en el color de acción, abre «Mis propuestas». */
+@Composable
+private fun UnreadCard(onOpen: () -> Unit) {
+    val shape = MaterialTheme.shapes.extraLarge
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.primaryContainer)
+            .border(1.dp, enfoque.action.copy(alpha = 0.5f), shape)
+            .clickable(onClickLabel = stringResource(R.string.proposals_tab_mine), onClick = onOpen)
+            .padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(enfoque.action), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.MarkChatUnread, null, tint = enfoque.onAction, modifier = Modifier.size(22.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.ideas_unread_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.ideas_unread_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 /** «Ya en la app gracias a vosotros»: lo que han traído las propuestas de usuarios, con su contador. */
 @Composable
 fun CommunityIdeasPanel(modifier: Modifier = Modifier) {
-    Panel(modifier) {
+    AuroraCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.ideas_done_title),
@@ -98,8 +111,8 @@ fun CommunityIdeasPanel(modifier: Modifier = Modifier) {
             // El número en una píldora del color de lo hecho
             Text(
                 "${CommunityIdeas.all.size}",
-                Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 12.dp, vertical = 4.dp),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.tertiaryContainer).padding(horizontal = 12.dp, vertical = 4.dp),
+                color = enfoque.done,
                 fontWeight = FontWeight.Bold,
                 fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
             )
@@ -107,8 +120,11 @@ fun CommunityIdeasPanel(modifier: Modifier = Modifier) {
         CommunityIdeas.all.forEach { idea ->
             androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(24.dp).clip(CircleShape).background(enfoque.done), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Check, stringResource(R.string.ideas_done_badge), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onTertiary)
+                Box(
+                    Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiaryContainer).border(1.dp, enfoque.done, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Default.Check, stringResource(R.string.ideas_done_badge), Modifier.size(14.dp), tint = enfoque.done)
                 }
                 Text(stringResource(idea.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             }
