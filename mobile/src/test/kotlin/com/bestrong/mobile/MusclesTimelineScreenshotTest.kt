@@ -1,6 +1,7 @@
 package com.bestrong.mobile
 
 import android.os.Looper
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -94,7 +95,7 @@ class MusclesTimelineScreenshotTest {
         seed()
         settle(30)
         // Los músculos y patrones están en Progreso → Fuerza
-        compose.onAllNodesWithText("PROGRESO")[0].performClick()
+        compose.onAllNodesWithContentDescription("Progreso")[0].performClick()
         settle(30)
         compose.onNodeWithText("Fuerza").performClick()
         settle(30)
@@ -112,7 +113,7 @@ class MusclesTimelineScreenshotTest {
         assertNotNull(compose.onNodeWithText("Mejores 1RM estimados").fetchSemanticsNode())
         shot("m_profile_records")
         // Historial: el mapa de calor y el resumen del año, en un solo bloque
-        compose.onAllNodesWithText("PROGRESO")[0].performClick()
+        compose.onAllNodesWithContentDescription("Progreso")[0].performClick()
         settle(30)
         compose.onNodeWithText("Historial").performClick()
         settle(30)
@@ -125,7 +126,7 @@ class MusclesTimelineScreenshotTest {
         compose.mainClock.autoAdvance = false
         seed()
         settle(30)
-        compose.onAllNodesWithText("BIBLIOTECA")[0].performClick()
+        compose.onAllNodesWithContentDescription("Biblioteca")[0].performClick()
         settle()
         compose.onNode(hasSetTextAction()).performTextInput("press banca")
         settle()

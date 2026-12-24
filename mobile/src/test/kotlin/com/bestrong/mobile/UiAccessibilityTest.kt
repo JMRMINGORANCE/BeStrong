@@ -98,8 +98,8 @@ class UiAccessibilityTest {
     fun touch_targets_tabs() {
         launch(1.0f)
         assertTouchTargets("Hoy")
-        listOf("PROGRESO", "COMIDA", "BIBLIOTECA").forEach { tab ->
-            compose.onAllNodes(hasText(tab))[0].performClick()
+        listOf("Progreso", "Comida", "Biblioteca").forEach { tab ->
+            compose.onAllNodesWithContentDescription(tab)[0].performClick()
             settle()
             assertTouchTargets(tab)
         }

@@ -88,13 +88,13 @@ class WorkoutFlowScreenshotTest {
         compose.onNodeWithText("Listo").performClick()
         settle()
         // Al terminar se abre el historial: de vuelta a Inicio
-        compose.onAllNodesWithText("HOY")[0].performClick()
+        compose.onAllNodesWithContentDescription("Hoy")[0].performClick()
         settle()
         shot("p2_home")
         scrollTo("Semana")
         shot("p2_home_week")
         // Los músculos están en Progreso → Fuerza
-        compose.onAllNodesWithText("PROGRESO")[0].performClick()
+        compose.onAllNodesWithContentDescription("Progreso")[0].performClick()
         settle()
         compose.onNodeWithText("Fuerza").performClick()
         settle()

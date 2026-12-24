@@ -67,11 +67,11 @@ class StylesScreenshotTest {
             val key = "style_${i + 1}_" + name.lowercase().replace(" ", "_").replace("á", "a").replace("é", "e")
             captureScreenRoboImage("build/outputs/roborazzi/${key}_picker.png")
             // De Apariencia a Ajustes, a Tú y a las pestañas
-            while (compose.onAllNodesWithText("HOY").fetchSemanticsNodes().isEmpty()) {
+            while (compose.onAllNodesWithContentDescription("Hoy").fetchSemanticsNodes().isEmpty()) {
                 compose.onAllNodesWithContentDescription("Volver").onLast().performClick()
                 settle()
             }
-            compose.onAllNodesWithText("HOY")[0].performClick()
+            compose.onAllNodesWithContentDescription("Hoy")[0].performClick()
             settle()
             compose.onRoot().captureRoboImage("build/outputs/roborazzi/${key}_home.png")
             compose.onAllNodesWithContentDescription("Tú")[0].performClick()

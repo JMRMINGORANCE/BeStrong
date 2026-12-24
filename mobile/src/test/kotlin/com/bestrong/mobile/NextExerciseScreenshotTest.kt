@@ -90,7 +90,7 @@ class NextExerciseScreenshotTest {
         }
         compose.mainClock.autoAdvance = false
         settle()
-        compose.onAllNodesWithText("BIBLIOTECA")[0].performClick()
+        compose.onAllNodesWithContentDescription("Biblioteca")[0].performClick()
         settle()
         compose.onNode(hasSetTextAction()).performTextInput("press banca")
         settle()

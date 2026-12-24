@@ -47,8 +47,8 @@ class TabsScreenshotTest {
         compose.mainClock.autoAdvance = false
         settle()
         shot("dark_train")
-        listOf("PROGRESO" to "dark_history", "COMIDA" to "dark_food", "BIBLIOTECA" to "dark_exercises").forEach { (tab, name) ->
-            compose.onAllNodesWithText(tab)[0].performClick()
+        listOf("Progreso" to "dark_history", "Comida" to "dark_food", "Biblioteca" to "dark_exercises").forEach { (tab, name) ->
+            compose.onAllNodesWithContentDescription(tab)[0].performClick()
             settle()
             shot(name)
         }

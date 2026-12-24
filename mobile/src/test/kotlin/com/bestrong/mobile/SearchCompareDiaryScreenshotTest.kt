@@ -55,7 +55,7 @@ class SearchCompareDiaryScreenshotTest {
 
     /** Un entreno de press banca con [kg] en la primera serie; con [tag], se etiqueta en el resumen. */
     private fun workout(kg: String, tag: String? = null, summaryShot: String? = null) {
-        compose.onAllNodesWithText("HOY")[0].performClick()
+        compose.onAllNodesWithContentDescription("Hoy")[0].performClick()
         settle()
         compose.onNodeWithText("Entrenamiento vacío").performClick()
         settle()
@@ -125,7 +125,7 @@ class SearchCompareDiaryScreenshotTest {
         androidx.test.espresso.Espresso.pressBack()
         settle()
         // Búsqueda universal desde Inicio
-        compose.onAllNodesWithText("HOY")[0].performClick()
+        compose.onAllNodesWithContentDescription("Hoy")[0].performClick()
         settle()
         compose.onNodeWithContentDescription("Buscar en BeStrong").performClick()
         settle()
