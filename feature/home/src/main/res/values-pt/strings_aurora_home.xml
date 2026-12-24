@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur_home_first_kicker">Começa aqui</string>
+    <string name="aur_home_first_title">O teu primeiro treino</string>
+    <string name="aur_home_first_body">Escolhe como queres começar.</string>
+    <string name="aur_home_free_body">Adiciona exercícios pelo caminho</string>
+    <string name="aur_home_guided_body">Uma semana feita para o teu objetivo</string>
+    <string name="aur_home_ready_programs">Programas prontos</string>
+    <string name="aur_home_see_all">Ver todos</string>
+    <string name="aur_home_watch_body">Começa a partir do pulso</string>
+    <string name="aur_home_this_week">Esta semana</string>
+    <string name="aur_home_rm_est">1RM est.</string>
+</resources>

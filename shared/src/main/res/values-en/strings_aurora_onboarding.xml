@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur_onb_title_a">Train with</string>
+    <string name="aur_onb_title_b">intent.</string>
+    <string name="aur_onb_f1_t">Log in seconds</string>
+    <string name="aur_onb_f1_d">From your phone or your watch</string>
+    <string name="aur_onb_f2_t">Automatic progression</string>
+    <string name="aur_onb_f2_d">We tell you how much to load next time</string>
+    <string name="aur_onb_f3_t">Your data, on your phone</string>
+    <string name="aur_onb_f3_d">Everything stays on your device</string>
+    <string name="aur_onb_step">Step %1$d of %2$d</string>
+    <string name="aur_onb_place_gym_d">Plates, bars and machines</string>
+    <string name="aur_onb_place_home_d">Dumbbells or whatever you have</string>
+</resources>
