@@ -5,8 +5,12 @@
     <string name="style_footer">Changes colours, heading font and corners on the phone and the accent on the watch.</string>
     <string name="style_onb_title">Choose your style</string>
     <string name="style_onb_body">This is how the app and the watch will look. Tap one to try it: you can change it any time in Settings → Appearance.</string>
+    <string name="style_aurora">Aurora</string>
+    <string name="style_aurora_desc">Dark: electric violet, a soft background glow and very rounded cards. The default.</string>
+    <string name="style_aurora_claro">Aurora light</string>
+    <string name="style_aurora_claro_desc">Light: soft lavender with white cards and the same violet.</string>
     <string name="style_bento">Bento</string>
-    <string name="style_bento_desc">Dark: graphite tiles with lime and Space Grotesk type. The default.</string>
+    <string name="style_bento_desc">Dark: graphite tiles with lime and Space Grotesk type.</string>
     <string name="style_bento_claro">Bento light</string>
     <string name="style_bento_claro_desc">Light: white tiles on bone, olive blocks with lime.</string>
     <string name="style_carbono">Carbon</string>

@@ -72,7 +72,7 @@ import com.bestrong.mobile.ui.theme.kickerCase
 @Composable
 internal fun EnfoqueCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, hero: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val bento = LocalAppearance.current.style.isBento
+    val bento = LocalAppearance.current.style.isSoft
     val shape = if (bento) MaterialTheme.shapes.extraLarge else RoundedCornerShape(16.dp)
     Column(
         modifier

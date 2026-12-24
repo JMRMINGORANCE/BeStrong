@@ -18,12 +18,15 @@ import com.bestrong.mobile.shared.R
 
 /**
  * Los estilos visuales que el usuario puede elegir (Ajustes → Apariencia, o al empezar):
- * - Bento (el de serie): teselas grafito con lima y récords en violeta.
+ * - Aurora (el de serie, oscuro o claro): violeta eléctrico, brillo de fondo y tarjetas muy redondeadas.
+ * - Bento: teselas grafito con lima y récords en violeta.
  * - Carbono: negro mate y rojo de acción.
  * - Titanio Blanco: titanio claro con naranja internacional.
  * En todos el color significa algo: primary = acción, tertiary = hecho, secondary = récord (ver [enfoque]).
  */
 internal fun styleScheme(style: VisualStyle): ColorScheme = when (style) {
+    VisualStyle.AURORA -> AuroraScheme
+    VisualStyle.AURORA_CLARO -> AuroraLightScheme
     VisualStyle.BENTO -> BentoScheme
     VisualStyle.BENTO_CLARO -> BentoLightScheme
     VisualStyle.CARBONO -> darkColorScheme(
@@ -82,6 +85,71 @@ internal fun styleScheme(style: VisualStyle): ColorScheme = when (style) {
         outlineVariant = Color(0xFFD3D2CD),
     )
 }
+
+/**
+ * Aurora: negro azulado con tarjetas casi negras de borde fino; violeta eléctrico para la acción, verde menta para lo
+ * hecho y ámbar para los récords. El violeta del botón deja el texto blanco por encima de 4,5:1.
+ */
+private val AuroraScheme = darkColorScheme(
+    primary = Color(0xFF7656F5),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF2A2142),
+    onPrimaryContainer = Color(0xFFD9CFFF),
+    secondary = Color(0xFFFFC857),
+    onSecondary = Color(0xFF2B1D00),
+    secondaryContainer = Color(0xFF7656F5),
+    onSecondaryContainer = Color.White,
+    tertiary = Color(0xFF4ADE9A),
+    onTertiary = Color(0xFF0B2A1B),
+    tertiaryContainer = Color(0xFF10251B),
+    onTertiaryContainer = Color(0xFFB9F5D6),
+    background = Color(0xFF0B0B12),
+    onBackground = Color(0xFFF5F5FA),
+    surface = Color(0xFF0B0B12),
+    onSurface = Color(0xFFF5F5FA),
+    surfaceVariant = Color(0xFF22222F),
+    onSurfaceVariant = Color(0xFFA3A3BA),
+    surfaceContainerLowest = Color(0xFF07070C),
+    surfaceContainerLow = Color(0xFF111119),
+    surfaceContainer = Color(0xFF15151F),
+    surfaceContainerHigh = Color(0xFF1C1C29),
+    surfaceContainerHighest = Color(0xFF26263A),
+    outline = Color(0xFF3A3A50),
+    outlineVariant = Color(0xFF20202C),
+    error = Color(0xFFFF6B6B),
+    onError = Color(0xFF3A0A0A),
+)
+
+/** Aurora claro: lavanda muy suave con tarjetas blancas; el mismo violeta, y verde y ámbar oscurecidos para leerse. */
+private val AuroraLightScheme = lightColorScheme(
+    primary = Color(0xFF6243E8),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFE9E3FF),
+    onPrimaryContainer = Color(0xFF22126B),
+    secondary = Color(0xFF9A6200),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFF6243E8),
+    onSecondaryContainer = Color.White,
+    tertiary = Color(0xFF13804F),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFD4F3E3),
+    onTertiaryContainer = Color(0xFF053520),
+    background = Color(0xFFF4F3FA),
+    onBackground = Color(0xFF15141F),
+    surface = Color(0xFFF4F3FA),
+    onSurface = Color(0xFF15141F),
+    surfaceVariant = Color(0xFFE8E6F2),
+    onSurfaceVariant = Color(0xFF5A5870),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFAF9FE),
+    surfaceContainer = Color(0xFFFFFFFF),
+    surfaceContainerHigh = Color(0xFFEEECF7),
+    surfaceContainerHighest = Color(0xFFE3E0F0),
+    outline = Color(0xFF8E8BA3),
+    outlineVariant = Color(0xFFE2E0EC),
+    error = Color(0xFFB3261E),
+    onError = Color.White,
+)
 
 /** Bento: teselas grafito sobre casi negro; lima para la acción y lo hecho, violeta para los récords. */
 private val BentoScheme = darkColorScheme(
@@ -187,12 +255,12 @@ fun accentSwatch(style: VisualStyle, accent: AccentColor): Color = styleScheme(s
 
 /** Letra de los títulos y las cifras grandes de cada estilo (el cuerpo sigue con la del sistema, más legible). */
 internal fun styleDisplayFont(style: VisualStyle): FontFamily = when (style) {
-    VisualStyle.BENTO, VisualStyle.BENTO_CLARO -> BentoFont
+    VisualStyle.AURORA, VisualStyle.AURORA_CLARO, VisualStyle.BENTO, VisualStyle.BENTO_CLARO -> BentoFont
     VisualStyle.CARBONO -> FontFamily(Font(R.font.style_carbono_bold, FontWeight.Bold), Font(R.font.style_carbono_black, FontWeight.Black))
     VisualStyle.TITANIO_BLANCO -> FontFamily(Font(R.font.style_titanio_semibold, FontWeight.SemiBold), Font(R.font.style_titanio_extrabold, FontWeight.ExtraBold))
 }
 
-/** Space Grotesk: la letra de Bento, en títulos y también en el cuerpo (grotesca geométrica, cifras claras). */
+/** Space Grotesk: la letra de Bento y Aurora, en títulos y también en el cuerpo (grotesca geométrica, cifras claras). */
 private val BentoFont = FontFamily(
     Font(R.font.style_bento_regular, FontWeight.Normal),
     Font(R.font.style_bento_medium, FontWeight.Medium),
@@ -202,8 +270,8 @@ private val BentoFont = FontFamily(
     Font(R.font.style_bento_bold, FontWeight.Black),
 )
 
-/** Letra del cuerpo del estilo: solo Bento lleva la suya en todo; los demás, la del sistema (null). */
-internal fun styleBodyFont(style: VisualStyle): FontFamily? = if (style.isBento) BentoFont else null
+/** Letra del cuerpo del estilo: Bento y Aurora llevan la suya en todo; los demás, la del sistema (null). */
+internal fun styleBodyFont(style: VisualStyle): FontFamily? = if (style.isSoft) BentoFont else null
 
 /** Pone la letra del estilo en los títulos (display, headline y title). */
 internal fun Typography.withDisplayFont(family: FontFamily?): Typography {
@@ -220,8 +288,9 @@ internal fun Typography.withDisplayFont(family: FontFamily?): Typography {
     )
 }
 
-/** Esquinas: Bento muy redondeadas (teselas); Carbono más secas (instrumento); Titanio Blanco algo más suaves. */
+/** Esquinas: Aurora y Bento muy redondeadas (teselas); Carbono más secas (instrumento); Titanio Blanco algo más suaves. */
 internal fun styleShapes(style: VisualStyle): Shapes = when (style) {
+    VisualStyle.AURORA, VisualStyle.AURORA_CLARO -> shapes(12, 16, 20, 24, 28)
     VisualStyle.BENTO, VisualStyle.BENTO_CLARO -> shapes(10, 14, 18, 24, 28)
     VisualStyle.CARBONO -> shapes(6, 8, 10, 12, 16)
     VisualStyle.TITANIO_BLANCO -> shapes(8, 10, 14, 18, 24)

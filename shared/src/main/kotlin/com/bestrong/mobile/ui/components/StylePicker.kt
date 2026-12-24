@@ -41,6 +41,8 @@ import com.bestrong.mobile.ui.theme.styleTitleFont
 @Composable
 fun VisualStyle.label(): String = stringResource(
     when (this) {
+        VisualStyle.AURORA -> R.string.style_aurora
+        VisualStyle.AURORA_CLARO -> R.string.style_aurora_claro
         VisualStyle.BENTO -> R.string.style_bento
         VisualStyle.BENTO_CLARO -> R.string.style_bento_claro
         VisualStyle.CARBONO -> R.string.style_carbono
@@ -52,6 +54,8 @@ fun VisualStyle.label(): String = stringResource(
 @Composable
 fun VisualStyle.description(): String = stringResource(
     when (this) {
+        VisualStyle.AURORA -> R.string.style_aurora_desc
+        VisualStyle.AURORA_CLARO -> R.string.style_aurora_claro_desc
         VisualStyle.BENTO -> R.string.style_bento_desc
         VisualStyle.BENTO_CLARO -> R.string.style_bento_claro_desc
         VisualStyle.CARBONO -> R.string.style_carbono_desc

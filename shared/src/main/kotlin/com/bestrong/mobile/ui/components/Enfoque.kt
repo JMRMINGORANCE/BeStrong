@@ -95,12 +95,22 @@ fun EnfoqueSegments(options: List<String>, selected: Int, onSelect: (Int) -> Uni
     val scheme = MaterialTheme.colorScheme
     // Bento: una píldora con el elegido en blanco (sin borde); los demás estilos, la pista con su borde
     val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isBento
-    val shape = if (bento) CircleShape else RoundedCornerShape(12.dp)
-    val itemShape = if (bento) CircleShape else RoundedCornerShape(9.dp)
+    // Aurora: pista de esquinas grandes con borde fino y el elegido como una pastilla más clara
+    val aurora = com.bestrong.mobile.ui.theme.isAurora
+    val shape = when {
+        bento -> CircleShape
+        aurora -> RoundedCornerShape(16.dp)
+        else -> RoundedCornerShape(12.dp)
+    }
+    val itemShape = when {
+        bento -> CircleShape
+        aurora -> RoundedCornerShape(12.dp)
+        else -> RoundedCornerShape(9.dp)
+    }
     Row(
         modifier.fillMaxWidth().clip(shape).background(scheme.surfaceContainer)
             .then(if (bento) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
-            .padding(if (bento) 4.dp else 3.dp).selectableGroup(),
+            .padding(if (bento || aurora) 4.dp else 3.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(if (bento) 4.dp else 3.dp),
     ) {
         options.forEachIndexed { i, label ->
@@ -108,7 +118,7 @@ fun EnfoqueSegments(options: List<String>, selected: Int, onSelect: (Int) -> Uni
             Box(
                 Modifier
                     .weight(1f)
-                    .heightIn(min = if (bento) 44.dp else 40.dp)
+                    .heightIn(min = if (bento || aurora) 44.dp else 40.dp)
                     .clip(itemShape)
                     .background(segmentColors(on, bento).first)
                     .selectable(selected = on, role = Role.Tab, onClick = { onSelect(i) }),

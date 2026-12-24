@@ -176,7 +176,7 @@ private fun GoalsAndAchievements(summary: FinishedSummary) {
 @Composable
 private fun SummaryCard(modifier: Modifier = Modifier, borderColor: Color? = null, content: @Composable ColumnScope.() -> Unit) {
     // Bento: tesela lisa (con borde solo si lleva color, p. ej. los récords)
-    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isBento
+    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isSoft
     val shape = if (bento) MaterialTheme.shapes.extraLarge else RoundedCornerShape(16.dp)
     val border = borderColor ?: MaterialTheme.colorScheme.outlineVariant.takeIf { !bento }
     Column(
@@ -288,7 +288,7 @@ private fun comparedVolume(summary: FinishedSummary): Double {
 @Composable
 private fun Kpi(value: String, label: String, sub: String?, up: Boolean?, modifier: Modifier) {
     // Bento: tesela lisa; los demás estilos, con borde fino
-    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isBento
+    val bento = com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isSoft
     val shape = if (bento) MaterialTheme.shapes.large else RoundedCornerShape(12.dp)
     Column(
         modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)

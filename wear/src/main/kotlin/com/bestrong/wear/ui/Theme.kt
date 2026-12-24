@@ -10,14 +10,14 @@ import androidx.wear.compose.material3.MaterialTheme
 import com.bestrong.core.util.WeightUnit
 import com.bestrong.designsystem.BeStrongPalette
 
-/** Acento del estilo elegido en el móvil (lima en Bento, rojo en Carbono, naranja en Titanio Blanco). */
+/** Acento del estilo elegido en el móvil (violeta en Aurora, lima en Bento, rojo en Carbono, naranja en Titanio Blanco). */
 val Brand: Color
     @Composable @ReadOnlyComposable
     get() = MaterialTheme.colorScheme.primary
 
 /** «Enfoque»: el color significa algo. Verde = hecho, ámbar = récord, el acento = acción. */
-val Done = Color(0xFF00D26A)
-val Record = Color(0xFFFFB547)
+val Done = Color(0xFF4ADE9A)
+val Record = Color(0xFFFFC857)
 val HeartRed = BeStrongPalette.Heart
 
 /** Cifras (peso, reps, tiempos): tabulares para que no bailen al girar la corona. */
@@ -56,7 +56,10 @@ private fun wearColors(style: String, accent: String): ColorScheme {
     val titanio = style == "TITANIO_BLANCO"
     // El reloj siempre es oscuro: Bento claro se ve como Bento
     val bento = style == "BENTO" || style == "BENTO_CLARO"
+    // Aurora (el de serie, también si llega un nombre desconocido): violeta eléctrico sobre negro azulado
+    val aurora = style == "AURORA" || style == "AURORA_CLARO" || style !in KnownStyles
     val surface = when {
+        aurora -> 0xFF15151F
         titanio -> 0xFF222326
         bento -> 0xFF17191C
         else -> 0xFF151517
@@ -67,20 +70,25 @@ private fun wearColors(style: String, accent: String): ColorScheme {
         "AZUL" -> scheme(0xFF2F80FF, 0xFFFFFFFF, 0xFF0A2A5C, 0xFFD6E3FF, 0xFFFFB547, 0xFF2A1A00, surface)
         "MORADO" -> scheme(0xFF9B5CFF, 0xFFFFFFFF, 0xFF2E1260, 0xFFEBDDFF, 0xFFFFB547, 0xFF2A1A00, surface)
         "ROSA" -> scheme(0xFFFF3D8B, 0xFFFFFFFF, 0xFF5C0A2E, 0xFFFFD9E4, 0xFFFFB547, 0xFF2A1A00, surface)
-        else -> if (bento) {
+        else -> if (aurora) {
+            scheme(0xFF7656F5, 0xFFFFFFFF, 0xFF2A2142, 0xFFD9CFFF, 0xFFFFC857, 0xFF2B1D00, surface)
+        } else if (bento) {
             // Bento: lima y récords en violeta, como en el móvil
             scheme(0xFFC8F25A, 0xFF141A00, 0xFF26301A, 0xFFE2FF9A, 0xFFCDBEF7, 0xFF1E1533, surface)
         } else if (titanio) {
             scheme(0xFFD9480F, 0xFFFFFFFF, 0xFF6B2A0A, 0xFFFFDBCA, 0xFFFFB547, 0xFF2A1A00, surface)
         } else {
-            // Carbono (también si llega un nombre desconocido)
+            // Carbono
             scheme(0xFFE10600, 0xFFFFFFFF, 0xFF4A0703, 0xFFFFDAD5, 0xFFFFB547, 0xFF2A1A00, surface)
         }
     }
 }
 
+/** Nombres de estilo que conoce el reloj; uno nuevo del móvil se ve como Aurora. */
+private val KnownStyles = setOf("AURORA", "AURORA_CLARO", "BENTO", "BENTO_CLARO", "CARBONO", "TITANIO_BLANCO")
+
 /** Material 3 para Wear OS con los colores del estilo elegido en el móvil. */
 @Composable
-fun BeStrongWearTheme(style: String = "BENTO", accent: String = "ORIGINAL", content: @Composable () -> Unit) {
+fun BeStrongWearTheme(style: String = "AURORA", accent: String = "ORIGINAL", content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = wearColors(style, accent), content = content)
 }

@@ -1,6 +1,7 @@
 package com.bestrong.mobile.ui.theme
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -44,12 +45,38 @@ val LocalStatusColors = staticCompositionLocalOf { NormalStatus }
 val LocalScreenColor = staticCompositionLocalOf { Color(0xFF0E0F13) }
 
 /**
- * Fondo de una pantalla: el color de fondo liso, sin degradados («Enfoque»: cero adornos).
+ * Fondo de una pantalla: el color de fondo liso. En Aurora, además, un brillo violeta difuminado arriba a la derecha
+ * que da profundidad sin quitar contraste al texto.
  */
 @Composable
 fun ScreenBackdrop(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, content: @Composable () -> Unit) {
-    androidx.compose.foundation.layout.Box(modifier.fillMaxSize().background(LocalScreenColor.current)) { content() }
+    val screen = LocalScreenColor.current
+    val style = LocalAppearance.current.style
+    val glow = if (style.isAurora && !LocalAppearance.current.highContrast) AuroraGlow.copy(alpha = if (style.dark) 0.20f else 0.10f) else null
+    androidx.compose.foundation.layout.Box(
+        modifier.fillMaxSize().background(screen).then(
+            if (glow == null) {
+                androidx.compose.ui.Modifier
+            } else {
+                androidx.compose.ui.Modifier.drawBehind {
+                    val r = size.maxDimension * 0.65f
+                    drawCircle(
+                        androidx.compose.ui.graphics.Brush.radialGradient(
+                            listOf(glow, Color.Transparent),
+                            center = androidx.compose.ui.geometry.Offset(size.width * 0.95f, -r * 0.15f),
+                            radius = r,
+                        ),
+                        radius = r,
+                        center = androidx.compose.ui.geometry.Offset(size.width * 0.95f, -r * 0.15f),
+                    )
+                }
+            },
+        ),
+    ) { content() }
 }
+
+/** Color del brillo de fondo de Aurora. */
+private val AuroraGlow = Color(0xFF6D4AFF)
 
 /**
  * El color significa algo: [action] (rojo/naranja) para lo que se pulsa, [done] (verde) para lo hecho y [record]
@@ -77,11 +104,18 @@ val FigureFont: FontFamily
 @ReadOnlyComposable
 fun String.kickerCase(): String = if (LocalAppearance.current.style.isBento) this else uppercase()
 
+/** Si el estilo actual es Aurora (para los detalles propios: brillo, bordes finos, etiquetas con aire). */
+val isAurora: Boolean
+    @Composable @ReadOnlyComposable
+    get() = LocalAppearance.current.style.isAurora
+
 /** Etiqueta pequeña en mayúsculas con aire («HOY TOCA · SEMANA 2»), en la letra de las cifras. */
 val KickerStyle: TextStyle
     @Composable @ReadOnlyComposable
     get() = if (LocalAppearance.current.style.isBento) {
         TextStyle(fontFamily = FigureFont, fontWeight = FontWeight.Medium, fontSize = 12.sp, letterSpacing = 0.2.sp)
+    } else if (LocalAppearance.current.style.isAurora) {
+        TextStyle(fontFamily = FigureFont, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = 1.4.sp)
     } else {
         TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 2.sp)
     }
