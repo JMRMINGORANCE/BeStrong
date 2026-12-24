@@ -96,25 +96,6 @@ import com.bestrong.mobile.ui.theme.kickerCase
 /** Qué se enseña: todo o una sola clase de resultado. */
 private enum class SearchScope { ALL, ROUTINES, EXERCISES, WORKOUTS, SETTINGS }
 
-/**
- * Algo buscable de Ajustes: la página que abre (el nombre de su `SettingsPageId`), cómo se llama esa página
- * y el título y resumen de lo buscado (las palabras con que se encuentra).
- */
-private data class SettingEntry(val page: String, val pageTitle: Int, val title: Int, val summary: Int)
-
-private val SETTINGS = listOf(
-    SettingEntry("TRAINING", R.string.s_training_title, R.string.s_training_title, R.string.s_training_summary),
-    SettingEntry("TRAINING", R.string.s_training_title, R.string.s_body_title, R.string.body_data_body),
-    SettingEntry("TRAINING", R.string.s_training_title, R.string.settings_during, R.string.s_during_summary),
-    SettingEntry("APPEARANCE", R.string.appearance, R.string.appearance, R.string.style_footer),
-    SettingEntry("DATA", R.string.s_data_title, R.string.s_data_title, R.string.s_data_summary),
-    SettingEntry("DATA", R.string.s_data_title, R.string.s_health_title, R.string.s_health_summary),
-    SettingEntry("DATA", R.string.s_data_title, R.string.s_privacy_title, R.string.s_privacy_summary),
-    SettingEntry("CONNECTIONS", R.string.perm_title, R.string.perm_title, R.string.perm_subtitle),
-    SettingEntry("CONNECTIONS", R.string.perm_title, R.string.s_notif_title, R.string.reminders),
-    SettingEntry("ADVANCED", R.string.s_advanced_title, R.string.s_advanced_title, R.string.s_advanced_summary),
-)
-
 /** Búsquedas recientes (mientras la app sigue abierta; no se guardan en disco). */
 private object SearchRecents {
     val items = mutableStateListOf<String>()
@@ -163,7 +144,6 @@ fun UniversalSearchScreen(
         }
     }
     val bests = remember(history) { WorkoutStats.personalRecords(history).mapValues { (_, r) -> r[com.bestrong.core.stats.RecordType.BEST_ONE_REP_MAX]?.value ?: 0.0 } }
-    val settingTexts = SETTINGS.map { it to stringResource(it.title) + " " + stringResource(it.summary) }
 
     val foundExercises = remember(q, exercises, lang) { if (q.isEmpty()) emptyList() else ExerciseLibrary.search(exercises, query) { ExerciseLibrary.displayName(it, lang) } }
     val foundRoutines = remember(q, routines) {
@@ -176,7 +156,7 @@ fun UniversalSearchScreen(
         }
     }
     val foundWorkouts = remember(q, workoutText) { if (q.isEmpty()) emptyList() else history.filter { workoutText[it.id]?.contains(q) == true } }
-    val foundSettings = if (q.isEmpty()) emptyList() else settingTexts.filter { WorkoutStats.plainText(it.second).contains(q) }.map { it.first }
+    val foundSettings = com.bestrong.mobile.ui.components.settingsMatches(q)
     val total = foundExercises.size + foundRoutines.size + foundWorkouts.size + foundSettings.size
 
     // Al abrir un resultado, lo buscado pasa a «Recientes»

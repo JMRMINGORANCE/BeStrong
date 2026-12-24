@@ -122,41 +122,58 @@ fun SettingsTab(vm: ProfileViewModel, modifier: Modifier = Modifier, openPage: S
         )
     }
 
+    var query by rememberSaveable { mutableStateOf("") }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-        // Aurora: un solo grupo «General» con los cinco apartados y, debajo, «Ayuda e información»
-        SettingsGroup(stringResource(R.string.aur_profile_general)) {
-            SettingsNavRow(stringResource(R.string.s_training_title), Icons.Default.FitnessCenter, SettingsTint.Blue, { page = SettingsPageId.TRAINING }, stringResource(R.string.s_training_summary))
-            SettingsDivider()
-            SettingsNavRow(
-                stringResource(R.string.appearance),
-                Icons.Default.Palette,
-                SettingsTint.Purple,
-                { page = SettingsPageId.APPEARANCE },
-                // El estilo elegido delante («Aurora · Tema, color…»): sin quitar sitio al título
-                settings.appearance.style.label() + " · " + stringResource(R.string.s_appearance_summary),
-            )
-            SettingsDivider()
-            SettingsNavRow(stringResource(R.string.s_data_title), Icons.Default.Backup, SettingsTint.Teal, { page = SettingsPageId.DATA }, stringResource(R.string.s_data_summary))
-            SettingsDivider()
-            SettingsNavRow(
-                stringResource(R.string.perm_title),
-                Icons.Default.Shield,
-                SettingsTint.Red,
-                { page = SettingsPageId.CONNECTIONS },
-                summary = if (permissions.ready == permissions.total) stringResource(R.string.perm_all_ready) else stringResource(R.string.perm_ready, permissions.ready, permissions.total),
-                badge = permissions.essentialMissing.takeIf { it > 0 }?.toString(),
-            )
-            SettingsDivider()
-            SettingsNavRow(stringResource(R.string.s_advanced_title), Icons.Default.Tune, SettingsTint.Slate, { page = SettingsPageId.ADVANCED }, stringResource(R.string.s_advanced_summary))
-        }
-        SettingsGroup(stringResource(R.string.settings_help)) {
-            SettingsNavRow(stringResource(R.string.help), Icons.AutoMirrored.Filled.HelpOutline, SettingsTint.Teal, { showHelp = true }, stringResource(R.string.help_body))
-            SettingsDivider()
-            SettingsNavRow(stringResource(R.string.about_title), Icons.Default.Info, SettingsTint.Slate, { showAbout = true }, stringResource(R.string.about_subtitle))
+        com.bestrong.mobile.ui.components.SettingsSearchField(query, { query = it })
+        if (query.isBlank()) {
+            SettingsRootGroups(settings, permissions, { page = it }, onHelp = { showHelp = true }, onAbout = { showAbout = true })
+        } else {
+            com.bestrong.mobile.ui.components.SettingsSearchResults(query) { name -> SettingsPageId.entries.firstOrNull { it.name == name }?.let { page = it } }
         }
     }
 
     page?.let { SettingsPageHost(it, vm, permissions) { page = null } }
+}
+
+/** La raíz de Ajustes sin buscar: «General» con los cinco apartados y, debajo, «Ayuda e información». */
+@Composable
+private fun SettingsRootGroups(
+    settings: com.bestrong.mobile.data.UserSettings,
+    permissions: PermissionsState,
+    open: (SettingsPageId) -> Unit,
+    onHelp: () -> Unit,
+    onAbout: () -> Unit,
+) {
+    SettingsGroup(stringResource(R.string.aur_profile_general)) {
+        SettingsNavRow(stringResource(R.string.s_training_title), Icons.Default.FitnessCenter, SettingsTint.Blue, { open(SettingsPageId.TRAINING) }, stringResource(R.string.s_training_summary))
+        SettingsDivider()
+        SettingsNavRow(
+            stringResource(R.string.appearance),
+            Icons.Default.Palette,
+            SettingsTint.Purple,
+            { open(SettingsPageId.APPEARANCE) },
+            // El estilo elegido delante («Aurora · Tema, color…»): sin quitar sitio al título
+            settings.appearance.style.label() + " · " + stringResource(R.string.s_appearance_summary),
+        )
+        SettingsDivider()
+        SettingsNavRow(stringResource(R.string.s_data_title), Icons.Default.Backup, SettingsTint.Teal, { open(SettingsPageId.DATA) }, stringResource(R.string.s_data_summary))
+        SettingsDivider()
+        SettingsNavRow(
+            stringResource(R.string.perm_title),
+            Icons.Default.Shield,
+            SettingsTint.Red,
+            { open(SettingsPageId.CONNECTIONS) },
+            summary = if (permissions.ready == permissions.total) stringResource(R.string.perm_all_ready) else stringResource(R.string.perm_ready, permissions.ready, permissions.total),
+            badge = permissions.essentialMissing.takeIf { it > 0 }?.toString(),
+        )
+        SettingsDivider()
+        SettingsNavRow(stringResource(R.string.s_advanced_title), Icons.Default.Tune, SettingsTint.Slate, { open(SettingsPageId.ADVANCED) }, stringResource(R.string.s_advanced_summary))
+    }
+    SettingsGroup(stringResource(R.string.settings_help)) {
+        SettingsNavRow(stringResource(R.string.help), Icons.AutoMirrored.Filled.HelpOutline, SettingsTint.Teal, onHelp, stringResource(R.string.help_body))
+        SettingsDivider()
+        SettingsNavRow(stringResource(R.string.about_title), Icons.Default.Info, SettingsTint.Slate, onAbout, stringResource(R.string.about_subtitle))
+    }
 }
 
 /** La pantalla abierta de Ajustes. */

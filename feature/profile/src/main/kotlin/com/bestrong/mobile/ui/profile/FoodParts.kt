@@ -30,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -324,7 +325,7 @@ private fun MealCard(meal: Meal, entries: List<FoodEntry>, onAdd: () -> Unit, on
     Column(Modifier.fillMaxWidth().card(MaterialTheme.shapes.large).padding(start = 16.dp, top = 10.dp, end = 10.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+                MealTitle(label, NutritionMath.mealTime(entries))
                 Text(
                     stringResource(R.string.propuesta11_kcal, NutritionMath.totals(entries).kcal.roundToInt()),
                     style = MaterialTheme.typography.bodySmall,
@@ -346,6 +347,23 @@ private fun MealCard(meal: Meal, entries: List<FoodEntry>, onAdd: () -> Unit, on
                 }
                 IconButton(onClick = { onDelete(e) }) { Icon(Icons.Default.Close, stringResource(R.string.propuesta11_remove, e.name), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
+        }
+    }
+}
+
+/** Nombre de la comida y, al lado, la hora del primero de sus alimentos con hora («Comida · 14:05»). */
+@Composable
+private fun MealTitle(label: String, time: Long?) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        if (time != null) {
+            Text(
+                remember(time) { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(time)) },
+                style = MaterialTheme.typography.labelMedium,
+                fontFamily = FigureFont,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

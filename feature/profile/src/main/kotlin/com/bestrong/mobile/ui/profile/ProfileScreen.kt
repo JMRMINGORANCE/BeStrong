@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -154,7 +155,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.youItems(
     unlocked: Int,
     actions: YouActions,
 ) {
-    item { YouHeader() }
+    item { YouHeader(stats.memberSinceEpochMs) }
     item { YouStats(stats, unlocked) }
     item { YouBody(measurements) }
     item { YouMenu(actions) }
@@ -162,7 +163,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.youItems(
 
 /** Avatar grande con su aro y «Tú» debajo, centrados. */
 @Composable
-private fun YouHeader() {
+private fun YouHeader(memberSince: Long?) {
     val scheme = MaterialTheme.colorScheme
     val aurora = com.bestrong.mobile.ui.theme.isAurora
     Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -182,6 +183,25 @@ private fun YouHeader() {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
         )
+        if (memberSince != null) {
+            Text(
+                stringResource(R.string.aur_extra_member_since, memberSinceText(memberSince)),
+                Modifier.offset(y = (-6).dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** «marzo de 2025» / «March 2025»: mes y año con el formato del idioma. */
+@Composable
+private fun memberSinceText(epochMs: Long): String {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    return remember(epochMs, locale) {
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMMyyyy")
+        java.time.Instant.ofEpochMilli(epochMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+            .format(java.time.format.DateTimeFormatter.ofPattern(pattern, locale))
     }
 }
 
