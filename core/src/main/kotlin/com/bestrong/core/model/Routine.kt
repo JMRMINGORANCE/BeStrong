@@ -50,6 +50,11 @@ data class Routine(
     val archived: Boolean = false,
     /** Gimnasio en el que se suele hacer: al empezarla en el móvil pasa a ser el activo (null = el que haya). */
     val gymId: String? = null,
+    /**
+     * Días de la semana en los que toca (ISO: 1 = lunes … 7 = domingo), ordenados y sin repetir; vacía = cualquier
+     * día. Sin programa activo, Hoy sugiere la rutina asignada al día de hoy.
+     */
+    val days: List<Int> = emptyList(),
 ) {
     /** Nombre con su emoji delante, si tiene. */
     val displayName: String get() = emoji?.let { "$it $name" } ?: name
@@ -143,6 +148,14 @@ data class Routine(
             )
         }
     }
+}
+
+/** La rutina con el día ISO [day] (1 = lunes … 7 = domingo) puesto o quitado; los días quedan ordenados y sin repetir. */
+fun Routine.withDayToggled(day: Int): Routine {
+    if (day !in 1..7) return this
+    val set = days.filter { it in 1..7 }.toSortedSet()
+    if (!set.add(day)) set.remove(day)
+    return copy(days = set.toList())
 }
 
 /**

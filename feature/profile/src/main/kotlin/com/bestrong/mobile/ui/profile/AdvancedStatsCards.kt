@@ -217,7 +217,7 @@ fun MonthlyReportDialog(onShare: (monthsAgo: Int, pdf: Boolean) -> Unit, onDismi
 fun TrainingLoadCard(stats: AdvancedStats) {
     val load = stats.load ?: return
     if (load.weeks.all { it.second == 0.0 }) return
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
+    ProgressCard(contentPadding = 0.dp) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SectionHeader(stringResource(R.string.training_load))
             BarChart(load.weeks.map { (monday, value) -> ChartPoint(formatShortDate(monday.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()), value) })

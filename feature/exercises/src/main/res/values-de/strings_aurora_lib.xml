@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora: Biblioteca (Rutinas, Ejercicios) y ficha del ejercicio. -->
+<resources>
+    <string name="aur_lib_my_routines">Meine Routinen</string>
+    <string name="aur_lib_your_program">Dein Programm</string>
+    <string name="aur_lib_program_week">Woche %1$d von %2$d</string>
+    <string name="aur_lib_program_session">Einheit %1$d</string>
+    <string name="aur_lib_next">Nächste</string>
+    <string name="aur_lib_by_muscle">Nach Muskel</string>
+    <string name="aur_lib_your_favorites">Deine Favoriten</string>
+    <string name="aur_lib_see_all_n">Alle %1$d ansehen</string>
+    <string name="aur_lib_all_exercises">Alle Übungen</string>
+    <string name="aur_lib_today">Heute</string>
+    <string name="aur_lib_yesterday">Gestern</string>
+    <string name="aur_lib_not_done_yet">Noch nicht gemacht</string>
+    <string name="aur_lib_recent_sessions">Letzte Einheiten</string>
+    <string name="aur_lib_volume">Volumen</string>
+    <string name="aur_lib_your_records">Deine Rekorde</string>
+    <string name="aur_lib_rec_weight">Gewicht</string>
+    <string name="aur_lib_rec_reps">Wdh.</string>
+    <string name="aur_lib_rec_volume">Volumen</string>
+    <string name="aur_lib_rec_1rm">1RM</string>
+    <string name="aur_lib_show_sets">Sätze zeigen</string>
+    <string name="aur_lib_hide_sets">Sätze ausblenden</string>
+    <string name="aur_lib_see_all">Alle ansehen</string>
+    <string name="aur_lib_see_less">Weniger</string>
+    <plurals name="aur_lib_days_ago">
+        <item quantity="one">Vor %1$d Tag</item>
+        <item quantity="other">Vor %1$d Tagen</item>
+    </plurals>
+    <plurals name="aur_lib_routine_count">
+        <item quantity="one">%1$d Routine</item>
+        <item quantity="other">%1$d Routinen</item>
+    </plurals>
+    <plurals name="aur_lib_program_days">
+        <item quantity="one">%1$d Tag pro Woche</item>
+        <item quantity="other">%1$d Tage pro Woche</item>
+    </plurals>
+</resources>

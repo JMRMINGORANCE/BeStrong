@@ -168,10 +168,20 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         // Rediseño Bento (diciembre de 2026): todos pasan una vez al estilo nuevo. Quien prefiera el de antes lo vuelve a
         // elegir en Ajustes → Apariencia y ya no se toca
         if (!prefs.getBoolean(KEY_BENTO_MIGRATED, false)) {
-            if (!_settings.value.appearance.style.isBento) {
+            if (!_settings.value.appearance.style.isSoft) {
                 update { it.copy(appearance = it.appearance.copy(style = VisualStyle.BENTO)) }
             }
             prefs.edit { putBoolean(KEY_BENTO_MIGRATED, true) }
+        }
+        // Rediseño Aurora (diciembre de 2026): todos pasan una vez al estilo nuevo, en oscuro o en claro según el que
+        // tuvieran. Quien prefiera otro lo vuelve a elegir en Ajustes → Apariencia y ya no se toca
+        if (!prefs.getBoolean(KEY_AURORA_MIGRATED, false)) {
+            val current = _settings.value.appearance.style
+            if (!current.isAurora) {
+                val aurora = if (current.dark) VisualStyle.AURORA else VisualStyle.AURORA_CLARO
+                update { it.copy(appearance = it.appearance.copy(style = aurora)) }
+            }
+            prefs.edit { putBoolean(KEY_AURORA_MIGRATED, true) }
         }
     }
 
@@ -240,7 +250,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
             highContrast = prefs.getBoolean("high_contrast", false),
             colorblind = prefs.getBoolean("colorblind", false),
             font = enumOr("font", AppFont.SYSTEM),
-            style = enumOr("visual_style", VisualStyle.BENTO),
+            style = enumOr("visual_style", VisualStyle.AURORA),
             accent = enumOr("accent_color", AccentColor.ORIGINAL),
         ),
         restVibration = enumOr("rest_vibration", VibrationStyle.TRIPLE),
@@ -407,10 +417,11 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
 
     private companion object {
         // Del móvil y no de la copia: la carpeta, y el bloqueo de fotos (quitarlo exige la huella)
-        val DEVICE_KEYS = setOf("backup_folder", "backup_last", "backup_folder_lost", "backup_fail_notified", "backup_folder_set", "lock_photos", KEY_BENTO_MIGRATED)
+        val DEVICE_KEYS = setOf("backup_folder", "backup_last", "backup_folder_lost", "backup_fail_notified", "backup_folder_set", "lock_photos", KEY_BENTO_MIGRATED, KEY_AURORA_MIGRATED)
 
         /** El paso único al estilo Bento ya se hizo en este móvil (no viaja en las copias: restaurar no lo repite). */
         const val KEY_BENTO_MIGRATED = "bento_migrated"
+        const val KEY_AURORA_MIGRATED = "aurora_migrated"
         val NULLABLE_STRING_KEYS = setOf("active_gym", "body_unit", "exercise_increments", "exercise_goals", "exercise_bars", "exercise_rep_ranges", "body_weight_goal", "body_weight_goal_start", "body_weight_goal_date", "waist_goal", "weekly_cardio_km", "weekly_cardio_min", "plateau_snoozed")
         val CARDIO_GOAL_KEYS = setOf("weekly_cardio_km", "weekly_cardio_min")
         val INCREMENTS = MapSerializer(String.serializer(), Double.serializer())

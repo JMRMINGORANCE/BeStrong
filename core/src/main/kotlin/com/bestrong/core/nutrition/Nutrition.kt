@@ -38,6 +38,8 @@ data class FoodEntry(
     val proteinG: Double = 0.0,
     val carbsG: Double = 0.0,
     val fatG: Double = 0.0,
+    /** Cuándo se apuntó (para la hora de la comida); null en lo apuntado antes de guardarla o para otro día. */
+    val loggedAtEpochMs: Long? = null,
 )
 
 /** Objetivo diario elegido a mano (si no hay, se usa el recomendado). */
@@ -60,14 +62,18 @@ data class Totals(val kcal: Double = 0.0, val proteinG: Double = 0.0, val carbsG
 }
 
 object NutritionMath {
-    /** Lo que aporta [grams] g de [food], apuntado en [meal] del día [epochDay]. */
-    fun entry(food: Food, grams: Double, meal: Meal, epochDay: Long): FoodEntry {
+    /** Lo que aporta [grams] g de [food], apuntado en [meal] del día [epochDay] (a la hora [loggedAtEpochMs], si se sabe). */
+    fun entry(food: Food, grams: Double, meal: Meal, epochDay: Long, loggedAtEpochMs: Long? = null): FoodEntry {
         val f = grams / 100.0
         return FoodEntry(
             epochDay = epochDay, meal = meal, foodId = food.id, name = food.name, grams = grams,
             kcal = food.kcal * f, proteinG = food.proteinG * f, carbsG = food.carbsG * f, fatG = food.fatG * f,
+            loggedAtEpochMs = loggedAtEpochMs,
         )
     }
+
+    /** Hora de una comida: la del primero de sus alimentos con hora; null si ninguno la tiene. */
+    fun mealTime(entries: List<FoodEntry>): Long? = entries.mapNotNull { it.loggedAtEpochMs }.minOrNull()
 
     fun totals(entries: List<FoodEntry>): Totals =
         entries.fold(Totals()) { acc, e -> acc + Totals(e.kcal, e.proteinG, e.carbsG, e.fatG) }

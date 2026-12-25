@@ -4,6 +4,7 @@ import android.os.Looper
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -71,7 +72,7 @@ class NewFeaturesUiTest {
     fun logPastWorkoutAsksForARoutineFirst() {
         compose.mainClock.autoAdvance = false
         settle()
-        compose.onAllNodesWithText("PROGRESO")[0].performClick()
+        compose.onAllNodesWithContentDescription("Progreso")[0].performClick()
         settle()
         compose.onNodeWithContentDescription("Registrar entreno pasado").performClick()
         settle(3)

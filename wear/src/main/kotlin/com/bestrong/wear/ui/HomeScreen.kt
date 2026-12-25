@@ -1,32 +1,35 @@
 package com.bestrong.wear.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
+import com.bestrong.core.model.Routine
+import com.bestrong.core.model.Workout
 import com.bestrong.core.session.WorkoutEditor
 import com.bestrong.core.stats.WorkoutStats
 import com.bestrong.core.util.formatDuration
@@ -35,161 +38,141 @@ import com.bestrong.wear.WearContainer
 import java.time.LocalDate
 import java.time.ZoneId
 
+/**
+ * Inicio del reloj (Aurora): «HOY TOCA · Torso A» con la píldora Empezar y los puntos de la semana; debajo, entreno
+ * libre, cardio y las rutinas en píldoras oscuras. Tocar una rutina abre su vista previa.
+ */
 @Composable
-fun HomeScreen(container: WearContainer, onStart: () -> Unit, onCardio: () -> Unit = {}, onCreateRoutine: () -> Unit = {}) {
+fun HomeScreen(
+    container: WearContainer,
+    onStart: () -> Unit,
+    onCardio: () -> Unit = {},
+    onCreateRoutine: () -> Unit = {},
+    onPreview: (String) -> Unit = {},
+) {
     val routines by container.store.routines.collectAsStateWithLifecycle()
     val history by container.store.history.collectAsStateWithLifecycle()
     val active by container.session.workout.collectAsStateWithLifecycle()
-    val unit = LocalWeightUnit.current
+    val settings by container.store.settings.collectAsStateWithLifecycle()
     val listState = rememberScalingLazyListState()
     val zone = ZoneId.systemDefault()
     // Solo cambian con el historial (no a cada recomposición al girar la corona)
-    val thisWeek = androidx.compose.runtime.remember(history) { WorkoutStats.weeklySummary(history, 1, LocalDate.now(zone), zone).first().workouts }
-    val streak = androidx.compose.runtime.remember(history) { WorkoutStats.weeklyStreak(history, LocalDate.now(zone), zone) }
+    val thisWeek = remember(history) { WorkoutStats.weeklySummary(history, 1, LocalDate.now(zone), zone).first().workouts }
+    val streak = remember(history) { WorkoutStats.weeklyStreak(history, LocalDate.now(zone), zone) }
     // La de hoy (como el tile «Hoy toca»), arriba del todo: sin girar la corona para buscarla
-    val today = androidx.compose.runtime.remember(routines, history) { container.store.todayRoutine() }
-
-    // «Enfoque»: con rutina para hoy y sin entreno abierto, EMPEZAR ocupa el borde inferior, como HECHA en la serie
+    val today = remember(routines, history) { container.store.todayRoutine() }
     val startToday = today?.takeIf { active == null }
-    val body: @Composable androidx.compose.foundation.layout.BoxScope.(androidx.compose.foundation.layout.PaddingValues) -> Unit = { contentPadding ->
+    val week = Week(thisWeek, settings.weeklyGoal, streak)
+
+    ScreenScaffold(scrollState = listState) { contentPadding ->
         ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
-            startToday?.let { r -> item { TodayHero(r) } } ?: item { ListHeader { Text(stringResource(R.string.app_name), color = Brand, style = MaterialTheme.typography.titleLarge) } }
-            item {
-                Text(
-                    pluralStringResource(R.plurals.week_summary, thisWeek, thisWeek, streak),
-                    style = MaterialTheme.typography.labelSmall,
-                    textAlign = TextAlign.Center,
-                )
+            if (startToday != null) {
+                todayHero(startToday, week) { container.session.startRoutine(startToday); onStart() }
+            } else {
+                item { ListHeader { Text(stringResource(R.string.app_name), color = KickerTint, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) } }
+                item { WeekLine(week) }
             }
             active?.let { w ->
-                item {
-                    Button(
-                        onClick = onStart,
-                        label = { Text(stringResource(R.string.continue_)) },
-                        secondaryLabel = { Text(w.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                item { PillButton(stringResource(R.string.continue_), onStart, icon = R.drawable.ic_aur_play, secondary = w.name, primary = true) }
             }
             if (active == null) {
                 item {
-                    Button(
+                    PillButton(
+                        stringResource(R.string.empty_workout),
                         onClick = { container.session.startEmpty(); onStart() },
-                        colors = if (today != null) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.buttonColors(),
-                        label = { Text(stringResource(R.string.empty_workout)) },
-                        icon = { Text("＋", Modifier.clearAndSetSemantics { }) },
-                        modifier = Modifier.fillMaxWidth(),
+                        icon = R.drawable.ic_aur_bolt,
+                        primary = today == null,
                     )
                 }
-                item {
-                    Button(
-                        onClick = onCardio,
-                        label = { Text(stringResource(R.string.cardio)) },
-                        colors = ButtonDefaults.filledTonalButtonColors(),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                item { ScreenTitle(stringResource(R.string.routines)) }
-                if (routines.isEmpty()) {
-                    item {
-                        Text(
-                            stringResource(R.string.create_routines_on_phone),
-                            style = MaterialTheme.typography.bodySmall,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-                item {
-                    Button(
-                        onClick = onCreateRoutine,
-                        label = { Text(stringResource(R.string.create_routine)) },
-                        colors = ButtonDefaults.outlinedButtonColors(),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                items(routines, key = { it.id }) { routine ->
-                    Button(
-                        onClick = { container.session.startRoutine(routine); onStart() },
-                        label = { Text(routine.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                        secondaryLabel = {
-                            // Ejercicios y tiempo aproximado (series × 40 s + descansos)
-                            val minutes = remember(routine) { (WorkoutEditor.estimatedRemainingSeconds(routine.toWorkout(0)) + 59) / 60 }
-                            val exercises = pluralStringResource(R.plurals.n_exercises, routine.exercises.size, routine.exercises.size)
-                            Text(if (minutes > 0) stringResource(R.string.routine_minutes_suffix, exercises, minutes) else exercises)
-                        },
-                        colors = ButtonDefaults.filledTonalButtonColors(),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                item { PillButton(stringResource(R.string.cardio), onCardio, icon = R.drawable.ic_aur_pin) }
+                routineItems(routines, onPreview, onCreateRoutine)
             }
             history.firstOrNull()?.let { last ->
                 item { ScreenTitle(stringResource(R.string.last)) }
-                item {
-                    // Solo información: texto normal (un botón desactivado se ve apagado y TalkBack dice «desactivado»)
-                    androidx.compose.foundation.layout.Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-                    ) {
-                        Text(last.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
-                        Text(
-                            "${formatDuration(last.durationSeconds())} · ${unit.formatVolume(last.totalVolume)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                item { LastWorkout(last) }
             }
         }
     }
-    if (startToday != null) {
-        ScreenScaffold(
-            scrollState = listState,
-            edgeButton = {
-                EdgeButton(
-                    onClick = { container.session.startRoutine(startToday); onStart() },
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand, contentColor = MaterialTheme.colorScheme.onPrimary),
-                ) { EdgeLabel(stringResource(R.string.enf_start), fontWeight = FontWeight.Black, letterSpacing = 1.sp) }
-            },
-            content = body,
-        )
-    } else {
-        ScreenScaffold(scrollState = listState, content = body)
-    }
 }
 
-/** «HOY TOCA / Torso A / 6 ejercicios»: lo primero que se ve; EMPEZAR va en el borde inferior. */
+/** Entrenos de esta semana, objetivo del móvil y racha de semanas seguidas. */
+private class Week(val done: Int, val goal: Int, val streak: Int)
+
 @Composable
-private fun TodayHero(routine: com.bestrong.core.model.Routine) {
-    // Rediseño Bento: «Toca hoy» en el bloque del color de acción, como en el móvil
-    val scheme = MaterialTheme.colorScheme
-    // Primer elemento, arriba de una esfera redonda: más estrecho que la pantalla para que las esquinas del bloque
-    // no se corten por el borde (con letra grande del sistema el bloque crece y sube)
-    androidx.compose.foundation.layout.Column(
-        Modifier
-            .fillMaxWidth(TOP_ITEM_WIDTH)
-            .padding(top = 12.dp, bottom = 4.dp)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
-            .background(scheme.primary)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-    ) {
-        Text(stringResource(R.string.tile_today), style = KickerStyle, color = scheme.onPrimary.copy(alpha = 0.75f))
-        Text(
-            routine.displayName,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            color = scheme.onPrimary,
+private fun WeekLine(week: Week) = WeekDots(week.done, week.goal.coerceAtLeast(1), if (week.streak > 0) " · 🔥 ${week.streak}" else "")
+
+/** «HOY TOCA / Torso A», la píldora Empezar y la semana: lo primero que se ve. */
+private fun ScalingLazyListScope.todayHero(routine: Routine, week: Week, onStart: () -> Unit) {
+    item {
+        // Primer elemento, arriba de una esfera redonda: más estrecho para que nada se corte por el borde
+        Column(Modifier.fillMaxWidth(TOP_ITEM_WIDTH).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            AuroraKicker(stringResource(R.string.tile_today))
+            Text(
+                routine.displayName,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+    }
+    item {
+        Button(
+            onClick = onStart,
+            colors = actionColors(),
+            modifier = Modifier.fillMaxWidth(START_WIDTH),
+            icon = { Icon(painterResource(R.drawable.ic_aur_play), contentDescription = null) },
+            label = { Text(stringResource(R.string.aur_wear_start), fontWeight = FontWeight.Bold, maxLines = 1) },
         )
+    }
+    item { WeekLine(week) }
+}
+
+/** Las rutinas (cada una a su vista previa) y crear una nueva. */
+private fun ScalingLazyListScope.routineItems(routines: List<Routine>, onPreview: (String) -> Unit, onCreateRoutine: () -> Unit) {
+    item { ScreenTitle(stringResource(R.string.routines)) }
+    if (routines.isEmpty()) {
+        item {
+            Text(
+                stringResource(R.string.create_routines_on_phone),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+    items(routines, key = { it.id }) { routine ->
+        PillButton(routine.displayName, onClick = { onPreview(routine.id) }, icon = R.drawable.ic_dumbbell, secondary = routineMeta(routine))
+    }
+    item { PillButton(stringResource(R.string.create_routine), onCreateRoutine, icon = R.drawable.ic_aur_plus) }
+}
+
+/** «5 ejercicios · ≈ 55 min»: ejercicios y tiempo aproximado (series × 40 s + descansos). */
+@Composable
+internal fun routineMeta(routine: Routine): String {
+    val minutes = remember(routine) { (WorkoutEditor.estimatedRemainingSeconds(routine.toWorkout(0)) + 59) / 60 }
+    val exercises = pluralStringResource(R.plurals.n_exercises, routine.exercises.size, routine.exercises.size)
+    return if (minutes > 0) stringResource(R.string.routine_minutes_suffix, exercises, minutes) else exercises
+}
+
+/** El último entreno: solo información (un botón desactivado se ve apagado y TalkBack dice «desactivado»). */
+@Composable
+private fun LastWorkout(last: Workout) {
+    val unit = LocalWeightUnit.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(last.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
         Text(
-            pluralStringResource(R.plurals.n_exercises, routine.exercises.size, routine.exercises.size),
-            style = KickerStyle,
-            color = scheme.onPrimary.copy(alpha = 0.75f),
+            "${formatDuration(last.durationSeconds())} · ${unit.formatVolume(last.totalVolume)}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
-/** Ancho del bloque «Hoy toca» respecto a la pantalla: cabe entero en la parte de arriba de una esfera redonda. */
+/** Ancho del título «Hoy toca» respecto a la pantalla: cabe entero en la parte de arriba de una esfera redonda. */
 private const val TOP_ITEM_WIDTH = 0.74f
+
+/** La píldora Empezar, algo más estrecha que la pantalla, como en el diseño. */
+private const val START_WIDTH = 0.8f

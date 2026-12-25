@@ -1,6 +1,7 @@
 package com.bestrong.mobile.ui.workout
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -94,7 +96,14 @@ internal fun NextExercisePanel(
     Column(
         modifier.fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .then(
+                if (com.bestrong.mobile.ui.theme.isAurora) {
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                } else {
+                    Modifier
+                },
+            )
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -102,27 +111,28 @@ internal fun NextExercisePanel(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.next_exercise_title).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                style = com.bestrong.mobile.ui.theme.KickerStyle,
+                color = woKickerColor(),
                 modifier = Modifier.weight(1f),
             )
             Text(
                 "%d:%02d".format(left / 60, left % 60),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Black,
+                style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+                fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 72.dp)
+            com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 64.dp)
             Column(Modifier.weight(1f)) {
-                Text(we.exercise.displayName(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(we.exercise.displayName(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val pending = we.sets.count { !it.completed }
                 Text(
                     "$pending × " + describeSet(set, we.exercise, unit, factor),
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -131,11 +141,12 @@ internal fun NextExercisePanel(
             val bar = barKg?.let { unit.fromKg(it) } ?: PlateCalculator.defaultBar(unit)
             val load = PlateCalculator.calculate(unit.fromKg(set.weightKg), unit, bar)
             if (load.perSide.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.next_exercise_plates, load.perSide.joinToString(" + ") { formatWeight(it) } + " ${unit.label}"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                val plates = stringResource(R.string.next_exercise_plates, load.perSide.joinToString(" + ") { formatWeight(it) } + " ${unit.label}")
+                // Los discos de un lado dibujados, y el texto (lo que lee TalkBack)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BarbellDrawing(load.perSide, Modifier.padding(end = 12.dp).size(width = 84.dp, height = 40.dp).clearAndSetSemantics { })
+                    Text(plates, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                }
             }
         }
         pinnedNote?.takeIf { it.isNotBlank() }?.let { note ->
@@ -145,9 +156,14 @@ internal fun NextExercisePanel(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { vm.adjustRest(-15) }) { Text("−15 s") }
-            TextButton(onClick = { vm.adjustRest(15) }) { Text("+15 s") }
-            OutlinedButton(onClick = { substituting = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            val tonal = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            )
+            val chip = RoundedCornerShape(16.dp)
+            androidx.compose.material3.FilledTonalButton(onClick = { vm.adjustRest(-15) }, shape = chip, colors = tonal, modifier = Modifier.heightIn(min = 48.dp)) { Text("−15 s", fontFamily = com.bestrong.mobile.ui.theme.FigureFont) }
+            androidx.compose.material3.FilledTonalButton(onClick = { vm.adjustRest(15) }, shape = chip, colors = tonal, modifier = Modifier.heightIn(min = 48.dp)) { Text("+15 s", fontFamily = com.bestrong.mobile.ui.theme.FigureFont) }
+            OutlinedButton(onClick = { substituting = true }, shape = chip, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Icon(Icons.Default.SwapHoriz, null, Modifier.size(18.dp))
                 Text(stringResource(R.string.next_exercise_change), Modifier.padding(start = 6.dp), maxLines = 1)
             }
@@ -159,7 +175,12 @@ internal fun NextExercisePanel(
             }
         }
         // El principal, a todo el ancho (con letra grande o en otros idiomas no se corta)
-        Button(onClick = vm::skipRest, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        Button(
+            onClick = vm::skipRest,
+            shape = RoundedCornerShape(20.dp),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = com.bestrong.mobile.ui.theme.enfoque.action, contentColor = com.bestrong.mobile.ui.theme.enfoque.onAction),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        ) {
             Text(stringResource(R.string.next_exercise_start), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
     }

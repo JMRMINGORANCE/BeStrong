@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -23,9 +24,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -38,14 +39,12 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.SwipeRight
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Today
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
@@ -53,15 +52,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -82,6 +77,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.bestrong.mobile.shared.R
@@ -177,7 +173,7 @@ private data class TutorialPage(
 )
 
 private val TUTORIAL = listOf(
-    TutorialPage(R.string.tut1_t, R.string.tut1_d, Icons.Default.FitnessCenter, listOf(Icons.Default.Bolt, Icons.Default.Lock, Icons.Default.Watch)),
+    // La primera pantalla (bienvenida con los aros) es [WelcomePage]; estas van detrás
     TutorialPage(R.string.tut2_t, R.string.tut2_d, Icons.Default.CalendarMonth, listOf(Icons.Default.Repeat, Icons.Default.Star, Icons.Default.Today)),
     TutorialPage(R.string.tut3_t, R.string.tut3_d, Icons.Default.CheckCircle, listOf(Icons.Default.Timer, Icons.Default.Vibration, Icons.Default.SwipeRight)),
     TutorialPage(R.string.tut5_t, R.string.tut5_d, Icons.Default.Watch, listOf(Icons.Default.Favorite, Icons.Default.Timer, Icons.AutoMirrored.Filled.DirectionsRun)),
@@ -187,8 +183,9 @@ private val TUTORIAL = listOf(
 )
 
 /**
- * Bienvenida a pantalla completa (primer arranque o desde Ayuda): una pantalla por idea, con una ilustración grande
- * y animada, se pasa deslizando o con «Siguiente»; la última deja elegir lo básico para empezar.
+ * Bienvenida a pantalla completa (primer arranque o desde Ayuda), rediseño Aurora: primero «Entrena con intención.»
+ * con los aros, después una pantalla por idea (se pasa deslizando o con «Siguiente») y la última deja elegir lo básico
+ * para empezar (objetivo, días, unidad, dónde y sexo).
  */
 @Composable
 fun TutorialDialog(
@@ -208,7 +205,9 @@ fun TutorialDialog(
     var chosenGoal by rememberSaveable { mutableIntStateOf(weeklyGoal) }
     var chosenHome by rememberSaveable { mutableStateOf(atHome) }
     var chosenTraining by rememberSaveable { mutableStateOf(trainingGoal) }
-    val pages = TUTORIAL.size + 1
+    // Bienvenida + una por idea + «Antes de empezar»
+    val setupPage = TUTORIAL.size + 1
+    val pages = setupPage + 1
     val pager = androidx.compose.foundation.pager.rememberPagerState { pages }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val finish = {
@@ -221,33 +220,34 @@ fun TutorialDialog(
         onDismissRequest = { if (pager.currentPage > 0) scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        val setup = pager.currentPage == TUTORIAL.size
-        // Cada pantalla tiñe el fondo con su color (acento, ámbar, verde…)
-        val tint = tutorialTint(pager.currentPage)
+        val setup = pager.currentPage == setupPage
         androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = com.bestrong.mobile.ui.theme.LocalScreenColor.current, contentColor = MaterialTheme.colorScheme.onBackground) {
-            Box(
-                Modifier.fillMaxSize().background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(listOf(tint.copy(alpha = 0.32f), androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Transparent)),
-                ),
-            ) {
-                Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp)) {
-                    Row(Modifier.fillMaxWidth().height(48.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.fillMaxSize().then(tutorialBackdrop(tutorialTint(pager.currentPage)))) {
+                Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp)) {
+                    Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+                        BrandMark(Modifier.weight(1f))
                         // «Saltar» lleva a la configuración (lo único que conviene no saltarse)
-                        if (!setup) TextButton(onClick = { scope.launch { pager.animateScrollToPage(TUTORIAL.size) } }) { Text(stringResource(R.string.skip)) }
-                    }
-                    androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
-                        if (page == TUTORIAL.size) {
-                            SetupScreen(chosenUnit, chosenGoal, chosenHome, { chosenUnit = it }, { chosenGoal = it }, { chosenHome = it }, chosenTraining, { chosenTraining = it }, chosenSex) { chosenSex = it }
+                        if (!setup) {
+                            TextButton(onClick = { scope.launch { pager.animateScrollToPage(setupPage) } }) { Text(stringResource(R.string.skip), color = onbAccentText) }
                         } else {
-                            TutorialScreen(TUTORIAL[page], tutorialTint(page))
+                            Text(stringResource(R.string.aur_onb_step, pages, pages), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    PageDots(pages, pager.currentPage, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 20.dp))
+                    androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
+                        when (page) {
+                            0 -> WelcomePage()
+                            setupPage -> SetupScreen(chosenUnit, chosenGoal, chosenHome, { chosenUnit = it }, { chosenGoal = it }, { chosenHome = it }, chosenTraining, { chosenTraining = it }, chosenSex) { chosenSex = it }
+                            else -> TutorialScreen(TUTORIAL[page - 1], tutorialTint(page))
+                        }
+                    }
+                    PageDots(pages, pager.currentPage, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 18.dp))
                     Button(
                         onClick = { if (setup) finish() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
                     ) {
-                        Text(stringResource(if (setup) R.string.start else R.string.next), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(if (setup) R.string.start else R.string.next), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.padding(start = 10.dp).size(20.dp))
                     }
                 }
             }
@@ -255,10 +255,23 @@ fun TutorialDialog(
     }
 }
 
+/** Fondo de la bienvenida: en Aurora, el brillo violeta; en los demás estilos, un tinte del color de cada pantalla. */
 @Composable
-private fun tutorialTint(page: Int): androidx.compose.ui.graphics.Color = when (page % 3) {
-    0 -> MaterialTheme.colorScheme.primary
-    1 -> MaterialTheme.colorScheme.secondary
+private fun tutorialBackdrop(tint: androidx.compose.ui.graphics.Color): Modifier =
+    if (com.bestrong.mobile.ui.theme.isAurora) {
+        Modifier.onbGlow()
+    } else {
+        Modifier.background(
+            androidx.compose.ui.graphics.Brush.verticalGradient(listOf(tint.copy(alpha = 0.32f), androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Transparent)),
+        )
+    }
+
+/** Color de cada pantalla: en Aurora siempre el de acción (el color significa algo); en los demás, acento, ámbar y verde. */
+@Composable
+private fun tutorialTint(page: Int): androidx.compose.ui.graphics.Color = when {
+    com.bestrong.mobile.ui.theme.isAurora -> MaterialTheme.colorScheme.primary
+    page % 3 == 0 -> MaterialTheme.colorScheme.primary
+    page % 3 == 1 -> MaterialTheme.colorScheme.secondary
     else -> MaterialTheme.colorScheme.tertiary
 }
 
@@ -269,7 +282,14 @@ private fun TutorialScreen(page: TutorialPage, tint: androidx.compose.ui.graphic
         // La ilustración encoge si el texto no cabe (alemán, francés o letra grande): el texto no se corta
         TutorialIllustration(page, tint, Modifier.weight(1f, fill = false).sizeIn(maxWidth = 280.dp, maxHeight = 280.dp).aspectRatio(1f))
         Spacer(Modifier.height(32.dp))
-        Text(stringResource(page.title), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+        Text(
+            stringResource(page.title),
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.8).sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
         Spacer(Modifier.height(16.dp))
         Text(
             stringResource(page.text),
@@ -376,7 +396,10 @@ private fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Última pantalla: unidad, días por semana y dónde se entrena, en una tarjeta. */
+/**
+ * Última pantalla, «Antes de empezar» (rediseño Aurora): el objetivo en teselas de dos en dos, los días por semana en
+ * botones grandes, la unidad, dónde se entrena y el sexo. Se desplaza si no cabe.
+ */
 @Composable
 private fun SetupScreen(
     unit: com.bestrong.core.util.WeightUnit,
@@ -391,64 +414,59 @@ private fun SetupScreen(
     onSex: (com.bestrong.core.stats.Sex) -> Unit,
 ) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // Ilustración pequeña: con la grande, en muchos móviles las opciones de abajo quedaban tapadas por el botón
-        TutorialIllustration(TutorialPage(R.string.setup_title, R.string.setup_title, Icons.Default.Tune, listOf(Icons.Default.Straighten, Icons.Default.CalendarMonth, Icons.Default.Home)), MaterialTheme.colorScheme.primary, Modifier.size(SETUP_ART))
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(16.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), modifier = Modifier.widthIn(max = 480.dp)) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TrainingGoalChoice(training, onTraining)
-                SetupPage(unit, goal, onUnit, onGoal)
-                PlaceChoice(home, onHome)
-                SexChoice(sex, onSex)
-                // La pista al final: antes quedaba entre medias y empujaba «¿Dónde entrenas?» por debajo del botón
-                Text(stringResource(R.string.setup_import_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+        Text(stringResource(R.string.builder_preview).let { it.uppercase() }, style = com.bestrong.mobile.ui.theme.KickerStyle, color = onbAccentText)
+        Text(
+            stringResource(R.string.setup_title),
+            style = MaterialTheme.typography.headlineLarge,
+            fontSize = 30.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.8).sp,
+            modifier = Modifier.semantics { heading() },
+        )
+        SetupHeading(stringResource(R.string.builder_goal))
+        ChoiceGrid(trainingGoals()) { (g, label), m -> ChoiceTile(GOAL_ICONS[g], stringResource(label), null, g == training, m) { onTraining(g) } }
+        SetupHeading(stringResource(R.string.setup_goal))
+        NumberPicker(1..7, goal, onGoal)
+        SetupHeading(stringResource(R.string.setup_place))
+        ChoiceGrid(listOf(false, true)) { atHome, m ->
+            ChoiceTile(
+                if (atHome) Icons.Default.Home else Icons.Default.FitnessCenter,
+                stringResource(if (atHome) R.string.setup_place_home else R.string.setup_place_gym),
+                stringResource(if (atHome) R.string.aur_onb_place_home_d else R.string.aur_onb_place_gym_d),
+                atHome == home,
+                m,
+            ) { onHome(atHome) }
         }
+        SetupHeading(stringResource(R.string.setup_unit))
+        UnitChoice(unit, onUnit)
+        SetupHeading(stringResource(R.string.setup_sex))
+        ChoiceGrid(listOf(com.bestrong.core.stats.Sex.MALE, com.bestrong.core.stats.Sex.FEMALE)) { s, m ->
+            ChoiceTile(null, stringResource(if (s == com.bestrong.core.stats.Sex.MALE) R.string.sex_male else R.string.sex_female), null, s == sex, m) { onSex(s) }
+        }
+        // La pista al final: si no, empujaba las opciones por debajo del botón
+        Text(stringResource(R.string.setup_import_hint), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-private fun SetupPage(
-    unit: com.bestrong.core.util.WeightUnit,
-    goal: Int,
-    onUnit: (com.bestrong.core.util.WeightUnit) -> Unit,
-    onGoal: (Int) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.setup_unit), style = MaterialTheme.typography.labelLarge)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            com.bestrong.core.util.WeightUnit.entries.forEachIndexed { i, u ->
-                SegmentedButton(
-                    selected = u == unit,
-                    onClick = { onUnit(u) },
-                    shape = SegmentedButtonDefaults.itemShape(i, com.bestrong.core.util.WeightUnit.entries.size),
-                ) { Text(u.label) }
-            }
-        }
-        Text(stringResource(R.string.setup_goal), style = MaterialTheme.typography.labelLarge)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (d in 1..7) FilterChip(selected = d == goal, onClick = { onGoal(d) }, label = { Text("$d") })
-        }
-    }
-}
+/** Icono de cada objetivo en sus teselas. */
+private val GOAL_ICONS = mapOf(
+    com.bestrong.core.training.Goal.HYPERTROPHY to Icons.Default.FitnessCenter,
+    com.bestrong.core.training.Goal.RECOMPOSITION to Icons.Default.Repeat,
+    com.bestrong.core.training.Goal.FAT_LOSS to Icons.Default.LocalFireDepartment,
+    com.bestrong.core.training.Goal.STRENGTH to Icons.Default.EmojiEvents,
+    com.bestrong.core.training.Goal.ENDURANCE to Icons.AutoMirrored.Filled.DirectionsRun,
+    com.bestrong.core.training.Goal.GENERAL to Icons.Default.Favorite,
+)
 
-/** «¿Cuál es tu objetivo?»: ganar músculo, recomposición, fuerza, perder grasa, resistencia o salud. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** kg o lb, en una pista con el elegido resaltado. */
 @Composable
-private fun TrainingGoalChoice(selected: com.bestrong.core.training.Goal, onChange: (com.bestrong.core.training.Goal) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.builder_goal), style = MaterialTheme.typography.labelLarge)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            trainingGoals().forEach { (g, label) -> FilterChip(selected = g == selected, onClick = { onChange(g) }, label = { Text(stringResource(label)) }) }
-        }
-    }
+private fun UnitChoice(unit: com.bestrong.core.util.WeightUnit, onUnit: (com.bestrong.core.util.WeightUnit) -> Unit) {
+    val entries = com.bestrong.core.util.WeightUnit.entries
+    com.bestrong.mobile.ui.components.EnfoqueSegments(entries.map { it.label }, entries.indexOf(unit), { onUnit(entries[it]) })
 }
 
 /** Los objetivos con su nombre, en el orden en que se ofrecen. */
@@ -460,18 +478,6 @@ fun trainingGoals(): List<Pair<com.bestrong.core.training.Goal, Int>> = listOf(
     com.bestrong.core.training.Goal.ENDURANCE to R.string.goal_endurance,
     com.bestrong.core.training.Goal.GENERAL to R.string.goal_general,
 )
-
-/** «¿Dónde entrenas?»: elige el perfil de material (discos y barra o mancuernas de casa) para los pesos sugeridos. */
-@Composable
-private fun PlaceChoice(home: Boolean, onChange: (Boolean) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.setup_place), style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = !home, onClick = { onChange(false) }, label = { Text(stringResource(R.string.setup_place_gym)) })
-            FilterChip(selected = home, onClick = { onChange(true) }, label = { Text(stringResource(R.string.setup_place_home)) })
-        }
-    }
-}
 
 /** Novedades de la versión, una vez tras actualizar. */
 @Composable
@@ -529,20 +535,6 @@ fun TipCard(id: String, @StringRes text: Int, modifier: Modifier = Modifier) {
                 Text(stringResource(text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                 TextButton(onClick = { tips.onDismiss(id) }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.got_it)) }
             }
-        }
-    }
-}
-
-private val SETUP_ART = 96.dp
-
-/** Sexo para las fórmulas de calorías y niveles de fuerza (se puede cambiar luego en Perfil). */
-@Composable
-private fun SexChoice(selected: com.bestrong.core.stats.Sex, onChange: (com.bestrong.core.stats.Sex) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.setup_sex), style = MaterialTheme.typography.labelLarge)
-        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = selected == com.bestrong.core.stats.Sex.MALE, onClick = { onChange(com.bestrong.core.stats.Sex.MALE) }, label = { Text(stringResource(R.string.sex_male)) })
-            FilterChip(selected = selected == com.bestrong.core.stats.Sex.FEMALE, onClick = { onChange(com.bestrong.core.stats.Sex.FEMALE) }, label = { Text(stringResource(R.string.sex_female)) })
         }
     }
 }

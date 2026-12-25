@@ -1,36 +1,40 @@
 package com.bestrong.mobile.ui.exercises
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,7 +44,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -49,8 +52,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bestrong.core.model.SetType
+import com.bestrong.core.model.TrackingType
 import com.bestrong.core.stats.RecordType
 import com.bestrong.core.util.formatVolume
+import com.bestrong.mobile.feature.exercises.R as LibR
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.BarChart
 import com.bestrong.mobile.ui.components.ChartPoint
@@ -58,17 +63,14 @@ import com.bestrong.mobile.ui.components.LineChart
 import com.bestrong.mobile.ui.components.LocalWeightUnit
 import com.bestrong.mobile.ui.components.SectionHeader
 import com.bestrong.mobile.ui.components.displayName
-import com.bestrong.mobile.ui.components.formatDate
 import com.bestrong.mobile.ui.components.formatShortDate
-import com.bestrong.mobile.ui.components.label
 import com.bestrong.mobile.ui.components.reasonText
+import com.bestrong.mobile.ui.theme.KickerStyle
+import com.bestrong.mobile.ui.theme.kickerCase
 import com.bestrong.mobile.ui.workout.describeSet
-import com.bestrong.mobile.ui.workout.setRemark
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseDetailScreen(vm: ExercisesViewModel, exerciseId: String, onBack: (() -> Unit)?, onDeleted: () -> Unit = { onBack?.invoke() }) {
-    val unit = LocalWeightUnit.current
     var includeVariants by rememberSaveable(exerciseId) { mutableStateOf(false) }
     val flow = remember(exerciseId, includeVariants) { vm.detail(exerciseId, includeVariants) }
     val state by flow.collectAsStateWithLifecycle()
@@ -81,9 +83,6 @@ fun ExerciseDetailScreen(vm: ExercisesViewModel, exerciseId: String, onBack: (()
     var chosenMetric by rememberSaveable { mutableIntStateOf(0) }
     // Historia (0), Técnica (1) o Récords (2)
     var section by rememberSaveable(exerciseId) { mutableIntStateOf(0) }
-    // Sin peso (dominadas, flexiones) solo tiene sentido la gráfica de reps: el resto serían líneas a 0
-    val repsOnly = s.exercise.tracking == com.bestrong.core.model.TrackingType.REPS_ONLY
-    val metric = if (repsOnly) METRIC_REPS else chosenMetric
     var editing by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     if (editing) {
@@ -101,221 +100,268 @@ fun ExerciseDetailScreen(vm: ExercisesViewModel, exerciseId: String, onBack: (()
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(s.exercise.displayName(), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-            navigationIcon = { onBack?.let { IconButton(onClick = it) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } } },
-            actions = {
-                if (s.recentSessions.isNotEmpty()) ExportExerciseButton(vm, s.exercise)
-                val hidden by vm.hidden.collectAsStateWithLifecycle()
-                val isHidden = s.exercise.id in hidden
-                IconButton(onClick = { vm.toggleHidden(s.exercise.id) }) {
-                    Icon(
-                        if (isHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                        stringResource(if (isHidden) R.string.exercise_unhide else R.string.exercise_hide),
-                    )
-                }
-                if (s.exercise.isCustom) {
-                    IconButton(onClick = { editing = true }) { Icon(Icons.Default.Edit, stringResource(R.string.edit_exercise)) }
-                    IconButton(onClick = { confirmDelete = true }) {
-                        Icon(Icons.Default.Delete, stringResource(R.string.delete_exercise))
-                    }
-                }
-            },
-        )
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Rediseño Bento: la imagen del ejercicio arriba del todo, en todas las secciones
+        DetailTopBar(vm, s, onBack, onEdit = { editing = true }, onDelete = { confirmDelete = true })
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 112.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // La imagen del ejercicio arriba del todo, en todas las secciones; debajo el nombre y sus datos
             item { ExerciseMediaSection(vm, s.exercise) }
-            item { ExerciseHeaderSegments(s.exercise, section) { section = it } }
+            item { ExerciseTitleBlock(s.exercise) }
+            item { ExerciseHeaderSegments(section) { section = it } }
             when (section) {
-                SECTION_TECHNIQUE -> {
-                    item { ExerciseAbout(s.exercise) }
-                    // Técnica: nota fija, fotos y vídeos (los de las series del entreno y los propios), en un solo sitio
-                    item { TechniqueSection(vm, s.exercise) }
-                    if (s.exercise.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS) item { RepRangeCard(vm, s.exercise.id) }
-                }
-                SECTION_RECORDS -> {
-                    if (s.progress.isEmpty()) {
-                        item {
-                            Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.AutoMirrored.Filled.ShowChart, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(stringResource(R.string.no_data_title), style = MaterialTheme.typography.titleMedium)
-                                Text(stringResource(R.string.no_data_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    } else {
-                        item { SectionHeader(stringResource(R.string.personal_records)) }
-                        item {
-                            com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    RecordType.entries.forEach { type ->
-                                        val pr = s.records[type] ?: return@forEach
-                                        Row(Modifier.fillMaxWidth()) {
-                                            Text(type.label(), Modifier.weight(1f))
-                                            Text(
-                                                when (type) {
-                                                    RecordType.MOST_REPS -> pr.value.toInt().let { n -> pluralStringResource(R.plurals.n_reps, n, n) }
-                                                    RecordType.BEST_SET_VOLUME -> unit.formatVolume(pr.value)
-                                                    else -> unit.format(pr.value * f, withUnit = true)
-                                                },
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        s.nextTarget?.let { t ->
-                            item {
-                                val work = t.sets.firstOrNull { it.type != SetType.WARMUP } ?: t.sets.first()
-                                com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-                                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        SectionHeader(stringResource(R.string.next_target))
-                                        Text(
-                                            t.sets.count { it.type != SetType.WARMUP }.let { n -> pluralStringResource(R.plurals.next_target_line, n, n, describeSet(work, s.exercise, unit, vm.weightFactor(s.exercise))) },
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                        Text(t.reasonText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                }
-                            }
-                        }
-                        if (s.exercise.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS) item { RpeLoadCard(vm, s.exercise, s.recentOneRepMax) }
-                        s.cardioBests?.let { b -> item { CardioBestsCard(s.exercise, b) } }
-                        if (s.strengthCurve.size >= 2) {
-                            item {
-                                com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-                                    Column(Modifier.padding(16.dp)) {
-                                        SectionHeader(stringResource(R.string.strength_curve))
-                                        Text(stringResource(R.string.strength_curve_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        val repsLabel = stringResource(R.string.reps_short)
-                                        BarChart(
-                                            s.strengthCurve.map { (reps, kg) -> ChartPoint("$reps $repsLabel", unit.fromKg(kg * f)) },
-                                            describe = { "${it.label}: ${unit.format(unit.toKg(it.value), withUnit = true)}" },
-                                        )
-                                        // Mejores marcas por repeticiones (1RM, 3RM, 5RM…), las que se suelen buscar
-                                        // N RM = lo más pesado movido al menos N veces (100 kg × 6 también vale como 5RM)
-                                        val repMaxes = REP_MAXES.mapNotNull { r -> s.strengthCurve.filterKeys { it >= r }.values.maxOrNull()?.let { r to it } }
-                                        if (repMaxes.isNotEmpty()) {
-                                            Text(
-                                                repMaxes.map { (r, kg) -> stringResource(R.string.rep_max, r, unit.format(kg * f, withUnit = true)) }.joinToString("  ·  "),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                modifier = Modifier.padding(top = 8.dp),
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if (com.bestrong.core.stats.ExerciseGoals.supports(s.exercise.tracking)) item { ExerciseGoalCard(vm, s) }
-                }
-                else -> {
-                    item {
-                        Text(
-                            "${s.exercise.primaryMuscle.label()} · ${s.exercise.equipment.label()}" +
-                                (s.exercise.secondaryMuscles.takeIf { it.isNotEmpty() }?.map { it.label() }?.joinToString()?.let { stringResource(R.string.secondary_muscles, it) } ?: ""),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (s.variants.size > 1) {
-                        item {
-                            // Variantes enlazadas: historial y récords juntos o por separado
-                            val names = s.variants.filter { it.id != s.exercise.id }.map { it.displayName() }.joinToString()
-                            val desc = stringResource(R.string.include_variants_desc, names)
-                            FilterChip(
-                                selected = includeVariants,
-                                onClick = { includeVariants = !includeVariants },
-                                label = { Text(stringResource(R.string.include_variants, s.variants.size - 1)) },
-                                modifier = Modifier.semantics { stateDescription = desc },
-                            )
-                        }
-                    }
-                    if (s.progress.isEmpty()) {
-                        item {
-                            Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.AutoMirrored.Filled.ShowChart, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(stringResource(R.string.no_data_title), style = MaterialTheme.typography.titleMedium)
-                                Text(stringResource(R.string.no_data_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                    if (s.progress.isNotEmpty()) {
-                        if (s.exercise.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS) item { EstimatedOneRepMax(s.progress, f) }
-                        // Cardio, distancia y tiempo: su gráfica (distancia o tiempo); con peso y reps, la de 1RM y volumen
-                        val timed = s.exercise.tracking in TIMED_TRACKING
-                        if (timed) item { CardioProgressChart(s.progress, timeOnly = s.exercise.tracking == com.bestrong.core.model.TrackingType.DURATION) }
-                        if (!timed && !repsOnly) {
-                            item {
-                                val labels = listOf(
-                                    stringResource(R.string.metric_1rm),
-                                    stringResource(R.string.metric_max_weight),
-                                    stringResource(R.string.metric_volume),
-                                    stringResource(R.string.metric_reps),
-                                )
-                                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                                    labels.forEachIndexed { i, l ->
-                                        SegmentedButton(selected = metric == i, onClick = { chosenMetric = i }, shape = SegmentedButtonDefaults.itemShape(i, labels.size)) { Text(l) }
-                                    }
-                                }
-                            }
-                        }
-                        if (!timed) {
-                            item {
-                                // Sin series que cuenten (asistidas, negativas) no hay 1RM, peso ni reps de ese día: no se pinta un 0
-                                val points = s.progress.filter { p ->
-                                    when (metric) { 0 -> p.bestOneRepMax > 0; 1 -> p.heaviestWeight > 0; 2 -> true; else -> p.bestReps > 0 }
-                                }.takeLast(30).map { p ->
-                                    ChartPoint(
-                                        formatShortDate(p.dateEpochMs),
-                                        // Peso con mancuernas como total del par, como en las series; el volumen, como en el resto de la app
-                                        when (metric) { 0 -> p.bestOneRepMax * f; 1 -> p.heaviestWeight * f; 2 -> p.volume; else -> p.bestReps.toDouble() },
-                                    )
-                                }
-                                // Peso en tu unidad, volumen con su unidad y las reps tal cual
-                                val formatter: (Double) -> String = when (metric) {
-                                    2 -> { v -> unit.formatVolume(v) }
-                                    3 -> { v -> v.toInt().toString() }
-                                    // Con su unidad: «Máx 100 kg», no «Máx 100»
-                                    else -> { v -> unit.format(v, withUnit = true) }
-                                }
-                                // «¿Voy a más?» de un vistazo: la diferencia entre el primer y el último punto
-                                ChartChange(points, if (metric < 2) { v -> unit.format(v, withUnit = true) } else formatter)
-                                LineChart(points, Modifier.fillMaxWidth().padding(vertical = 8.dp), valueFormatter = formatter)
-                            }
-                        }
-                        if (s.rpeTrend.size >= RPE_MIN_SESSIONS) item { RpeTrendCard(s.rpeTrend) }
-                        if (s.exercise.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS) item { PlateauHint(vm, exerciseId, s.progress) }
-                        // Historia del ejercicio: hitos en una línea de tiempo (propuesta 03)
-                        item { ExerciseTimelineSection(vm, s.exercise, f) }
-                        item { SectionHeader(stringResource(R.string.nav_history)) }
-                        items(s.recentSessions, key = { it.id }) { w ->
-                            com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-                                Column(Modifier.padding(12.dp)) {
-                                    Text(w.name, fontWeight = FontWeight.SemiBold)
-                                    Text(formatDate(w.startedAtEpochMs), style = MaterialTheme.typography.bodySmall)
-                                    // Notas de ese día para el ejercicio («hombro cargado», «agarre más abierto»…)
-                                    s.sessionNotes[w.id]?.let { Text("✎ $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
-                                    w.exercises.filter { it.exercise.id == exerciseId }.flatMap { it.sets }.forEachIndexed { i, set ->
-                                        Text("${i + 1}. ${describeSet(set, s.exercise, unit, f)}" + if (set.estimatedOneRepMax > 0) stringResource(R.string.set_line_1rm, unit.format(set.estimatedOneRepMax * f)) else "")
-                                        setRemark(set)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                SECTION_TECHNIQUE -> techniqueItems(vm, s)
+                SECTION_RECORDS -> recordsItems(vm, s, f)
+                else -> historyItems(vm, s, f, includeVariants, { includeVariants = !includeVariants }, chosenMetric) { chosenMetric = it }
             }
+        }
+    }
+}
+
+/** Cabecera de la ficha: atrás a la izquierda; a la derecha, favorito y el menú (exportar, ocultar, editar, borrar). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DetailTopBar(vm: ExercisesViewModel, s: ExerciseDetailState, onBack: (() -> Unit)?, onEdit: () -> Unit, onDelete: () -> Unit) {
+    val favorites by vm.favorites.collectAsStateWithLifecycle()
+    val favorite = s.exercise.id in favorites
+    Row(
+        Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets).padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        onBack?.let { SquareIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), it) }
+        Box(Modifier.weight(1f))
+        SquareIconButton(
+            if (favorite) Icons.Default.Star else Icons.Default.StarBorder,
+            stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add, s.exercise.displayName()),
+            { vm.toggleFavorite(s.exercise.id) },
+            highlighted = favorite,
+        )
+        DetailMenu(vm, s, onEdit, onDelete)
+    }
+}
+
+/** «Más opciones»: exportar el historial (si lo hay), ocultar o mostrar y, si es propio, editar y borrar. */
+@Composable
+private fun DetailMenu(vm: ExercisesViewModel, s: ExerciseDetailState, onEdit: () -> Unit, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val hidden by vm.hidden.collectAsStateWithLifecycle()
+    val isHidden = s.exercise.id in hidden
+    val export = rememberExportLauncher(vm, s.exercise)
+    Box {
+        SquareIconButton(Icons.Default.MoreVert, stringResource(R.string.more_options), { open = true })
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (s.recentSessions.isNotEmpty()) {
+                MenuItem(Icons.Default.FileDownload, stringResource(R.string.export_exercise_csv)) { open = false; export() }
+            }
+            MenuItem(
+                if (isHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                stringResource(if (isHidden) R.string.exercise_unhide else R.string.exercise_hide),
+            ) { open = false; vm.toggleHidden(s.exercise.id) }
+            if (s.exercise.isCustom) {
+                MenuItem(Icons.Default.Edit, stringResource(R.string.edit_exercise)) { open = false; onEdit() }
+                MenuItem(Icons.Default.Delete, stringResource(R.string.delete_exercise)) { open = false; onDelete() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuItem(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, onClick: () -> Unit) {
+    DropdownMenuItem(text = { Text(text) }, onClick = onClick, leadingIcon = { Icon(icon, null) })
+}
+
+/** Historia, Técnica y Récords: los segmentos de la ficha. */
+@Composable
+internal fun ExerciseHeaderSegments(selected: Int, onSelect: (Int) -> Unit) {
+    com.bestrong.mobile.ui.components.EnfoqueSegments(
+        listOf(stringResource(R.string.enf_lib_history), stringResource(R.string.enf_lib_technique), stringResource(R.string.enf_lib_records)),
+        selected,
+        onSelect,
+    )
+}
+
+/** Técnica: cómo se hace, la nota fija, fotos y vídeos (los de las series del entreno y los propios) y el rango de reps. */
+private fun LazyListScope.techniqueItems(vm: ExercisesViewModel, s: ExerciseDetailState) {
+    item { ExerciseAbout(s.exercise) }
+    item { DetailPanel { TechniqueSection(vm, s.exercise) } }
+    if (s.exercise.tracking == TrackingType.WEIGHT_REPS) item { RepRangeCard(vm, s.exercise.id) }
+}
+
+/** Sin datos aún: el icono de gráfica y qué hacer. */
+@Composable
+private fun NoData() {
+    Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Icon(Icons.AutoMirrored.Filled.ShowChart, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.no_data_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.no_data_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Récords: el bloque ámbar con todos, lo que toca la próxima vez, cargas por RPE, cardio, curva de fuerza y objetivo. */
+private fun LazyListScope.recordsItems(vm: ExercisesViewModel, s: ExerciseDetailState, f: Int) {
+    if (s.progress.isEmpty()) {
+        item { NoData() }
+    } else {
+        item { RecordsBlock(s.records, f, RecordType.entries, stringResource(R.string.personal_records)) }
+        s.nextTarget?.let { t -> item { NextTargetCard(vm, s, t) } }
+        if (s.exercise.tracking == TrackingType.WEIGHT_REPS) item { RpeLoadCard(vm, s.exercise, s.recentOneRepMax) }
+        s.cardioBests?.let { b -> item { CardioBestsCard(s.exercise, b) } }
+        if (s.strengthCurve.size >= 2) item { StrengthCurveCard(s, f) }
+    }
+    if (com.bestrong.core.stats.ExerciseGoals.supports(s.exercise.tracking)) item { ExerciseGoalCard(vm, s) }
+}
+
+/**
+ * Historia: variantes, la tarjeta de progreso (cifra grande y gráfica), RPE, estancamiento, la línea de tiempo,
+ * las sesiones recientes y, al final, el bloque ámbar con los récords.
+ */
+@Suppress("LongParameterList")
+private fun LazyListScope.historyItems(
+    vm: ExercisesViewModel,
+    s: ExerciseDetailState,
+    f: Int,
+    includeVariants: Boolean,
+    onToggleVariants: () -> Unit,
+    chosenMetric: Int,
+    onMetric: (Int) -> Unit,
+) {
+    if (s.variants.size > 1) item { VariantsChip(s, includeVariants, onToggleVariants) }
+    if (s.progress.isEmpty()) {
+        item { NoData() }
+        return
+    }
+    val tracking = s.exercise.tracking
+    item {
+        if (tracking in TIMED_TRACKING) {
+            DetailPanel { CardioProgressChart(s.progress, timeOnly = tracking == TrackingType.DURATION) }
+        } else {
+            ProgressCard(s, f, if (tracking == TrackingType.REPS_ONLY) METRIC_REPS else chosenMetric, showMetrics = tracking != TrackingType.REPS_ONLY, onMetric)
+        }
+    }
+    if (s.rpeTrend.size >= RPE_MIN_SESSIONS) item { RpeTrendCard(s.rpeTrend) }
+    if (tracking == TrackingType.WEIGHT_REPS) item { PlateauHint(vm, s.exercise.id, s.progress) }
+    // Historia del ejercicio: hitos en una línea de tiempo (propuesta 03)
+    item { ExerciseTimelineSection(vm, s.exercise, f) }
+    item { LibSectionTitle(stringResource(LibR.string.aur_lib_recent_sessions)) }
+    items(s.recentSessions, key = { it.id }) { w -> SessionCard(w, s.exercise, s.sessionNotes[w.id], f) }
+    item {
+        RecordsBlock(s.records, f, listOf(RecordType.HEAVIEST_WEIGHT, RecordType.MOST_REPS, RecordType.BEST_SET_VOLUME), stringResource(LibR.string.aur_lib_your_records))
+    }
+}
+
+/** Variantes enlazadas: historial y récords juntos o por separado. */
+@Composable
+private fun VariantsChip(s: ExerciseDetailState, includeVariants: Boolean, onToggle: () -> Unit) {
+    val names = s.variants.filter { it.id != s.exercise.id }.map { it.displayName() }.joinToString()
+    val desc = stringResource(R.string.include_variants_desc, names)
+    Box(Modifier.semantics(mergeDescendants = true) { stateDescription = desc }) {
+        LibChip(stringResource(R.string.include_variants, s.variants.size - 1), includeVariants, onToggle, icon = if (includeVariants) Icons.Default.Check else null)
+    }
+}
+
+/**
+ * Tarjeta de progreso de la Historia: qué se mide (1RM estimado por defecto), la última cifra en grande, el cambio
+ * en verde, la gráfica de área y el selector de métrica.
+ */
+@Composable
+private fun ProgressCard(s: ExerciseDetailState, f: Int, metric: Int, showMetrics: Boolean, onMetric: (Int) -> Unit) {
+    val unit = LocalWeightUnit.current
+    val labels = listOf(
+        stringResource(R.string.metric_1rm),
+        stringResource(R.string.metric_max_weight),
+        stringResource(R.string.metric_volume),
+        stringResource(R.string.metric_reps),
+    )
+    // Sin series que cuenten (asistidas, negativas) no hay 1RM, peso ni reps de ese día: no se pinta un 0
+    val points = progressPoints(s, f, metric)
+    // Peso en tu unidad, volumen con su unidad y las reps tal cual
+    val formatter: (Double) -> String = when (metric) {
+        2 -> { v -> unit.formatVolume(v) }
+        3 -> { v -> v.toInt().toString() }
+        else -> { v -> unit.format(v, withUnit = true) }
+    }
+    LibCard(spacing = 12.dp) {
+        Row(verticalAlignment = Alignment.Top) {
+            Text(
+                (if (metric == 0) stringResource(R.string.enf_lib_e1rm) else labels[metric]).kickerCase(),
+                Modifier.weight(1f).padding(top = 6.dp),
+                style = KickerStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ChangePill(points, if (metric < 2) { v -> unit.format(v, withUnit = true) } else formatter)
+        }
+        points.lastOrNull()?.let { p -> MetricFigure(p.value, metric) }
+        AreaChart(points, chartSpoken(points, formatter), formatter, Modifier.fillMaxWidth())
+        if (showMetrics) MetricChips(labels, metric, onMetric)
+    }
+}
+
+/** Los puntos de la métrica elegida (sin series que cuenten no hay 1RM, peso ni reps de ese día: no se pinta un 0). */
+private fun progressPoints(s: ExerciseDetailState, f: Int, metric: Int): List<ChartPoint> = s.progress.filter { p ->
+    when (metric) { 0 -> p.bestOneRepMax > 0; 1 -> p.heaviestWeight > 0; 2 -> true; else -> p.bestReps > 0 }
+}.takeLast(30).map { p ->
+    // Peso con mancuernas como total del par, como en las series; el volumen, como en el resto de la app
+    ChartPoint(formatShortDate(p.dateEpochMs), when (metric) { 0 -> p.bestOneRepMax * f; 1 -> p.heaviestWeight * f; 2 -> p.volume; else -> p.bestReps.toDouble() })
+}
+
+/** La última cifra de la métrica en grande, con su unidad. */
+@Composable
+private fun MetricFigure(value: Double, metric: Int) {
+    val unit = LocalWeightUnit.current
+    when (metric) {
+        2 -> BigFigure(unit.formatVolume(value), null)
+        3 -> BigFigure(value.toInt().toString(), stringResource(R.string.reps_short))
+        else -> BigFigure(unit.format(value), unit.label)
+    }
+}
+
+/** «La próxima vez»: series y carga que tocan, con el porqué. */
+@Composable
+private fun NextTargetCard(vm: ExercisesViewModel, s: ExerciseDetailState, t: com.bestrong.core.training.ProgressionSuggestion) {
+    val unit = LocalWeightUnit.current
+    val work = t.sets.firstOrNull { it.type != SetType.WARMUP } ?: t.sets.first()
+    DetailPanel(contentPadding = 18.dp) {
+        SectionHeader(stringResource(R.string.next_target))
+        Text(
+            t.sets.count { it.type != SetType.WARMUP }.let { n -> pluralStringResource(R.plurals.next_target_line, n, n, describeSet(work, s.exercise, unit, vm.weightFactor(s.exercise))) },
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+        )
+        Text(t.reasonText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Curva de fuerza (mejor peso por reps) y las marcas por repeticiones (1RM, 3RM, 5RM…). */
+@Composable
+private fun StrengthCurveCard(s: ExerciseDetailState, f: Int) {
+    val unit = LocalWeightUnit.current
+    DetailPanel(contentPadding = 18.dp) {
+        SectionHeader(stringResource(R.string.strength_curve))
+        Text(stringResource(R.string.strength_curve_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val repsLabel = stringResource(R.string.reps_short)
+        BarChart(
+            s.strengthCurve.map { (reps, kg) -> ChartPoint("$reps $repsLabel", unit.fromKg(kg * f)) },
+            describe = { "${it.label}: ${unit.format(unit.toKg(it.value), withUnit = true)}" },
+        )
+        // N RM = lo más pesado movido al menos N veces (100 kg × 6 también vale como 5RM)
+        val repMaxes = REP_MAXES.mapNotNull { r -> s.strengthCurve.filterKeys { it >= r }.values.maxOrNull()?.let { r to it } }
+        if (repMaxes.isNotEmpty()) {
+            Text(
+                repMaxes.map { (r, kg) -> stringResource(R.string.rep_max, r, unit.format(kg * f, withUnit = true)) }.joinToString("  ·  "),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }
 
 private val REP_MAXES = listOf(1, 3, 5, 8, 10, 12)
 
-/** Exporta a CSV el historial de este ejercicio (para una hoja de cálculo o el entrenador). */
+/** Lanzador para exportar a CSV el historial de este ejercicio (para una hoja de cálculo o el entrenador). */
 @Composable
-private fun ExportExerciseButton(vm: ExercisesViewModel, exercise: com.bestrong.core.model.Exercise) {
+private fun rememberExportLauncher(vm: ExercisesViewModel, exercise: com.bestrong.core.model.Exercise): () -> Unit {
     val context = androidx.compose.ui.platform.LocalContext.current
     val done = stringResource(R.string.export_done)
     val failed = stringResource(R.string.export_failed)
@@ -327,7 +373,7 @@ private fun ExportExerciseButton(vm: ExercisesViewModel, exercise: com.bestrong.
     // Nombre en el idioma de la app y sin tildes («Elevación lateral» → elevacion-lateral)
     val plain = java.text.Normalizer.normalize(exercise.displayName(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
     val fileName = "bestrong-" + plain.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifEmpty { exercise.id } + ".csv"
-    IconButton(onClick = { launcher.launch(fileName) }) { Icon(Icons.Default.FileDownload, stringResource(R.string.export_exercise_csv)) }
+    return { launcher.launch(fileName) }
 }
 
 private const val RPE_MIN_SESSIONS = 3
@@ -339,8 +385,8 @@ private const val METRIC_REPS = 3
 @Composable
 private fun RpeTrendCard(trend: List<Triple<Long, Double, Double>>) {
     val rising = remember(trend) { com.bestrong.core.stats.Strength.effortRising(trend) }
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    DetailPanel(contentPadding = 0.dp) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.rpe_trend_title), fontWeight = FontWeight.SemiBold)
             LineChart(
                 trend.takeLast(20).map { (date, rpe, _) -> ChartPoint(formatShortDate(date), rpe) },
@@ -357,8 +403,8 @@ private fun RpeTrendCard(trend: List<Triple<Long, Double, Double>>) {
 @Composable
 private fun RepRangeCard(vm: ExercisesViewModel, exerciseId: String) {
     val ranges by vm.repRanges.collectAsStateWithLifecycle()
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    DetailPanel(contentPadding = 0.dp) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.rep_range), fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.rep_range_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             com.bestrong.mobile.ui.components.RepRangeChips(ranges[exerciseId]) { vm.setRepRange(exerciseId, it) }
@@ -382,7 +428,7 @@ private fun RpeLoadCard(vm: ExercisesViewModel, exercise: com.bestrong.core.mode
     // Mancuernas como en las filas («suma de las dos» si está activado)
     val factor = if (settings.dumbbellTotal && exercise.equipment == com.bestrong.core.model.Equipment.DUMBBELL) 2 else 1
     fun load(reps: Int, rpe: Double): String = unit.format(vm.roundLoad(exercise, com.bestrong.core.stats.RpeLoad.weightFor(e1rm, reps, rpe), settings) * factor)
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
+    DetailPanel(contentPadding = 0.dp) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionHeader(stringResource(R.string.rpe_table_title))
             Text(stringResource(R.string.rpe_table_hint, unit.format(e1rm * factor, withUnit = true)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -404,7 +450,7 @@ private fun RpeLoadCard(vm: ExercisesViewModel, exercise: com.bestrong.core.mode
 @Composable
 private fun CardioBestsCard(exercise: com.bestrong.core.model.Exercise, b: com.bestrong.core.stats.CardioBests) {
     val style = com.bestrong.core.util.PaceStyle.of(exercise.id)
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
+    DetailPanel(contentPadding = 0.dp) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionHeader(stringResource(R.string.cardio_bests))
             b.longestDistance?.let { Text(stringResource(R.string.cardio_best_distance, com.bestrong.mobile.ui.workout.cardioText(it.durationSec, it.distanceM, pace = style))) }
@@ -431,13 +477,7 @@ private fun CardioProgressChart(progress: List<com.bestrong.core.stats.ExerciseP
     val byTime = timeOnly || chosenTime
     Column {
         val labels = listOf(stringResource(R.string.metric_distance), stringResource(R.string.metric_time))
-        if (!timeOnly) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                labels.forEachIndexed { i, l ->
-                    SegmentedButton(selected = byTime == (i == 1), onClick = { chosenTime = i == 1 }, shape = SegmentedButtonDefaults.itemShape(i, labels.size)) { Text(l) }
-                }
-            }
-        }
+        if (!timeOnly) MetricChips(labels, if (byTime) 1 else 0) { chosenTime = it == 1 }
         val points = progress.takeLast(30).map { p -> ChartPoint(formatShortDate(p.dateEpochMs), if (byTime) p.durationSec / 60.0 else p.distanceM / 1000) }
         LineChart(points, Modifier.fillMaxWidth().padding(vertical = 8.dp), valueFormatter = { "%.1f".format(it) + if (byTime) " min" else " km" })
     }
@@ -466,8 +506,8 @@ private fun PlateauHint(vm: ExercisesViewModel, exerciseId: String, progress: Li
         HYPERTROPHY_RANGE, "6-10" -> STRENGTH_RANGE
         else -> HYPERTROPHY_RANGE
     }
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-        Column(Modifier.padding(12.dp)) {
+    DetailPanel(contentPadding = 0.dp) {
+        Column(Modifier.padding(16.dp)) {
             Text(stringResource(R.string.plateau_hint, stalled), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = { vm.snoozePlateau(exerciseId, progress.size) }) { Text(stringResource(R.string.plateau_not_now)) }
             TextButton(onClick = { vm.tryRangeForPlateau(exerciseId, next, progress.size) }) { Text(stringResource(R.string.plateau_try_range, next.replace("-", "–"))) }
@@ -483,50 +523,12 @@ private const val STRENGTH_RANGE = "3-5"
 /** Sesiones sin récord de 1RM estimado a partir de las que se habla de estancamiento. */
 private const val PLATEAU_SESSIONS = 4
 
-/** Qué trabaja (principal y secundarios), con qué material y cómo se hace, arriba de la ficha. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** Cómo se hace (los músculos y el material ya van bajo el nombre, arriba de la ficha). */
 @Composable
 private fun ExerciseAbout(exercise: com.bestrong.core.model.Exercise) {
-    val howTo = com.bestrong.core.library.ExerciseInfo.instructions(exercise.id, com.bestrong.mobile.ui.components.uiLanguage())
-    androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth().padding(top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        // El músculo principal, destacado
-        Text(
-            exercise.primaryMuscle.label(),
-            Modifier.clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primary).padding(horizontal = 12.dp, vertical = 5.dp),
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-        )
-        exercise.secondaryMuscles.forEach { com.bestrong.mobile.ui.components.MetaPill(it.label()) }
-        com.bestrong.mobile.ui.components.MetaPill(exercise.equipment.label())
+    val howTo = com.bestrong.core.library.ExerciseInfo.instructions(exercise.id, com.bestrong.mobile.ui.components.uiLanguage()) ?: return
+    DetailPanel {
+        Text(stringResource(R.string.exercise_how_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(howTo, style = MaterialTheme.typography.bodyMedium)
     }
-    howTo?.let {
-        com.bestrong.mobile.ui.components.Panel(Modifier.padding(top = 8.dp)) {
-            Text(stringResource(R.string.exercise_how_title), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-            Text(it, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-/** «+7,5 kg desde el 3 mar»: cuánto ha cambiado la métrica en lo que abarca la gráfica (en verde si sube). */
-@Composable
-private fun ChartChange(points: List<ChartPoint>, format: (Double) -> String) {
-    if (points.size < 2) return
-    val d = points.last().value - points.first().value
-    val sign = when {
-        d > 0 -> "+"
-        d < 0 -> "−"
-        else -> "="
-    }
-    val text = stringResource(R.string.chart_change_since, if (d == 0.0) sign else sign + format(kotlin.math.abs(d)), points.first().label)
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
-        color = if (d > 0) com.bestrong.mobile.ui.theme.statusColors.good else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }

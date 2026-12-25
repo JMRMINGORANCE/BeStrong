@@ -1,6 +1,7 @@
 package com.bestrong.wear.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -43,7 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
@@ -86,6 +87,15 @@ fun WorkoutScreen(
     val unit = LocalWeightUnit.current
     val focus = remember { FocusRequester() }
     var accumulated by remember { mutableFloatStateOf(0f) }
+    // Aurora: al girar el bisel, la cifra que cambia se enmarca en violeta un momento («ajuste con bisel»)
+    var turnedAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val adjusting by androidx.compose.runtime.produceState(false, turnedAt) {
+        value = turnedAt > 0L
+        if (value) {
+            delay(ADJUST_HIGHLIGHT_MS)
+            value = false
+        }
+    }
     val view = androidx.compose.ui.platform.LocalView.current
     // Sin entreno (notificación o tile antiguos) el foco no llega a engancharse: no debe cerrar la app
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -117,6 +127,7 @@ fun WorkoutScreen(
                     val steps = (accumulated / ROTARY_STEP_PX).toInt()
                     if (steps != 0) {
                         accumulated -= steps * ROTARY_STEP_PX
+                        turnedAt = System.currentTimeMillis()
                         // Un toque por paso: se ajusta sin mirar
                         repeat(kotlin.math.abs(steps)) {
                             session.rotaryStep(if (steps > 0) 1 else -1)
@@ -137,8 +148,11 @@ fun WorkoutScreen(
                 .focusRequester(focus)
                 .focusable(),
         ) {
+            // Aurora: lo hecho del entreno en un arco fino por el borde de la esfera
+            val progress = if (w.totalSetCount > 0) w.completedSetCount.toFloat() / w.totalSetCount else 0f
+            EdgeProgressArc(progress, width = if (compactScreen) 3.dp else 4.dp)
             // Lo que no cabe queda debajo, a un gesto del dedo: nada se corta ni pasa por debajo de HECHA
-            RoundScreenColumn(scroll = scroll, top = topSpace(hideTime), bottom = if (set != null) edgeSpace else 14.dp) {
+            RoundScreenColumn(scroll = scroll, top = topSpace(hideTime), bottom = if (set != null) edgeSpace else 14.dp, edgeMargin = ARC_CLEARANCE) {
                 MetricsLine(w, metrics, session)
                 if (we == null) {
                     Spacer(Modifier.height(8.dp))
@@ -150,17 +164,9 @@ fun WorkoutScreen(
                     }
                     return@RoundScreenColumn
                 }
-                // «Enfoque»: la serie y el ejercicio en una etiqueta pequeña; lo grande es el peso. La serie va delante
+                // La serie y el ejercicio en una etiqueta pequeña; lo grande es el peso. La serie va delante (en blanco)
                 // para que se vea siempre, aunque el nombre sea larguísimo
-                val position = set?.let { "$setNumber/${we.sets.size}\u00A0· " }.orEmpty()
-                Text(
-                    position + we.exercise.displayName().uppercase(),
-                    style = fittedKicker,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
+                ExerciseLine(set?.let { "$setNumber/${we.sets.size}" }, we.exercise.displayName())
                 if (set == null) {
                     Text(stringResource(R.string.exercise_done), color = Done, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(6.dp))
@@ -175,7 +181,13 @@ fun WorkoutScreen(
                 val round = Modifier.size(sideButtonSize)
                 val figures = we.exercise.tracking == TrackingType.DURATION || we.exercise.tracking == TrackingType.CARDIO
                 SideButtonsRow(
-                    height = if (figures) 62.dp else 47.dp,
+                    height = if (figures) {
+                        62.dp
+                    } else if (compactScreen) {
+                        47.dp
+                    } else {
+                        53.dp
+                    },
                     start = { TextButton(onClick = onMenu, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = round.describedAs(stringResource(R.string.a11y_menu))) { Text("⋯") } },
                     end = {
                         TextButton(
@@ -193,11 +205,11 @@ fun WorkoutScreen(
                         } else {
                             BigValue("${set.durationSec / 60}", "min", selected = true, onClick = null)
                         }
-                        else -> MainValue(we, set, unit, factor, session)
+                        else -> MainValue(we, set, unit, factor, session, adjusting)
                     }
                 }
                 // Con letra grande o en esferas pequeñas, dictar la serie está en el menú ⋯
-                SecondValue(we, set, session, voice.takeIf { !compactScreen })
+                SecondValue(we, set, session, voice.takeIf { !compactScreen }, adjusting)
                 if (repCounting) {
                     CountedRepsLine(countedReps, repConfidence, onAdjust = session::adjustCountedReps)
                     velocity?.let { v ->
@@ -213,7 +225,8 @@ fun WorkoutScreen(
                         stringResource(R.string.previous_any, setText(it, we.exercise.tracking, unit, stringResource(R.string.unit_reps), factor)),
                         // «La última vez» bien visible: es lo que hay que batir; tocarla la copia en esta serie
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = KickerTint,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier.clickable(onClickLabel = stringResource(R.string.copy_previous)) { session.copyPrevious(it) },
                     )
                 }
@@ -223,7 +236,7 @@ fun WorkoutScreen(
                     val doneSignature = w.exercises.sumOf { e -> e.completedSets.sumOf { it.estimatedOneRepMax } }
                     val best = remember(we.exercise.id, doneSignature, records) { session.bestOneRepMax(we.exercise.id) }
                     best?.let { com.bestrong.core.stats.OneRepMax.repsToBeat(it, set.weightKg) }?.let { reps ->
-                        Text(pluralStringResource(R.plurals.record_hint, reps, reps), style = MaterialTheme.typography.labelSmall, color = Record)
+                        RecordChip(pluralStringResource(R.plurals.aur_wear_record_with, reps, reps))
                     }
                 }
                 // Las reps que planea la rutina para esta serie, si difieren de lo que pone
@@ -236,14 +249,14 @@ fun WorkoutScreen(
                     SetType.FAILURE -> stringResource(R.string.type_failure)
                     else -> ""
                 }
-                if (typeLabel.isNotBlank()) Text(typeLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                if (typeLabel.isNotBlank()) Text(typeLabel, style = MaterialTheme.typography.labelSmall, color = KickerTint)
                 we.targetRpe?.takeIf { we.exercise.tracking == TrackingType.WEIGHT_REPS && set.type == SetType.NORMAL }?.let { rpe ->
                     // Con historial, el peso orientativo para las reps de esta serie a ese RPE
                     val load = remember(we.exercise.id, set.reps, rpe, records) { session.targetRpeLoadKg(we.exercise, set.reps, rpe) }
                     Text(
                         stringResource(R.string.target_rpe_short, com.bestrong.core.util.formatRpe(rpe)) + load?.let { " · ≈" + unit.format(it * factor) }.orEmpty(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = KickerTint,
                         // Tocar pone ese peso en la serie actual
                         modifier = if (load != null) Modifier.clickable(onClickLabel = stringResource(R.string.use_this_weight)) { session.setCurrentWeight(load) } else Modifier,
                     )
@@ -251,10 +264,10 @@ fun WorkoutScreen(
                 // Rango de la doble progresión (lo elige el móvil)
                 if (we.exercise.tracking == TrackingType.WEIGHT_REPS) {
                     session.settings.collectAsStateWithLifecycle().value.repRangeFor(we.exercise.id)?.let { r ->
-                        Text(stringResource(R.string.rep_range_short, r.first, r.last), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                        Text(stringResource(R.string.rep_range_short, r.first, r.last), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (we.supersetId != null) Text(stringResource(R.string.superset), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                if (we.supersetId != null) Text(stringResource(R.string.superset), style = MaterialTheme.typography.labelSmall, color = KickerTint)
                 // Nota fija del móvil (asiento, agarre…), en una línea
                 pinnedNotes[we.exercise.id]?.let {
                     Text("📌 $it", style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
@@ -267,14 +280,14 @@ fun WorkoutScreen(
                     onClick = { if (session.completeSet()) onRest() },
                     buttonSize = edgeSize,
                     // «Enfoque»: HECHA en el borde inferior, en el color de acción
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    colors = edgeActionColors(),
                     modifier = Modifier.align(Alignment.BottomCenter).semantics { contentDescription = edgeDescription },
                 ) {
                     // Cardio: ▶ arranca el cronómetro (y el reloj pasa al modo de esa máquina); HECHA lo para
                     if (startsTimer) {
                         Text("▶", fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     } else {
-                        EdgeLabel(stringResource(R.string.enf_done), fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        DoneLabel()
                     }
                 }
             }
@@ -311,31 +324,34 @@ private fun MainValue(
     unit: com.bestrong.core.util.WeightUnit,
     factor: Int,
     session: WorkoutSession,
+    adjusting: Boolean,
 ) {
     if (com.bestrong.wear.session.showsWeight(we, set)) {
         val selected = session.effectiveTarget(we, set) == RotaryTarget.WEIGHT
-        HeroValue(unit.format(set.weightKg * factor), unit.label, selected = selected) { session.setRotaryTarget(RotaryTarget.WEIGHT) }
+        HeroValue(unit.format(set.weightKg * factor), unit.label, selected = selected, adjusting = adjusting) { session.setRotaryTarget(RotaryTarget.WEIGHT) }
     } else {
         val (value, label) = countOf(we, set)
-        HeroValue(value, label, selected = true) { session.setRotaryTarget(RotaryTarget.REPS) }
+        HeroValue(value, label, selected = true, adjusting = adjusting) { session.setRotaryTarget(RotaryTarget.REPS) }
     }
 }
 
-/** «× 5 reps» debajo del peso (tocarlo le pasa el bisel) y, si cabe, el botón para dictar la serie. */
+/** «kg × 5 reps» debajo del peso (tocar las reps les pasa el bisel) y, si cabe, el botón para dictar la serie. */
 @Composable
 private fun SecondValue(
     we: com.bestrong.core.model.WorkoutExercise,
     set: com.bestrong.core.model.WorkoutSet,
     session: WorkoutSession,
     onVoice: (() -> Unit)?,
+    adjusting: Boolean,
 ) {
     val strength = we.exercise.tracking != TrackingType.DURATION && we.exercise.tracking != TrackingType.CARDIO
     val withCount = strength && com.bestrong.wear.session.showsWeight(we, set)
     if (!withCount && onVoice == null) return
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (withCount) {
+            Text(LocalWeightUnit.current.label, fontSize = fixedSp(13f), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             val (value, label) = countOf(we, set)
-            CountValue("× $value $label", selected = session.effectiveTarget(we, set) == RotaryTarget.REPS) { session.setRotaryTarget(RotaryTarget.REPS) }
+            CountValue(value, label, selected = session.effectiveTarget(we, set) == RotaryTarget.REPS, adjusting = adjusting) { session.setRotaryTarget(RotaryTarget.REPS) }
         }
         onVoice?.let { launch ->
             TextButton(onClick = launch, colors = TextButtonDefaults.filledTonalTextButtonColors(), modifier = Modifier.size(36.dp).describedAs(stringResource(R.string.a11y_voice))) { Text("🎤", fontSize = fixedSp(13f)) }
@@ -343,11 +359,19 @@ private fun SecondValue(
     }
 }
 
+/** Tamaño de la cifra grande de la serie: algo menor con letra grande o en esferas pequeñas. */
+private val heroSize: Float
+    @Composable @androidx.compose.runtime.ReadOnlyComposable
+    get() = if (compactScreen) 42f else 48f
+
 /**
- * La cifra grande de la serie. Tocarla hace que el bisel la ajuste; la raya de acento debajo dice cuál manda.
+ * La cifra grande de la serie. Tocarla hace que el bisel la ajuste; la raya de acento debajo dice cuál manda y, al girar
+ * el bisel, se enmarca en violeta (Aurora).
  */
 @Composable
-private fun HeroValue(value: String, unit: String, selected: Boolean, onClick: () -> Unit) {
+private fun HeroValue(value: String, unit: String, selected: Boolean, adjusting: Boolean, onClick: () -> Unit) {
+    val boxed = selected && adjusting
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -355,28 +379,78 @@ private fun HeroValue(value: String, unit: String, selected: Boolean, onClick: (
             .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = "$value $unit" },
     ) {
-        FigureText(value, 42f, Modifier.height(44.dp).wrapContentHeight())
-        Box(Modifier.size(width = 28.dp, height = 2.dp).background(if (selected) Brand else Color.Transparent))
+        Box(
+            Modifier
+                .clip(shape)
+                .background(if (boxed) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                .border(2.dp, if (boxed) Brand else Color.Transparent, shape)
+                .padding(horizontal = 8.dp),
+        ) {
+            FigureText(value, heroSize, Modifier.height((heroSize + 2).dp).wrapContentHeight())
+        }
+        Box(Modifier.size(width = 28.dp, height = 2.dp).background(if (selected && !boxed) Brand else Color.Transparent))
     }
 }
 
 /** «× 5 reps» bajo el peso: tocarlo pasa el bisel a las reps (en el color de acción mientras manda). */
 @Composable
-private fun CountValue(text: String, selected: Boolean, onClick: () -> Unit) {
+private fun CountValue(value: String, label: String, selected: Boolean, adjusting: Boolean, onClick: () -> Unit) {
+    val text = androidx.compose.ui.text.buildAnnotatedString {
+        append("× $value")
+        pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = fixedSp(12f), fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant))
+        append(" $label")
+        pop()
+    }
     Text(
         text,
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-        fontWeight = FontWeight.SemiBold,
+        style = FigureStyle,
+        fontWeight = FontWeight.Bold,
         // Parte de la cifra grande de la serie: tamaño fijo para que la pantalla quepa con letra grande
-        fontSize = fixedSp(15f),
-        color = if (selected) Brand else MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = fixedSp(18f),
+        color = if (selected) Brand else MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
             .sizeIn(minWidth = 48.dp, minHeight = if (compactScreen) 22.dp else 28.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(if (selected && adjusting) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
             .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
-            .padding(top = 2.dp),
+            .padding(horizontal = 6.dp, vertical = 2.dp),
         textAlign = TextAlign.Center,
     )
 }
+
+/** «1/4 · Press banca»: la serie en blanco y el ejercicio apagado. */
+@Composable
+private fun ExerciseLine(position: String?, name: String) {
+    val strong = androidx.compose.ui.text.SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+    val text = androidx.compose.ui.text.buildAnnotatedString {
+        position?.let {
+            pushStyle(strong)
+            append(it)
+            pop()
+            append("\u00A0· ")
+        }
+        append(name)
+    }
+    val style = fittedKicker.let { if (compactScreen) it.copy(letterSpacing = 0.2.sp) else it.copy(letterSpacing = 0.2.sp, fontSize = 12.sp) }
+    Text(text, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+}
+
+/** «✓ HECHA» en el borde inferior (sin el ✓ si hace falta el sitio). */
+@Composable
+private fun DoneLabel() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (!compactScreen) {
+            androidx.wear.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_aur_check), contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.size(6.dp))
+        }
+        EdgeLabel(stringResource(R.string.enf_done), fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+    }
+}
+
+private const val ADJUST_HIGHLIGHT_MS = 1_500L
+
+/** Margen del texto con el borde: deja libre el arco de progreso. */
+private val ARC_CLEARANCE = 7.dp
 
 private const val ROTARY_STEP_PX = 48f
 
@@ -457,11 +531,11 @@ private fun CountStep(symbol: String, description: String, onClick: () -> Unit) 
 private fun MetricsLine(w: com.bestrong.core.model.Workout, metrics: com.bestrong.wear.session.HealthMetrics, session: WorkoutSession) {
     FitRow(spacing = if (compactScreen) 6.dp else 8.dp) {
         ElapsedText(w)
-        Text("♥ ${metrics.heartRate ?: "--"}", color = HeartRed, style = metricStyle, maxLines = 1, softWrap = false)
+        HeartRate("${metrics.heartRate ?: "--"}")
         // Una sola línea en pantallas redondas pequeñas: con zona no caben también las kcal (siguen en el menú)
         val zone = session.heartRateZone(metrics.heartRate)
         if (zone > 0) {
-            Text(stringResource(R.string.hr_zone, zone), style = metricStyle, color = MaterialTheme.colorScheme.secondary, maxLines = 1, softWrap = false)
+            Text(stringResource(R.string.hr_zone, zone), style = metricStyle, color = KickerTint, maxLines = 1, softWrap = false)
         } else {
             metrics.calories?.let { Text(stringResource(R.string.kcal, it), style = metricStyle, maxLines = 1, softWrap = false) }
         }

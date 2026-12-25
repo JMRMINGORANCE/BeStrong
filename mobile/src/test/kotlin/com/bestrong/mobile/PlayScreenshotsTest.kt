@@ -2,7 +2,7 @@ package com.bestrong.mobile
 
 import android.os.Looper
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -54,7 +54,7 @@ class PlayScreenshotsTest(private val qualifier: String, private val play: Strin
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         listOf(TopLevel.TRAIN, TopLevel.HISTORY, TopLevel.FOOD, TopLevel.EXERCISES).forEachIndexed { i, tab ->
             if (i > 0) {
-                compose.onAllNodesWithText(context.getString(tab.label).uppercase())[0].performClick()
+                compose.onAllNodesWithContentDescription(context.getString(tab.label))[0].performClick()
                 settle()
             }
             captureScreenRoboImage("build/outputs/roborazzi/play_${play}_${i + 1}_${tab.route}.png")

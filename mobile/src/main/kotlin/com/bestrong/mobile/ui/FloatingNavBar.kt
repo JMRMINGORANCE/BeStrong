@@ -41,6 +41,10 @@ import com.bestrong.mobile.shared.R
  */
 @Composable
 internal fun FloatingNavBar(current: TopLevel?, unreadIdeas: Boolean, showLabels: Boolean, onSelect: (TopLevel) -> Unit) {
+    if (com.bestrong.mobile.ui.theme.isAurora) {
+        AuroraNavBar(current, unreadIdeas, onSelect)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(28.dp)
     Row(
@@ -87,6 +91,66 @@ internal fun FloatingNavBar(current: TopLevel?, unreadIdeas: Boolean, showLabels
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Barra de Aurora: una píldora flotante con borde fino; la pestaña elegida se ensancha en una pastilla violeta con su
+ * icono y su nombre, y las demás quedan solo con el icono (su nombre lo lee TalkBack).
+ */
+@Composable
+private fun AuroraNavBar(current: TopLevel?, unreadIdeas: Boolean, onSelect: (TopLevel) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)
+            .clip(shape)
+            .background(scheme.surfaceContainerHigh.copy(alpha = 0.94f))
+            .border(1.dp, scheme.outline.copy(alpha = 0.35f), shape)
+            .padding(6.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TopLevel.entries.forEach { dest ->
+            val selected = dest == current
+            val label = stringResource(dest.label)
+            val badge = dest == TopLevel.IDEAS && unreadIdeas
+            val description = if (badge) "$label, ${stringResource(R.string.ideas_unread_badge)}" else label
+            val container by animateColorAsState(if (selected) scheme.primary else Color.Transparent, label = "tab")
+            val content by animateColorAsState(if (selected) scheme.onPrimary else scheme.onSurfaceVariant, label = "tabText")
+            val weight by androidx.compose.animation.core.animateFloatAsState(if (selected) 2.1f else 1f, label = "tabWeight")
+            Row(
+                Modifier
+                    .weight(weight)
+                    .heightIn(min = 52.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(container)
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(dest) })
+                    .semantics { contentDescription = description }
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BadgedBox(badge = { if (badge) Badge() }) {
+                    Icon(dest.icon, contentDescription = null, tint = content, modifier = Modifier.size(22.dp))
+                }
+                if (selected) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = content,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 6.dp),
                     )
                 }
             }

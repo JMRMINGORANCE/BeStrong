@@ -2,6 +2,7 @@ package com.bestrong.mobile
 
 import android.os.Looper
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -117,7 +118,7 @@ class UiFlowTest {
         startEmptyWorkoutWithBench()
         assertNotNull(compose.onNodeWithText("Press banca").fetchSemanticsNode())
         shot("workout_folded")
-        compose.onNodeWithText("BIBLIOTECA").assertDoesNotExistCompat()
+        compose.onNodeWithContentDescription("Biblioteca").assertDoesNotExistCompat()
     }
 
     @Test
@@ -146,7 +147,7 @@ class UiFlowTest {
     fun exercises_unfolded() {
         compose.mainClock.autoAdvance = false
         settle()
-        compose.onAllNodesWithText("BIBLIOTECA")[0].performClick()
+        compose.onAllNodes(hasClickAction() and (hasContentDescription("Biblioteca") or hasText("Biblioteca")))[0].performClick()
         settle()
         compose.onNode(hasSetTextAction()).performTextInput("sentadilla")
         settle()

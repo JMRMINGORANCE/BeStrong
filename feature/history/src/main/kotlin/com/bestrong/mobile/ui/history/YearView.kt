@@ -23,13 +23,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bestrong.core.stats.YearSummary
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.LocalWeightUnit
-import com.bestrong.mobile.ui.components.SectionHeader
 import com.bestrong.mobile.ui.components.displayName
 import com.bestrong.mobile.ui.components.label
 import java.time.DayOfWeek
@@ -48,14 +48,20 @@ fun YearSection(view: YearView) {
     val title = stringResource(R.string.year_title, view.year)
     val lines = view.summary?.let { yearLines(it) }.orEmpty()
     val context = LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SectionHeader(title)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
         YearHeatmap(view.counts, view.year)
         lines.forEachIndexed { i, line ->
-            Text(line, style = MaterialTheme.typography.bodyMedium, fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal)
+            Text(
+                line,
+                style = if (i == 0) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+                fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (i == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (lines.isNotEmpty()) {
             OutlinedButton(
+                shape = MaterialTheme.shapes.medium,
                 onClick = {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, (listOf(title) + lines).joinToString("\n"))
                     context.startActivity(Intent.createChooser(send, null))
@@ -98,7 +104,7 @@ private fun YearHeatmap(counts: Map<LocalDate, Int>, year: Int) {
     val last = if (year == today.year) today else LocalDate.of(year, 12, 31)
     val start = LocalDate.of(year, 1, 1).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val weeks = ((last.toEpochDay() - start.toEpochDay()) / 7 + 1).toInt()
-    val empty = MaterialTheme.colorScheme.surfaceVariant
+    val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     val full = MaterialTheme.colorScheme.primary
     val description = stringResource(R.string.heatmap_desc, counts.values.sum(), year)
     // Alto según el ancho: casillas cuadradas, sin hueco debajo (con tope en pantallas anchas)
