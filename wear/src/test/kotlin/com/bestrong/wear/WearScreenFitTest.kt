@@ -114,6 +114,9 @@ class WearScreenFitTest(private val lang: String, private val sizeDp: Int, priva
         settle()
     }
 
+    /** Cifra con el separador decimal del idioma de la prueba («12,34» en español). */
+    private fun dec(text: String) = text.replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator)
+
     /**
      * Captura la pantalla y apunta lo que se sale de la esfera, se corta o queda tapado. Un texto secundario puede quedar
      * entero debajo, a un gesto del dedo; los botones y los textos de [essential], no.
@@ -201,7 +204,7 @@ class WearScreenFitTest(private val lang: String, private val sizeDp: Int, priva
             session.onHeartRate(168)
             session.onHeartRateStats(150, 168)
         }
-        check("set_heavy", "102.5", "× 10", "168")
+        check("set_heavy", dec("102.5"), "× 10", "168")
         act { session.selectExercise(1) }
         check("set_last_exercise")
         click(R.string.complete_set)
@@ -211,7 +214,7 @@ class WearScreenFitTest(private val lang: String, private val sizeDp: Int, priva
             click(R.string.complete_set)
             if (session.workout.value!!.exercises[1].sets.any { !it.completed }) act { session.stopRest() }
         }
-        check("rest_next_exercise", ":", "102.5×10")
+        check("rest_next_exercise", ":", dec("102.5×10"))
         act {
             session.stopRest()
             session.selectExercise(1)
@@ -248,7 +251,7 @@ class WearScreenFitTest(private val lang: String, private val sizeDp: Int, priva
             container.cardio.onDistance(12_340.0)
             container.cardio.onHeartRate(168, System.currentTimeMillis())
         }
-        check("cardio", "12.34", "168")
+        check("cardio", dec("12.34"), "168")
         assertFits()
     }
 
