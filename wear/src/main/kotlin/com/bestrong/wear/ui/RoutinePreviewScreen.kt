@@ -78,7 +78,7 @@ private fun PreviewMeta(routine: Routine) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val seconds = remember(routine) { WorkoutEditor.estimatedRemainingSeconds(routine.toWorkout(0)) }
     val text = if (seconds > 0) {
-        val pattern = android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), if (android.text.format.DateFormat.is24HourFormat(context)) "Hm" else "hm")
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], if (android.text.format.DateFormat.is24HourFormat(context)) "Hm" else "hm")
         val ends = java.time.format.DateTimeFormatter.ofPattern(pattern)
             .format(java.time.Instant.ofEpochMilli(System.currentTimeMillis() + seconds * 1000L).atZone(java.time.ZoneId.systemDefault()))
         androidx.compose.ui.res.pluralStringResource(R.plurals.n_exercises, routine.exercises.size, routine.exercises.size) + " · " +

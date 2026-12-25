@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Rediseño Aurora de Progreso (Historial, Cuerpo, Fuerza y detalle del entreno) -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="aur_progreso_weekly_volume">Volume semanal</string>
     <string name="aur_progreso_volume_chart">Volume das últimas %1$d semanas</string>
     <string name="aur_progreso_latest_record">Novo recorde · %1$s</string>
@@ -21,7 +21,8 @@
     <string name="aur_progreso_weeks_short">sem</string>
     <string name="aur_progreso_achievement_done">%1$s: conquistado</string>
     <string name="aur_progreso_achievement_locked">%1$s: por conquistar (%2$s)</string>
-    <plurals name="aur_progreso_records_label">
+    <!-- Vai junto ao número («0 recorde», «1 recorde»): 0 e 1 levam singular -->
+    <plurals name="aur_progreso_records_label" tools:ignore="ImpliedQuantity">
         <item quantity="one">recorde</item>
         <item quantity="other">recordes</item>
     </plurals>

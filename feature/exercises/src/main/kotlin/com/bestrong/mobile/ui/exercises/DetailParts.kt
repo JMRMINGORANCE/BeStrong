@@ -213,7 +213,7 @@ private fun SessionSets(sets: List<com.bestrong.core.model.WorkoutSet>, exercise
 @Composable
 private fun DateTile(epochMs: Long) {
     val date = java.time.Instant.ofEpochMilli(epochMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-    val month = java.time.format.DateTimeFormatter.ofPattern("MMM", java.util.Locale.getDefault()).format(date).trimEnd('.')
+    val month = java.time.format.DateTimeFormatter.ofPattern("MMM", androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).format(date).trimEnd('.')
     val shape = RoundedCornerShape(14.dp)
     Column(
         Modifier.widthIn(min = 48.dp).cardBorder(shape).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 8.dp, vertical = 6.dp),

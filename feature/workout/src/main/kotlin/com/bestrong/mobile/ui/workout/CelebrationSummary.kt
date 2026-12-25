@@ -158,8 +158,9 @@ private fun SummaryBody(
 @Composable
 private fun SummaryHeader(summary: FinishedSummary) {
     val w = summary.workout
-    val date = remember(w.startedAtEpochMs) {
-        java.time.format.DateTimeFormatter.ofPattern("EEEE d MMM", java.util.Locale.getDefault())
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val date = remember(w.startedAtEpochMs, locale) {
+        java.time.format.DateTimeFormatter.ofPattern("EEEE d MMM", locale)
             .format(java.time.Instant.ofEpochMilli(w.startedAtEpochMs).atZone(java.time.ZoneId.systemDefault()))
     }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
