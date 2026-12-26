@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bestrong.mobile.work.WorkersTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T01:03:43.319Z" hostname="runnervmee2he" time="0.36">
+  <properties/>
+  <testcase name="weeklySummaryOnlyWhenTrained" classname="com.bestrong.mobile.work.WorkersTest" time="0.195"/>
+  <testcase name="reminderNotifiesOnChosenDayWhenNotTrained" classname="com.bestrong.mobile.work.WorkersTest" time="0.089"/>
+  <testcase name="reminderSilentOnOtherDays" classname="com.bestrong.mobile.work.WorkersTest" time="0.034"/>
+  <testcase name="backupWithoutFolderDoesNothing" classname="com.bestrong.mobile.work.WorkersTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
