@@ -56,21 +56,24 @@ object MovementPatterns {
             "bench_press", "incline_bench_press", "decline_bench_press", "db_bench_press", "db_incline_press", "db_fly",
             "cable_crossover", "pec_deck", "machine_chest_press", "push_up", "dips", "close_grip_bench", "skull_crusher",
             "triceps_pushdown", "wall_push_up", "incline_push_up", "knee_push_up", "diamond_push_up", "archer_push_up", "one_arm_push_up",
+            "db_decline_press", "db_incline_fly", "db_decline_fly", "machine_incline_press", "machine_decline_press",
+            "smith_bench_press", "smith_incline_press", "smith_decline_press", "rope_pushdown",
         )
         put(
             MovementPattern.PUSH_VERTICAL,
             "overhead_press", "db_shoulder_press", "arnold_press", "lateral_raise", "cable_lateral_raise", "front_raise",
-            "pike_push_up", "overhead_triceps_ext", "clean_and_press",
+            "pike_push_up", "overhead_triceps_ext", "clean_and_press", "machine_shoulder_press", "machine_lateral_raise", "cable_overhead_triceps_ext",
         )
         put(
             MovementPattern.PULL_HORIZONTAL,
             "barbell_row", "db_row", "pendlay_row", "t_bar_row", "seated_cable_row", "chest_supported_row", "rear_delt_fly", "face_pull",
             "barbell_curl", "db_curl", "hammer_curl", "preacher_curl", "machine_preacher_curl", "cable_preacher_curl", "cable_curl", "incline_db_curl",
+            "reverse_pec_deck", "ez_bar_curl",
         )
         put(
             MovementPattern.PULL_VERTICAL,
             "lat_pulldown", "pull_up", "chin_up", "straight_arm_pulldown", "upright_row", "shrug", "dead_hang",
-            "scapular_pull_up", "negative_pull_up", "band_pull_up", "chest_to_bar", "muscle_up",
+            "scapular_pull_up", "negative_pull_up", "band_pull_up", "chest_to_bar", "muscle_up", "neutral_grip_pulldown",
         )
         put(
             MovementPattern.SQUAT,
@@ -81,12 +84,12 @@ object MovementPatterns {
         put(
             MovementPattern.HINGE,
             "deadlift", "romanian_deadlift", "leg_curl", "seated_leg_curl", "cable_leg_curl", "hip_thrust", "glute_kickback", "hip_abduction", "hip_adduction",
-            "hyperextension", "kb_swing",
+            "hyperextension", "kb_swing", "machine_hip_thrust",
         )
         put(
             MovementPattern.CORE,
             "plank", "crunch", "hanging_leg_raise", "cable_crunch", "ab_wheel", "russian_twist", "hollow_hold", "side_plank",
-            "l_sit", "farmers_walk", "machine_crunch",
+            "l_sit", "farmers_walk", "machine_crunch", "lying_leg_raise",
         )
     }
 
