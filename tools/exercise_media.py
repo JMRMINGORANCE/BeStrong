@@ -65,6 +65,10 @@ ALIASES = {
     "face_pull": ["Face Pull", "Face Pulls"],
     "shrug": ["Shrugs, Barbells", "Barbell Shrug", "Shrugs"],
     "standing_calf_raise": ["Calf Raises", "Standing Calf Raises"],
+    "machine_shoulder_press": ["Shoulder Press, on Machine"],
+    "machine_decline_press": ["Hammerstrength Decline Chest Press"],
+    # Sin foto de la máquina: el mismo gesto con el pecho apoyado
+    "reverse_pec_deck": ["Incline Bench Reverse Fly"],
 }
 
 
@@ -99,6 +103,17 @@ EDB_ALIASES = {
     "db_bench_press": ["dumbbell bench press"],
     "db_incline_press": ["dumbbell incline bench press"],
     "db_fly": ["dumbbell fly"],
+    "db_decline_press": ["dumbbell decline bench press"],
+    "db_incline_fly": ["dumbbell incline fly"],
+    "db_decline_fly": ["dumbbell decline fly"],
+    "smith_bench_press": ["smith bench press"],
+    "smith_incline_press": ["smith incline bench press"],
+    "smith_decline_press": ["smith decline bench press"],
+    # Sin máquina en el dataset: el gesto más parecido
+    "machine_incline_press": ["cable incline bench press"],
+    "machine_hip_thrust": ["barbell glute bridge"],
+    "rope_pushdown": ["cable pushdown (with rope attachment)"],
+    "lying_leg_raise": ["lying leg raise flat bench"],
     "squat": ["barbell full squat", "barbell squat"],
     "front_squat": ["barbell front squat"],
     "deadlift": ["barbell deadlift"],
@@ -151,6 +166,9 @@ EDB_ALIASES = {
     "rear_delt_fly": ["dumbbell rear fly", "dumbbell rear lateral raise"],
 }
 
+# El GIF con ese nombre es otro ejercicio (de pie, con palanca): mejor la imagen de wger
+EDB_SKIP = {"machine_shoulder_press"}
+
 
 def exercisedb(ours):
     """GIF animados del dataset gratuito v1 de ExerciseDB (AscendAPI): uso no comercial con atribución."""
@@ -177,6 +195,7 @@ def exercisedb(ours):
         time.sleep(1.2)  # el plan gratuito limita las peticiones
     print(f"ExerciseDB: {len(items)} ejercicios descargados (total anunciado {meta.get('total')}, parámetro {param})")
     by_name = {}
+    by_full = {it["name"].lower(): it for it in items if it.get("gifUrl") and it.get("name")}
     for it in items:
         if it.get("gifUrl") and it.get("name"):
             key = norm(it["name"])
@@ -187,8 +206,11 @@ def exercisedb(ours):
     keys = list(by_name)
     out, report = {}, []
     for eid, name in sorted(ours.items()):
+        if eid in EDB_SKIP:
+            continue
         tried = EDB_ALIASES.get(eid, []) + [name]
-        hit = next((by_name[norm(n)] for n in tried if norm(n) in by_name), None)
+        # Primero el nombre completo (con lo que va entre paréntesis: «with rope attachment»)
+        hit = next((by_full.get(n.lower()) or by_name[norm(n)] for n in tried if n.lower() in by_full or norm(n) in by_name), None)
         how = "exacto"
         if hit is None:
             close = difflib.get_close_matches(norm(name), keys, n=1, cutoff=0.9)
