@@ -180,7 +180,15 @@ private fun RestButton(text: String, description: String?, modifier: Modifier = 
             .padding(horizontal = 8.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = fg, fontFamily = FigureFont, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // «Überspringen» y otras palabras largas encogen la letra antes de cortarse
+        val style = MaterialTheme.typography.titleMedium
+        androidx.compose.foundation.text.BasicText(
+            text,
+            style = style.copy(color = fg, fontFamily = FigureFont, fontWeight = FontWeight.SemiBold),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = style.fontSize),
+        )
     }
 }
 
