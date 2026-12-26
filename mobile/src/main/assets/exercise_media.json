@@ -159,6 +159,16 @@
   "wgerName": "standing single leg curl",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "cable_overhead_triceps_ext": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/2IxROQ1.gif",
+  "wgerName": "cable overhead triceps extension (rope attachment)",
+  "wgerUrl": "https://exercisedb.dev"
+ },
  "cable_preacher_curl": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
@@ -263,6 +273,26 @@
   "wgerName": "dumbbell biceps curl",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "db_decline_fly": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/xXm4nYq.gif",
+  "wgerName": "dumbbell decline fly",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "db_decline_press": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/DwhEmmE.gif",
+  "wgerName": "dumbbell decline bench press",
+  "wgerUrl": "https://exercisedb.dev"
+ },
  "db_fly": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
@@ -271,6 +301,16 @@
   "source": "exercisedb",
   "url": "https://static.exercisedb.dev/media/yz9nUhF.gif",
   "wgerName": "dumbbell fly",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "db_incline_fly": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/ESOd5Pl.gif",
+  "wgerName": "dumbbell incline fly",
   "wgerUrl": "https://exercisedb.dev"
  },
  "db_incline_press": {
@@ -363,6 +403,16 @@
   "source": "exercisedb",
   "url": "https://static.exercisedb.dev/media/rjtuP6X.gif",
   "wgerName": "walk elliptical cross trainer",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "ez_bar_curl": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/6TG6x2w.gif",
+  "wgerName": "EZ-Bar Curl",
   "wgerUrl": "https://exercisedb.dev"
  },
  "face_pull": {
@@ -645,6 +695,16 @@
   "wgerName": "dumbbell lunge",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "lying_leg_raise": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/WhuFnR7.gif",
+  "wgerName": "lying leg raise flat bench",
+  "wgerUrl": "https://exercisedb.dev"
+ },
  "machine_chest_press": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
@@ -665,6 +725,48 @@
   "wgerName": "cable seated crunch",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "machine_decline_press": {
+  "author": "hans",
+  "authorUrl": "",
+  "license": "CC-BY-SA 4",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "source": "wger",
+  "sourceUrl": "",
+  "title": "",
+  "url": "https://wger.de/media/exercise-images/1831/2d9d509f-707b-4132-961e-91a2459ca198.jpg",
+  "wgerName": "Hammerstrength Decline Chest Press",
+  "wgerUrl": "https://wger.de/exercise/1831/view/"
+ },
+ "machine_hip_thrust": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/qKBpF7I.gif",
+  "wgerName": "barbell glute bridge",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "machine_incline_press": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/Vh0GsK4.gif",
+  "wgerName": "cable incline bench press",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "machine_lateral_raise": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/dRTfGZT.gif",
+  "wgerName": "Machine Lateral Raise",
+  "wgerUrl": "https://exercisedb.dev"
+ },
  "machine_preacher_curl": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
@@ -674,6 +776,18 @@
   "url": "https://static.exercisedb.dev/media/b6hQYMb.gif",
   "wgerName": "Machine Preacher Curl",
   "wgerUrl": "https://exercisedb.dev"
+ },
+ "machine_shoulder_press": {
+  "author": "wger.de",
+  "authorUrl": "",
+  "license": "CC-BY-SA 3",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+  "source": "wger",
+  "sourceUrl": "",
+  "title": "",
+  "url": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-2.png",
+  "wgerName": "Shoulder Press, on Machine",
+  "wgerUrl": "https://wger.de/exercise/543/view/"
  },
  "muscle_up": {
   "author": "AscendAPI (ExerciseDB)",
@@ -694,6 +808,18 @@
   "url": "https://static.exercisedb.dev/media/lBDjFxJ.gif",
   "wgerName": "pull-up",
   "wgerUrl": "https://exercisedb.dev"
+ },
+ "neutral_grip_pulldown": {
+  "author": "Franpol",
+  "authorUrl": "",
+  "license": "CC-BY-SA 4",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "source": "wger",
+  "sourceUrl": "",
+  "title": "",
+  "url": "https://wger.de/media/exercise-images/1136/5778a8e9-c606-4843-89c8-9d9469eeb6e4.PNG",
+  "wgerName": "Neutral-grip chest pulldown",
+  "wgerUrl": "https://wger.de/exercise/1136/view/"
  },
  "one_arm_push_up": {
   "author": "AscendAPI (ExerciseDB)",
@@ -821,6 +947,18 @@
   "wgerName": "dumbbell rear fly",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "reverse_pec_deck": {
+  "author": "cshep442",
+  "authorUrl": "",
+  "license": "CC-BY-SA 4",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "source": "wger",
+  "sourceUrl": "",
+  "title": "",
+  "url": "https://wger.de/media/exercise-images/828/2e959dab-f39b-4c7c-9063-eb43064ab5eb.png",
+  "wgerName": "Incline Bench Reverse Fly",
+  "wgerUrl": "https://wger.de/exercise/828/view/"
+ },
  "romanian_deadlift": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
@@ -829,6 +967,16 @@
   "source": "exercisedb",
   "url": "https://static.exercisedb.dev/media/wQ2c4XD.gif",
   "wgerName": "barbell romanian deadlift",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "rope_pushdown": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/dU605di.gif",
+  "wgerName": "cable pushdown (with rope attachment)",
   "wgerUrl": "https://exercisedb.dev"
  },
  "running": {
@@ -929,6 +1077,36 @@
   "source": "exercisedb",
   "url": "https://static.exercisedb.dev/media/h8LFzo9.gif",
   "wgerName": "barbell lying triceps extension skull crusher",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "smith_bench_press": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/trqKQv2.gif",
+  "wgerName": "smith bench press",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "smith_decline_press": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/ETZfAbZ.gif",
+  "wgerName": "smith decline bench press",
+  "wgerUrl": "https://exercisedb.dev"
+ },
+ "smith_incline_press": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/afv0ZAS.gif",
+  "wgerName": "smith incline bench press",
   "wgerUrl": "https://exercisedb.dev"
  },
  "smith_squat": {
