@@ -1,3 +1,4 @@
-- En el reloj, la serie, el descanso y el cardio se ven enteros en cualquier esfera redonda, también con la letra más grande.
-- En el reloj, el menú y el ejercicio siguiente están ahora a los lados del peso, más a mano.
-- A petición de la comunidad: descanso ajustable de 15 en 15 segundos y dos ejercicios nuevos, aducción de cadera en máquina y curl femoral en polea.
+- A petición de la comunidad: 19 ejercicios nuevos con imagen y técnica, como curl predicador en máquina y en polea, press en multipower, press de hombro e hip thrust en máquina y curl con barra Z.
+- Encuentra antes cada ejercicio: la búsqueda entiende más nombres, como «mariposa» o «smith».
+- Las rutinas que te crea la app cuentan con más opciones de máquina y polea.
+- Al importar entrenos desde otras apps, como Hevy, se reconocen más ejercicios.

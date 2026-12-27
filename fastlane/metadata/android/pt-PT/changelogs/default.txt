@@ -1,3 +1,4 @@
-- No relógio, a série, o descanso e o cardio veem-se por inteiro em qualquer ecrã redondo, mesmo com a letra maior.
-- No relógio, o menu e o exercício seguinte estão agora de cada lado do peso, mais à mão.
-- A pedido da comunidade: descanso ajustável de 15 em 15 segundos e dois exercícios novos, adução da anca na máquina e curl femoral na polia.
+- A pedido da comunidade: 19 exercícios novos com imagem e técnica, como curl no banco Scott na máquina e na polia, press na máquina Smith, press de ombros e hip thrust na máquina e curl com barra Z.
+- Encontra mais depressa cada exercício: a pesquisa entende mais nomes, como «mariposa» ou «smith».
+- As rotinas que a app te cria têm mais opções de máquina e polia.
+- Ao importar treinos de outras apps, como o Hevy, são reconhecidos mais exercícios.
