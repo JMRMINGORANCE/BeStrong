@@ -1,3 +1,4 @@
-- Al rellotge, la sèrie, el descans i el cardio es veuen sencers en qualsevol esfera rodona, també amb la lletra més gran.
-- Al rellotge, el menú i l'exercici següent són ara als costats del pes, més a mà.
-- A petició de la comunitat: descans ajustable de 15 en 15 segons i dos exercicis nous, adducció de maluc a màquina i curl femoral a la politja.
+- A petició de la comunitat: 19 exercicis nous amb imatge i tècnica, com curl predicador a màquina i a la politja, press a la multipower, press d'espatlla i hip thrust a màquina i curl amb barra Z.
+- Troba abans cada exercici: la cerca entén més noms, com «mariposa» o «smith».
+- Les rutines que et crea l'app tenen més opcions de màquina i politja.
+- En importar entrenaments d'altres apps, com Hevy, es reconeixen més exercicis.

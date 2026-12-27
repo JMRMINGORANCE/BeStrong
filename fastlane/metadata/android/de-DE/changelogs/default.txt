@@ -1,3 +1,4 @@
-- Auf der Uhr passen Satz, Pause und Cardio jetzt vollständig auf jedes runde Display, auch mit der größten Schrift.
-- Auf der Uhr liegen das Menü und die nächste Übung jetzt links und rechts vom Gewicht, gut erreichbar.
-- Auf Wunsch der Community: Pause in 15-Sekunden-Schritten einstellbar und zwei neue Übungen, Hüftadduktion an der Maschine und Beinbeuger am Kabelzug.
+- Auf Wunsch der Community: 19 neue Übungen mit Bild und Technik, z. B. Preacher Curl an Maschine und Kabelzug, Drücken an der Multipresse, Schulterdrücken und Hip Thrust an der Maschine und Curls mit SZ-Stange.
+- Übungen schneller finden: Die Suche versteht mehr Namen, etwa „Butterfly“ oder „Smith“.
+- Trainingspläne aus der App nutzen mehr Übungen an Maschine und Kabelzug.
+- Beim Import aus anderen Apps wie Hevy werden mehr Übungen erkannt.

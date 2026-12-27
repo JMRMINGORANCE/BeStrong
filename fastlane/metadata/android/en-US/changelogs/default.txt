@@ -1,3 +1,4 @@
-- On your watch, sets, rest and cardio now fit completely on any round screen, even with the largest text size.
-- On your watch, the menu and the next exercise are now on either side of the weight, within easy reach.
-- Requested by the community: rest adjustable in 15-second steps and two new exercises, machine hip adduction and cable leg curl.
+- Requested by the community: 19 new exercises with images and technique, including machine and cable preacher curls, Smith machine presses, machine shoulder press and hip thrust, and EZ-bar curl.
+- Find each exercise faster: search now understands more names, such as “butterfly” or “smith”.
+- Routines the app builds for you have more machine and cable options.
+- More exercises are recognised when you import workouts from other apps, such as Hevy.

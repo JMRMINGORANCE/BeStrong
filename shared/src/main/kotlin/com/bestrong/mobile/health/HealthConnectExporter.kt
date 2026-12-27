@@ -265,19 +265,19 @@ class HealthConnectExporter @Inject constructor(@ApplicationContext private val 
 
 /** Tipos de segmento de Health Connect por ejercicio. */
 private val SEGMENT_TYPES: Map<String, Int> = listOf(
-    listOf("bench_press", "incline_bench_press", "decline_bench_press", "close_grip_bench", "db_bench_press") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS,
+    listOf("bench_press", "incline_bench_press", "decline_bench_press", "close_grip_bench", "db_bench_press", "db_decline_press", "smith_bench_press", "smith_incline_press", "smith_decline_press") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS,
     listOf("squat", "front_squat", "smith_squat", "goblet_squat", "hack_squat", "air_squat") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_SQUAT,
     listOf("deadlift", "romanian_deadlift") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_DEADLIFT,
     listOf("overhead_press") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_BARBELL_SHOULDER_PRESS,
-    listOf("lat_pulldown") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LAT_PULL_DOWN,
+    listOf("lat_pulldown", "neutral_grip_pulldown") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LAT_PULL_DOWN,
     listOf("pull_up", "chin_up", "chest_to_bar", "band_pull_up", "negative_pull_up") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_PULL_UP,
     listOf("leg_press") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LEG_PRESS,
     listOf("leg_curl", "seated_leg_curl", "cable_leg_curl") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LEG_CURL,
     listOf("leg_extension") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LEG_EXTENSION,
     listOf("lunge", "bulgarian_split_squat") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LUNGE,
-    listOf("lateral_raise", "cable_lateral_raise") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LATERAL_RAISE,
+    listOf("lateral_raise", "cable_lateral_raise", "machine_lateral_raise") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LATERAL_RAISE,
     listOf("db_row") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_DUMBBELL_ROW,
     listOf("front_raise") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_DUMBBELL_FRONT_RAISE,
-    listOf("hanging_leg_raise") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LEG_RAISE,
+    listOf("hanging_leg_raise", "lying_leg_raise") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_LEG_RAISE,
     listOf("plank", "side_plank") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_PLANK,
 ).flatMap { (ids, type) -> ids.map { it to type } }.toMap()
