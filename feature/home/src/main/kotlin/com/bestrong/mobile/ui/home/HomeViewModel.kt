@@ -149,9 +149,9 @@ class HomeViewModel @Inject constructor(
     val gymNames: StateFlow<Map<String, String>> = settingsStore.settings.map { s -> s.gyms.associate { it.id to it.name } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), settingsStore.settings.value.gyms.associate { it.id to it.name })
 
-    /** Si no hay programa: la rutina que lleva más tiempo sin hacerse. */
+    /** Si no hay programa: la rutina asignada a hoy o, si no hay, la que lleva más tiempo sin hacerse. */
     val suggestedRoutine: StateFlow<Routine?> = combine(repo.routines, repo.history, dayTick) { routines, history, _ ->
-        com.bestrong.core.training.QuickRoutines.pick(routines, history, count = 1).firstOrNull()
+        com.bestrong.core.training.QuickRoutines.forDay(routines, history, LocalDate.now().dayOfWeek.value)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Semana actual: días entrenados frente al objetivo, adherencia de las 8 semanas anteriores, racha y volumen. */

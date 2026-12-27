@@ -79,7 +79,7 @@ class UiScreensTest {
     fun exercise_detail() {
         compose.mainClock.autoAdvance = false
         settle()
-        compose.onAllNodesWithText("BIBLIOTECA")[0].performClick()
+        compose.onAllNodesWithContentDescription("Biblioteca")[0].performClick()
         settle()
         compose.onNode(hasSetTextAction()).performTextInput("press banca")
         settle()
@@ -127,7 +127,8 @@ class UiScreensTest {
     fun builder_dark() {
         compose.mainClock.autoAdvance = false
         settle()
-        compose.onNodeWithText("Programas").performClick()
+        // Sin entrenos, Hoy ofrece «Crear mi programa» (con historial, el acceso «Programas»)
+        compose.onAllNodesWithText("Crear mi programa")[0].performClick()
         settle()
         shot("builder_dark")
     }

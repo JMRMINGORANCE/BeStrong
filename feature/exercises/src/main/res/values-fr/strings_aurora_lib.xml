@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora: Biblioteca (Rutinas, Ejercicios) y ficha del ejercicio. -->
+<resources>
+    <string name="aur_lib_my_routines">Mes routines</string>
+    <string name="aur_lib_your_program">Ton programme</string>
+    <string name="aur_lib_program_week">Semaine %1$d sur %2$d</string>
+    <string name="aur_lib_program_session">Séance %1$d</string>
+    <string name="aur_lib_next">Suivante</string>
+    <string name="aur_lib_by_muscle">Par muscle</string>
+    <string name="aur_lib_your_favorites">Tes favoris</string>
+    <string name="aur_lib_see_all_n">Voir les %1$d</string>
+    <string name="aur_lib_all_exercises">Tous les exercices</string>
+    <string name="aur_lib_today">Aujourd’hui</string>
+    <string name="aur_lib_yesterday">Hier</string>
+    <string name="aur_lib_not_done_yet">Pas encore faite</string>
+    <string name="aur_lib_recent_sessions">Séances récentes</string>
+    <string name="aur_lib_volume">volume</string>
+    <string name="aur_lib_your_records">Tes records</string>
+    <string name="aur_lib_rec_weight">Poids</string>
+    <string name="aur_lib_rec_reps">Reps</string>
+    <string name="aur_lib_rec_volume">Volume</string>
+    <string name="aur_lib_rec_1rm">1RM</string>
+    <string name="aur_lib_show_sets">Voir les séries</string>
+    <string name="aur_lib_hide_sets">Masquer les séries</string>
+    <string name="aur_lib_see_all">Tout voir</string>
+    <string name="aur_lib_see_less">Voir moins</string>
+    <plurals name="aur_lib_days_ago">
+        <item quantity="one">Il y a %1$d jour</item>
+        <item quantity="other">Il y a %1$d jours</item>
+    </plurals>
+    <plurals name="aur_lib_routine_count">
+        <item quantity="one">%1$d routine</item>
+        <item quantity="other">%1$d routines</item>
+    </plurals>
+    <plurals name="aur_lib_program_days">
+        <item quantity="one">%1$d jour par semaine</item>
+        <item quantity="other">%1$d jours par semaine</item>
+    </plurals>
+</resources>

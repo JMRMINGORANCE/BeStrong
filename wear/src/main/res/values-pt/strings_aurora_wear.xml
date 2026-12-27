@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora en el reloj -->
+<resources>
+    <string name="aur_wear_start">Começar</string>
+    <string name="aur_wear_routine">Rotina</string>
+    <string name="aur_wear_week_count">%1$d de %2$d</string>
+    <string name="aur_wear_week_desc">Semana: %1$d de %2$d treinos</string>
+    <string name="aur_wear_last_cardio">Última · %1$s km · %2$s</string>
+    <plurals name="aur_wear_record_with">
+        <item quantity="one">Recorde com %1$d</item>
+        <item quantity="other">Recorde com %1$d</item>
+    </plurals>
+    <plurals name="aur_wear_records">
+        <item quantity="one">%1$d recorde</item>
+        <item quantity="other">%1$d recordes</item>
+    </plurals>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aur_home_first_kicker">Comença aquí</string>
+    <string name="aur_home_first_title">El teu primer entrenament</string>
+    <string name="aur_home_first_body">Tria com vols començar.</string>
+    <string name="aur_home_free_body">Afegeix exercicis sobre la marxa</string>
+    <string name="aur_home_guided_body">Una setmana feta per al teu objectiu</string>
+    <string name="aur_home_ready_programs">Programes a punt</string>
+    <string name="aur_home_see_all">Veure-ho tot</string>
+    <string name="aur_home_watch_body">Comença des del canell</string>
+    <string name="aur_home_this_week">Aquesta setmana</string>
+    <string name="aur_home_rm_est">1RM est.</string>
+</resources>

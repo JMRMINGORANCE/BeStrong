@@ -99,7 +99,11 @@ class WearUiTest {
     fun cardio_and_new_routine() {
         compose.mainClock.autoAdvance = false
         settle()
+        // Desplazar la lista curva anima el scroll: con el reloj parado no acabaría nunca
+        compose.mainClock.autoAdvance = true
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Cardio con GPS"))
+        compose.mainClock.autoAdvance = false
+        settle()
         compose.onNodeWithText("Cardio con GPS").performClick()
         settle()
         compose.onNodeWithText("Carrera").assertExists()

@@ -1,6 +1,7 @@
 package com.bestrong.mobile.ui.workout
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -184,279 +186,319 @@ fun SetRow(
     // Un contador por campo: el ± de uno no deja pendiente la sincronización del otro
     var weightSync by remember { mutableIntStateOf(0) }
     var repsSync by remember { mutableIntStateOf(0) }
-    Column {
-        SwipeToDismissBox(
-            state = dismissState,
-            backgroundContent = {
-                if (dismissState.dismissDirection == SwipeToDismissBoxValue.StartToEnd) {
-                    // En una serie hecha, deslizar la desmarca: se ve «deshacer», no otra vez el ✓
-                    val undo = set.completed
-                    Box(
-                        Modifier.fillMaxSize().background(if (undo) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.tertiaryContainer).padding(start = 16.dp),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        Icon(
-                            if (undo) Icons.AutoMirrored.Filled.Undo else Icons.Default.Check,
-                            null,
-                            tint = if (undo) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onTertiaryContainer,
-                        )
-                    }
+    val aurora = com.bestrong.mobile.ui.theme.isAurora
+    // La serie que toca ahora: en Aurora, borde violeta y campos en recuadro
+    val highlighted = LocalSetHighlighted.current
+    val rowShape = RoundedCornerShape(14.dp)
+    // Aurora: solo la serie que toca lleva los campos en recuadro (las demás, el número limpio hasta tocarlo)
+    val boxed = !aurora || (highlighted && !set.completed)
+    androidx.compose.runtime.CompositionLocalProvider(LocalFieldBoxed provides boxed) {
+        Column {
+            SwipeToDismissBox(
+                state = dismissState,
+                // Aurora: cada serie es una fila redondeada dentro de la tarjeta (la que toca, con borde violeta)
+                modifier = if (aurora) {
+                    Modifier.padding(horizontal = 8.dp, vertical = 2.dp).clip(rowShape)
+                        .then(if (highlighted && !set.completed) Modifier.border(1.5.dp, com.bestrong.mobile.ui.theme.enfoque.action, rowShape) else Modifier)
                 } else {
-                    Box(
-                        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(end = 16.dp),
-                        contentAlignment = Alignment.CenterEnd,
-                    ) { Icon(Icons.Default.Delete, stringResource(R.string.set_delete), tint = MaterialTheme.colorScheme.onErrorContainer) }
-                }
-            },
-        ) {
-            // Al marcar, el fondo se rellena suave (es la acción más repetida de la app)
-            val bg by androidx.compose.animation.animateColorAsState(
-                if (set.completed) MaterialTheme.colorScheme.tertiaryContainer else com.bestrong.mobile.ui.theme.LocalScreenColor.current,
-                label = "setBg",
-            )
-            val label = if (set.type == SetType.NORMAL) "${index + 1}" else set.type.short
-            Row(
-                Modifier.fillMaxWidth().background(bg).padding(horizontal = 4.dp, vertical = 2.dp).heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    Modifier
+                },
+                backgroundContent = {
+                    if (dismissState.dismissDirection == SwipeToDismissBoxValue.StartToEnd) {
+                        // En una serie hecha, deslizar la desmarca: se ve «deshacer», no otra vez el ✓
+                        val undo = set.completed
+                        Box(
+                            Modifier.fillMaxSize().background(if (undo) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.tertiaryContainer).padding(start = 16.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            Icon(
+                                if (undo) Icons.AutoMirrored.Filled.Undo else Icons.Default.Check,
+                                null,
+                                tint = if (undo) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onTertiaryContainer,
+                            )
+                        }
+                    } else {
+                        Box(
+                            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(end = 16.dp),
+                            contentAlignment = Alignment.CenterEnd,
+                        ) { Icon(Icons.Default.Delete, stringResource(R.string.set_delete), tint = MaterialTheme.colorScheme.onErrorContainer) }
+                    }
+                },
             ) {
-                var menu by remember { mutableStateOf(false) }
-                var editingNote by rememberSaveable(set.id) { mutableStateOf(false) }
-                if (editingNote) {
-                    var text by rememberSaveable(set.id) { mutableStateOf(set.note) }
-                    AlertDialog(
-                        onDismissRequest = { editingNote = false },
-                        title = { Text(stringResource(R.string.set_note)) },
-                        text = { OutlinedTextField(text, { text = it }, placeholder = { Text(stringResource(R.string.set_note_hint)) }, minLines = 2) },
-                        confirmButton = { TextButton(onClick = { onNote(text.trim()); editingNote = false }) { Text(stringResource(R.string.action_save)) } },
-                        dismissButton = { TextButton(onClick = { editingNote = false }) { Text(stringResource(R.string.action_cancel)) } },
-                    )
+                // Al marcar, el fondo se rellena suave (es la acción más repetida de la app)
+                val pendingBg = when {
+                    !aurora -> com.bestrong.mobile.ui.theme.LocalScreenColor.current
+                    highlighted -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = HIGHLIGHT_ALPHA).compositeOver(MaterialTheme.colorScheme.surfaceContainer)
+                    else -> MaterialTheme.colorScheme.surfaceContainer
                 }
-                val typeDescription = stringResource(R.string.set_type_and_rpe, label) + if (isRecord) ", " + stringResource(R.string.set_new_record) else ""
-                val stateText = stringResource(if (set.completed) R.string.set_done else R.string.set_pending)
-                val labelColor = when (set.type) {
-                    SetType.WARMUP -> MaterialTheme.colorScheme.tertiary
-                    SetType.DROP -> MaterialTheme.colorScheme.secondary
-                    SetType.FAILURE -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.onSurface
-                }
-                Box(Modifier.weight(0.6f)) {
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).clickable { menu = true }.padding(vertical = 6.dp)
-                            .semantics { contentDescription = typeDescription },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(label + (if (set.note.isNotBlank()) " ✎" else "") + (if (set.assisted) " ⚑" else ""), fontWeight = FontWeight.Bold, color = labelColor, textAlign = TextAlign.Center)
-                        // Récord en vivo, al momento de marcar la serie
-                        if (isRecord) Icon(Icons.Default.EmojiEvents, stringResource(R.string.set_new_record), Modifier.size(14.dp), tint = com.bestrong.mobile.ui.theme.enfoque.record)
-                        set.rpe?.let { Text("@${com.bestrong.core.util.formatRpe(it)}", style = MaterialTheme.typography.labelSmall) }
-                    }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        // Lo más usado arriba: la lista de tipos y RPE es larga
-                        if (followingCount > 0) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.set_copy_following, followingCount)) }, onClick = { onCopyFollowing(); menu = false })
-                        }
-                        DropdownMenuItem(text = { Text(stringResource(R.string.set_duplicate)) }, onClick = { onDuplicate(); menu = false })
-                        HorizontalDivider()
-                        listOf(
-                            SetType.NORMAL to stringResource(R.string.set_type_normal),
-                            SetType.WARMUP to stringResource(R.string.set_type_warmup),
-                            SetType.DROP to stringResource(R.string.set_type_drop),
-                            SetType.FAILURE to stringResource(R.string.set_type_failure),
-                            SetType.CLUSTER to stringResource(R.string.set_type_cluster),
-                            SetType.PARTIAL to stringResource(R.string.set_type_partial),
-                            SetType.NEGATIVE to stringResource(R.string.set_type_negative),
-                        )
-                            .forEach { (t, l) -> DropdownMenuItem(text = { Text(if (t == set.type) "✓ $l" else l) }, onClick = { onType(t); menu = false }) }
-                        HorizontalDivider()
-                        Text(stringResource(R.string.rpe), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-                        RPE_VALUES.forEach { v ->
-                            val t = com.bestrong.core.util.formatRpe(v)
-                            DropdownMenuItem(text = { Text((if (set.rpe == v) "✓ " else "") + stringResource(R.string.rpe_value, t)) }, onClick = { onRpe(v); menu = false })
-                        }
-                        if (set.rpe != null) DropdownMenuItem(text = { Text(stringResource(R.string.rpe_remove)) }, onClick = { onRpe(null); menu = false })
-                        HorizontalDivider()
-                        DropdownMenuItem(
-                            text = { Text((if (set.assisted) "✓ " else "") + stringResource(R.string.set_assisted)) },
-                            onClick = { onAssisted(!set.assisted); menu = false },
-                        )
-                        DropdownMenuItem(text = { Text(stringResource(R.string.set_note)) }, onClick = { editingNote = true; menu = false })
-                        // Borrar también desde el menú: el deslizamiento no llega a TalkBack
-                        HorizontalDivider()
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.set_delete), color = MaterialTheme.colorScheme.error) },
-                            onClick = { onDelete(); menu = false },
+                val bg by androidx.compose.animation.animateColorAsState(
+                    if (set.completed) MaterialTheme.colorScheme.tertiaryContainer else pendingBg,
+                    label = "setBg",
+                )
+                val label = if (set.type == SetType.NORMAL) "${index + 1}" else set.type.short
+                Row(
+                    Modifier.fillMaxWidth().background(bg).padding(horizontal = 4.dp, vertical = 2.dp).heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    var menu by remember { mutableStateOf(false) }
+                    var editingNote by rememberSaveable(set.id) { mutableStateOf(false) }
+                    if (editingNote) {
+                        var text by rememberSaveable(set.id) { mutableStateOf(set.note) }
+                        AlertDialog(
+                            onDismissRequest = { editingNote = false },
+                            title = { Text(stringResource(R.string.set_note)) },
+                            text = { OutlinedTextField(text, { text = it }, placeholder = { Text(stringResource(R.string.set_note_hint)) }, minLines = 2) },
+                            confirmButton = { TextButton(onClick = { onNote(text.trim()); editingNote = false }) { Text(stringResource(R.string.action_save)) } },
+                            dismissButton = { TextButton(onClick = { editingNote = false }) { Text(stringResource(R.string.action_cancel)) } },
                         )
                     }
-                }
-                val columns = LocalSetColumns.current
-                if (columns.previous) {
-                    Column(
-                        Modifier.weight(1.4f).clickable(enabled = previous != null, onClickLabel = stringResource(R.string.set_copy_previous)) {
-                            // Todo lo de la última vez: también la distancia y las reps del lado derecho
-                            previous?.let { p ->
-                                onWeightKg(p.weightKg)
-                                onReps(p.reps)
-                                onDuration(p.durationSec)
-                                if (p.distanceM > 0) onDistance(p.distanceM)
-                                p.repsRight?.let(onRepsRight)
+                    val typeDescription = stringResource(R.string.set_type_and_rpe, label) + if (isRecord) ", " + stringResource(R.string.set_new_record) else ""
+                    val stateText = stringResource(if (set.completed) R.string.set_done else R.string.set_pending)
+                    val labelColor = when {
+                        // Aurora: el número de la serie hecha, en verde
+                        aurora && set.completed && set.type == SetType.NORMAL -> com.bestrong.mobile.ui.theme.enfoque.done
+                        set.type == SetType.WARMUP -> MaterialTheme.colorScheme.tertiary
+                        set.type == SetType.DROP -> MaterialTheme.colorScheme.secondary
+                        set.type == SetType.FAILURE -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
+                    Box(Modifier.weight(0.6f)) {
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).clickable { menu = true }.padding(vertical = 6.dp)
+                                .semantics { contentDescription = typeDescription },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(label + (if (set.note.isNotBlank()) " ✎" else "") + (if (set.assisted) " ⚑" else ""), fontWeight = FontWeight.Bold, color = labelColor, textAlign = TextAlign.Center)
+                            // Récord en vivo, al momento de marcar la serie
+                            if (isRecord) Icon(Icons.Default.EmojiEvents, stringResource(R.string.set_new_record), Modifier.size(14.dp), tint = com.bestrong.mobile.ui.theme.enfoque.record)
+                            set.rpe?.let { Text("@${com.bestrong.core.util.formatRpe(it)}", style = MaterialTheme.typography.labelSmall) }
+                        }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            // Lo más usado arriba: la lista de tipos y RPE es larga
+                            if (followingCount > 0) {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.set_copy_following, followingCount)) }, onClick = { onCopyFollowing(); menu = false })
                             }
-                        },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            previous?.let { describeSet(it, tracking, unit, weightFactor, pace = pace) } ?: "—",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        )
-                        // Comparación en vivo con la misma serie de la vez anterior (+2,5 kg · +1)
-                        val hasValues = set.weightKg > 0 || set.reps > 0 || set.durationSec > 0
-                        val delta = if (hasValues && columns.comparison) SetComparison.delta(set, previous)?.takeIf { !it.isZero } else null
-                        if (delta != null) {
-                            val beats = SetComparison.beats(set, previous) == true
-                            val text = buildList {
-                                if (delta.weightKg != 0.0) add((if (delta.weightKg > 0) "+" else "−") + unit.format(kotlin.math.abs(delta.weightKg) * weightFactor, withUnit = true))
-                                if (delta.reps != 0) add((if (delta.reps > 0) "+" else "−") + kotlin.math.abs(delta.reps))
-                                if (delta.durationSec != 0) add((if (delta.durationSec > 0) "+" else "−") + kotlin.math.abs(delta.durationSec) + " s")
-                            }.joinToString(" · ")
-                            Text(
-                                text,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (beats) statusColors.good else MaterialTheme.colorScheme.error,
-                                maxLines = 1,
-                                modifier = Modifier.semantics { contentDescription = text },
+                            DropdownMenuItem(text = { Text(stringResource(R.string.set_duplicate)) }, onClick = { onDuplicate(); menu = false })
+                            HorizontalDivider()
+                            listOf(
+                                SetType.NORMAL to stringResource(R.string.set_type_normal),
+                                SetType.WARMUP to stringResource(R.string.set_type_warmup),
+                                SetType.DROP to stringResource(R.string.set_type_drop),
+                                SetType.FAILURE to stringResource(R.string.set_type_failure),
+                                SetType.CLUSTER to stringResource(R.string.set_type_cluster),
+                                SetType.PARTIAL to stringResource(R.string.set_type_partial),
+                                SetType.NEGATIVE to stringResource(R.string.set_type_negative),
+                            )
+                                .forEach { (t, l) -> DropdownMenuItem(text = { Text(if (t == set.type) "✓ $l" else l) }, onClick = { onType(t); menu = false }) }
+                            HorizontalDivider()
+                            Text(stringResource(R.string.rpe), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                            RPE_VALUES.forEach { v ->
+                                val t = com.bestrong.core.util.formatRpe(v)
+                                DropdownMenuItem(text = { Text((if (set.rpe == v) "✓ " else "") + stringResource(R.string.rpe_value, t)) }, onClick = { onRpe(v); menu = false })
+                            }
+                            if (set.rpe != null) DropdownMenuItem(text = { Text(stringResource(R.string.rpe_remove)) }, onClick = { onRpe(null); menu = false })
+                            HorizontalDivider()
+                            DropdownMenuItem(
+                                text = { Text((if (set.assisted) "✓ " else "") + stringResource(R.string.set_assisted)) },
+                                onClick = { onAssisted(!set.assisted); menu = false },
+                            )
+                            DropdownMenuItem(text = { Text(stringResource(R.string.set_note)) }, onClick = { editingNote = true; menu = false })
+                            // Borrar también desde el menú: el deslizamiento no llega a TalkBack
+                            HorizontalDivider()
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.set_delete), color = MaterialTheme.colorScheme.error) },
+                                onClick = { onDelete(); menu = false },
                             )
                         }
                     }
-                }
-                when (tracking) {
-                    TrackingType.WEIGHT_REPS, TrackingType.REPS_ONLY -> {
-                        // Peso corporal: + lastre, − asistencia (dominadas con banda o máquina asistida)
-                        val signed = tracking == TrackingType.REPS_ONLY
-                        NumberField(
-                            (if (set.weightKg < 0) "-" else "") + (unit.format(kotlin.math.abs(set.weightKg) * weightFactor).takeIf { set.weightKg != 0.0 } ?: ""),
-                            stringResource(if (signed) R.string.set_weight_signed else R.string.set_weight_in, unit.label),
-                            Modifier.weight(1f),
-                            decimal = true,
-                            signed = signed,
-                            syncKey = weightSync,
-                            onFocus = { f -> focusedField = if (f) StepField.WEIGHT else focusedField.takeIf { it != StepField.WEIGHT } },
+                    val columns = LocalSetColumns.current
+                    if (columns.previous) {
+                        Column(
+                            Modifier.weight(1.4f).clickable(enabled = previous != null, onClickLabel = stringResource(R.string.set_copy_previous)) {
+                                // Todo lo de la última vez: también la distancia y las reps del lado derecho
+                                previous?.let { p ->
+                                    onWeightKg(p.weightKg)
+                                    onReps(p.reps)
+                                    onDuration(p.durationSec)
+                                    if (p.distanceM > 0) onDistance(p.distanceM)
+                                    p.repsRight?.let(onRepsRight)
+                                }
+                            },
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            when {
-                                it.isEmpty() || it == "-" -> onWeightKg(0.0)
-                                it.startsWith("-") -> unit.parseToKg(it.drop(1))?.let { kg -> onWeightKg(-kg / weightFactor) }
-                                else -> unit.parseToKg(it)?.let { kg -> onWeightKg(kg / weightFactor) }
+                            Text(
+                                previous?.let { describeSet(it, tracking, unit, weightFactor, pace = pace) } ?: "—",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                            // Comparación en vivo con la misma serie de la vez anterior (+2,5 kg · +1)
+                            val hasValues = set.weightKg > 0 || set.reps > 0 || set.durationSec > 0
+                            val delta = if (hasValues && columns.comparison) SetComparison.delta(set, previous)?.takeIf { !it.isZero } else null
+                            if (delta != null) {
+                                val beats = SetComparison.beats(set, previous) == true
+                                val text = buildList {
+                                    if (delta.weightKg != 0.0) add((if (delta.weightKg > 0) "+" else "−") + unit.format(kotlin.math.abs(delta.weightKg) * weightFactor, withUnit = true))
+                                    if (delta.reps != 0) add((if (delta.reps > 0) "+" else "−") + kotlin.math.abs(delta.reps))
+                                    if (delta.durationSec != 0) add((if (delta.durationSec > 0) "+" else "−") + kotlin.math.abs(delta.durationSec) + " s")
+                                }.joinToString(" · ")
+                                Text(
+                                    text,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (beats) statusColors.good else MaterialTheme.colorScheme.error,
+                                    maxLines = 1,
+                                    modifier = Modifier.semantics { contentDescription = text },
+                                )
                             }
                         }
-                        if (unilateral) {
-                            // Unilateral: izquierdo | derecho
-                            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                NumberField(set.reps.takeIf { it > 0 }?.toString() ?: "", stringResource(R.string.set_reps_left), Modifier.weight(1f)) {
+                    }
+                    when (tracking) {
+                        TrackingType.WEIGHT_REPS, TrackingType.REPS_ONLY -> {
+                            // Peso corporal: + lastre, − asistencia (dominadas con banda o máquina asistida)
+                            val signed = tracking == TrackingType.REPS_ONLY
+                            NumberField(
+                                (if (set.weightKg < 0) "-" else "") + (unit.format(kotlin.math.abs(set.weightKg) * weightFactor).takeIf { set.weightKg != 0.0 } ?: ""),
+                                stringResource(if (signed) R.string.set_weight_signed else R.string.set_weight_in, unit.label),
+                                Modifier.weight(1f),
+                                decimal = true,
+                                signed = signed,
+                                syncKey = weightSync,
+                                onFocus = { f -> focusedField = if (f) StepField.WEIGHT else focusedField.takeIf { it != StepField.WEIGHT } },
+                            ) {
+                                when {
+                                    it.isEmpty() || it == "-" -> onWeightKg(0.0)
+                                    it.startsWith("-") -> unit.parseToKg(it.drop(1))?.let { kg -> onWeightKg(-kg / weightFactor) }
+                                    else -> unit.parseToKg(it)?.let { kg -> onWeightKg(kg / weightFactor) }
+                                }
+                            }
+                            if (unilateral) {
+                                // Unilateral: izquierdo | derecho
+                                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    NumberField(set.reps.takeIf { it > 0 }?.toString() ?: "", stringResource(R.string.set_reps_left), Modifier.weight(1f)) {
+                                        if (it.isEmpty()) onReps(0) else it.toIntOrNull()?.let(onReps)
+                                    }
+                                    NumberField(set.repsRight?.takeIf { it > 0 }?.toString() ?: "", stringResource(R.string.set_reps_right), Modifier.weight(1f), last = true) {
+                                        onRepsRight(it.toIntOrNull() ?: 0)
+                                    }
+                                }
+                            } else {
+                                NumberField(
+                                    set.reps.takeIf { it > 0 }?.toString() ?: "",
+                                    stringResource(R.string.set_reps),
+                                    Modifier.weight(1f),
+                                    syncKey = repsSync,
+                                    onFocus = { f -> focusedField = if (f) StepField.REPS else focusedField.takeIf { it != StepField.REPS } },
+                                    last = true,
+                                ) {
                                     if (it.isEmpty()) onReps(0) else it.toIntOrNull()?.let(onReps)
                                 }
-                                NumberField(set.repsRight?.takeIf { it > 0 }?.toString() ?: "", stringResource(R.string.set_reps_right), Modifier.weight(1f), last = true) {
-                                    onRepsRight(it.toIntOrNull() ?: 0)
+                            }
+                        }
+                        TrackingType.DURATION -> NumberField(set.durationSec.takeIf { it > 0 }?.toString() ?: "", stringResource(R.string.set_seconds), Modifier.weight(2f), last = true) {
+                            if (it.isEmpty()) onDuration(0) else it.toIntOrNull()?.let(onDuration)
+                        }
+                        TrackingType.DISTANCE -> {
+                            NumberField(unit.format(set.weightKg).takeIf { set.weightKg > 0 } ?: "", stringResource(R.string.set_weight_in, unit.label), Modifier.weight(1f), decimal = true) {
+                                if (it.isEmpty()) onWeightKg(0.0) else unit.parseToKg(it)?.let(onWeightKg)
+                            }
+                            NumberField(set.distanceM.takeIf { it > 0 }?.toInt()?.toString() ?: "", stringResource(R.string.set_meters), Modifier.weight(1f), last = true) {
+                                onDistance(it.toDoubleOrNull() ?: 0.0)
+                            }
+                        }
+                        TrackingType.CARDIO -> {
+                            if (set.isRunning) {
+                                CardioElapsed(set.startedAtEpochMs ?: 0L, Modifier.weight(1f))
+                            } else {
+                                NumberField((set.durationSec / 60).takeIf { it > 0 }?.toString() ?: "", stringResource(R.string.set_minutes), Modifier.weight(1f)) {
+                                    onDuration((it.toIntOrNull() ?: 0) * 60)
                                 }
                             }
-                        } else {
-                            NumberField(
-                                set.reps.takeIf { it > 0 }?.toString() ?: "",
-                                stringResource(R.string.set_reps),
-                                Modifier.weight(1f),
-                                syncKey = repsSync,
-                                onFocus = { f -> focusedField = if (f) StepField.REPS else focusedField.takeIf { it != StepField.REPS } },
-                                last = true,
-                            ) {
-                                if (it.isEmpty()) onReps(0) else it.toIntOrNull()?.let(onReps)
+                            NumberField(set.distanceM.takeIf { it > 0 }?.let { "%.2f".format(it / 1000) } ?: "", stringResource(R.string.set_km), Modifier.weight(1f), decimal = true, last = true) {
+                                onDistance(it.replace(',', '.').toDoubleOrNull()?.times(1000) ?: 0.0)
                             }
                         }
                     }
-                    TrackingType.DURATION -> NumberField(set.durationSec.takeIf { it > 0 }?.toString() ?: "", stringResource(R.string.set_seconds), Modifier.weight(2f), last = true) {
-                        if (it.isEmpty()) onDuration(0) else it.toIntOrNull()?.let(onDuration)
+                    if (tracking == TrackingType.CARDIO && !set.completed && !set.isRunning) {
+                        IconButton(onClick = onStartTimer) { Icon(Icons.Default.PlayArrow, stringResource(R.string.cardio_start)) }
                     }
-                    TrackingType.DISTANCE -> {
-                        NumberField(unit.format(set.weightKg).takeIf { set.weightKg > 0 } ?: "", stringResource(R.string.set_weight_in, unit.label), Modifier.weight(1f), decimal = true) {
-                            if (it.isEmpty()) onWeightKg(0.0) else unit.parseToKg(it)?.let(onWeightKg)
-                        }
-                        NumberField(set.distanceM.takeIf { it > 0 }?.toInt()?.toString() ?: "", stringResource(R.string.set_meters), Modifier.weight(1f), last = true) {
-                            onDistance(it.toDoubleOrNull() ?: 0.0)
-                        }
+                    // Series por tiempo: cuenta atrás que marca la serie al acabar
+                    if (tracking == TrackingType.DURATION && !set.completed && set.durationSec > 0) {
+                        // También avisa al empezar (se acaba el descanso que quedara: sin «ya» ni aviso de descanso largo a mitad)
+                        IconButton(onClick = {
+                            onStartTimer()
+                            timing = true
+                        }) { Icon(Icons.Default.Timer, stringResource(R.string.timed_set_start)) }
                     }
-                    TrackingType.CARDIO -> {
-                        if (set.isRunning) {
-                            CardioElapsed(set.startedAtEpochMs ?: 0L, Modifier.weight(1f))
+                    // Al completarla, la marca da un pequeño salto (con «reducir animaciones» del sistema no se nota)
+                    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+                    var seen by remember { mutableStateOf(set.completed) }
+                    LaunchedEffect(set.completed) {
+                        if (set.completed && !seen) {
+                            pop.animateTo(POP_SCALE, androidx.compose.animation.core.tween(POP_MS))
+                            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f))
+                        }
+                        seen = set.completed
+                    }
+                    FilledIconToggleButton(
+                        checked = set.completed,
+                        onCheckedChange = { toggle() },
+                        // Aurora: recuadro verde con ✓ al hacerla; pendiente, recuadro apagado (violeta si es la que toca)
+                        shape = if (aurora) RoundedCornerShape(12.dp) else androidx.compose.material3.IconButtonDefaults.filledShape,
+                        colors = if (aurora) {
+                            androidx.compose.material3.IconButtonDefaults.filledIconToggleButtonColors(
+                                containerColor = if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                                contentColor = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                checkedContainerColor = com.bestrong.mobile.ui.theme.enfoque.done,
+                                checkedContentColor = MaterialTheme.colorScheme.onTertiary,
+                            )
                         } else {
-                            NumberField((set.durationSec / 60).takeIf { it > 0 }?.toString() ?: "", stringResource(R.string.set_minutes), Modifier.weight(1f)) {
-                                onDuration((it.toIntOrNull() ?: 0) * 60)
-                            }
-                        }
-                        NumberField(set.distanceM.takeIf { it > 0 }?.let { "%.2f".format(it / 1000) } ?: "", stringResource(R.string.set_km), Modifier.weight(1f), decimal = true, last = true) {
-                            onDistance(it.replace(',', '.').toDoubleOrNull()?.times(1000) ?: 0.0)
-                        }
+                            androidx.compose.material3.IconButtonDefaults.filledIconToggleButtonColors()
+                        },
+                        modifier = Modifier.semantics { stateDescription = stateText }.graphicsLayer {
+                            scaleX = pop.value
+                            scaleY = pop.value
+                        },
+                    ) {
+                        Icon(Icons.Default.Check, stringResource(R.string.set_complete, label))
                     }
-                }
-                if (tracking == TrackingType.CARDIO && !set.completed && !set.isRunning) {
-                    IconButton(onClick = onStartTimer) { Icon(Icons.Default.PlayArrow, stringResource(R.string.cardio_start)) }
-                }
-                // Series por tiempo: cuenta atrás que marca la serie al acabar
-                if (tracking == TrackingType.DURATION && !set.completed && set.durationSec > 0) {
-                    // También avisa al empezar (se acaba el descanso que quedara: sin «ya» ni aviso de descanso largo a mitad)
-                    IconButton(onClick = {
-                        onStartTimer()
-                        timing = true
-                    }) { Icon(Icons.Default.Timer, stringResource(R.string.timed_set_start)) }
-                }
-                // Al completarla, la marca da un pequeño salto (con «reducir animaciones» del sistema no se nota)
-                val pop = remember { androidx.compose.animation.core.Animatable(1f) }
-                var seen by remember { mutableStateOf(set.completed) }
-                LaunchedEffect(set.completed) {
-                    if (set.completed && !seen) {
-                        pop.animateTo(POP_SCALE, androidx.compose.animation.core.tween(POP_MS))
-                        pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f))
-                    }
-                    seen = set.completed
-                }
-                FilledIconToggleButton(
-                    checked = set.completed,
-                    onCheckedChange = { toggle() },
-                    modifier = Modifier.semantics { stateDescription = stateText }.graphicsLayer {
-                        scaleX = pop.value
-                        scaleY = pop.value
-                    },
-                ) {
-                    Icon(Icons.Default.Check, stringResource(R.string.set_complete, label))
                 }
             }
-        }
-        // Lo que apuntaste en esta serie la última vez, mientras está pendiente
-        previous?.note?.takeIf { it.isNotBlank() && !set.completed }?.let { note ->
-            Text(
-                stringResource(R.string.previous_set_note, note),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.padding(start = 48.dp, bottom = 2.dp),
-            )
-        }
-        focusedField?.let { field ->
-            StepBar(
-                field = field,
-                stepLabel = if (field == StepField.WEIGHT) unit.formatStep((stepKg ?: unit.stepKg()) * weightFactor) else "1",
-                onStep = { sign ->
-                    if (field == StepField.WEIGHT) {
-                        onStepWeight(sign)
-                        weightSync++
-                    } else {
-                        onStepReps(sign)
-                        repsSync++
-                    }
-                },
-            )
+            // Lo que apuntaste en esta serie la última vez, mientras está pendiente
+            previous?.note?.takeIf { it.isNotBlank() && !set.completed }?.let { note ->
+                Text(
+                    stringResource(R.string.previous_set_note, note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.padding(start = 48.dp, bottom = 2.dp),
+                )
+            }
+            focusedField?.let { field ->
+                StepBar(
+                    field = field,
+                    stepLabel = if (field == StepField.WEIGHT) unit.formatStep((stepKg ?: unit.stepKg()) * weightFactor) else "1",
+                    onStep = { sign ->
+                        if (field == StepField.WEIGHT) {
+                            onStepWeight(sign)
+                            weightSync++
+                        } else {
+                            onStepReps(sign)
+                            repsSync++
+                        }
+                    },
+                )
+            }
         }
     }
 }
+
+/** Si los campos de la fila llevan su recuadro de fondo (en Aurora, solo los de la serie que toca). */
+private val LocalFieldBoxed = androidx.compose.runtime.compositionLocalOf { true }
+
+/** Fondo violeta suave de la serie que toca (Aurora), sobre la tarjeta. */
+private const val HIGHLIGHT_ALPHA = 0.55f
 
 private enum class StepField { WEIGHT, REPS }
 
@@ -504,6 +546,8 @@ private fun NumberField(
     onChange: (String) -> Unit,
 ) {
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val aurora = com.bestrong.mobile.ui.theme.isAurora
+    val boxed = LocalFieldBoxed.current
     var text by remember { mutableStateOf(value) }
     var focused by remember { mutableStateOf(false) }
     // Tras pulsar ± el valor llega de vuelta aunque el campo tenga el foco
@@ -527,8 +571,9 @@ private fun NumberField(
         singleLine = true,
         textStyle = TextStyle(
             textAlign = TextAlign.Center,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+            fontWeight = if (aurora) FontWeight.Bold else FontWeight.SemiBold,
+            fontSize = if (aurora) MaterialTheme.typography.titleMedium.fontSize else MaterialTheme.typography.bodyLarge.fontSize,
+            fontFamily = if (aurora) com.bestrong.mobile.ui.theme.FigureFont else null,
             color = MaterialTheme.colorScheme.onSurface,
         ),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -539,8 +584,9 @@ private fun NumberField(
         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focusManager.clearFocus() }),
         modifier = modifier
             .padding(horizontal = 4.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .clip(RoundedCornerShape(if (aurora) 12.dp else 8.dp))
+            // Con el foco siempre en recuadro: se ve qué número se está escribiendo
+            .background(if (boxed || focused) MaterialTheme.colorScheme.surfaceContainerHighest else androidx.compose.ui.graphics.Color.Transparent)
             .padding(vertical = 10.dp)
             .onFocusChanged {
                 if (focused != it.isFocused) onFocus(it.isFocused)
@@ -555,7 +601,10 @@ private fun NumberField(
                 if (text.isEmpty()) {
                     Text(
                         "0",
-                        style = TextStyle(fontSize = MaterialTheme.typography.bodyLarge.fontSize),
+                        style = TextStyle(
+                            fontSize = if (aurora) MaterialTheme.typography.titleMedium.fontSize else MaterialTheme.typography.bodyLarge.fontSize,
+                            fontFamily = if (aurora) com.bestrong.mobile.ui.theme.FigureFont else null,
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
@@ -565,6 +614,9 @@ private fun NumberField(
         },
     )
 }
+
+/** Si la fila es la serie que toca ahora (Aurora la marca con borde violeta y campos en recuadro). */
+val LocalSetHighlighted = androidx.compose.runtime.compositionLocalOf { false }
 
 /** Cuándo se pausó el entreno que se está viendo (null si no está en pausa). */
 val LocalPausedAt = androidx.compose.runtime.compositionLocalOf<Long?> { null }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,11 +20,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,11 +52,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,59 +75,138 @@ import java.time.DayOfWeek
 import java.time.format.TextStyle
 
 /**
- * La semana en teselas (rediseño Bento): a la izquierda las sesiones frente al objetivo (tocarla lo cambia) con los
- * días L–D; a la derecha la racha y el volumen. Debajo, la constancia y, si hay cardio o un objetivo de cardio, su línea.
+ * La semana (rediseño Aurora): «Esta semana» con «2 de 4 sesiones» y los siete días en cuadros (verde con la marca si
+ * se entrenó, con el aro de acción si es hoy); tocarla cambia el objetivo. Debajo, la racha y el volumen en dos teselas.
  */
 @Composable
 fun WeekStrip(week: WeekProgress, canChangeGoal: Boolean, onGoalChange: (Int) -> Unit, cardio: @Composable () -> Unit = {}) {
-    val locale = LocalConfiguration.current.locales[0]
     var editing by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EnfoqueCard(Modifier.weight(WEEK_TILE_WEIGHT).fillMaxHeight(), onClick = if (canChangeGoal) ({ editing = true }) else null) {
-                Text(stringResource(R.string.enf_home_week), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val sessions = stringResource(R.string.week_sessions, week.trainedDays.size, week.goal)
-                Row(Modifier.padding(top = 2.dp).semantics(mergeDescendants = true) { contentDescription = sessions }, verticalAlignment = Alignment.Bottom) {
-                    Text("${week.trainedDays.size}", fontFamily = FigureFont, fontWeight = FontWeight.Bold, fontSize = 44.sp, lineHeight = 46.sp)
-                    Text("/${week.goal}", Modifier.padding(start = 2.dp, bottom = 6.dp), fontFamily = FigureFont, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    DayOfWeek.entries.forEach { d -> DayCircle(d, week, locale) }
-                }
-                // Objetivo cumplido: no entrenar hoy no es un fallo, es el descanso que toca
-                if (week.trainedDays.size >= week.goal && week.today !in week.trainedDays) {
-                    Text(
-                        stringResource(R.string.week_rest_today),
-                        Modifier.padding(top = 8.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = enfoque.done,
-                    )
-                }
-            }
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                WeekStat(stringResource(R.string.rd_home_streak), stringResource(R.string.n_weeks_short, week.streak), Modifier.weight(1f))
-                WeekStat(stringResource(R.string.rd_home_week_volume), LocalWeightUnit.current.formatVolume(week.volumeKg), Modifier.weight(1f))
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        WeekDaysCard(week, onClick = if (canChangeGoal) ({ editing = true }) else null, cardio = cardio)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StreakTile(week.streak, Modifier.weight(1f).fillMaxHeight())
+            VolumeTile(week, Modifier.weight(1f).fillMaxHeight())
         }
-        week.adherence?.let {
-            Text(stringResource(R.string.week_adherence, (it * 100).toInt()), Modifier.padding(horizontal = 4.dp), fontFamily = FigureFont, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        cardio()
     }
     if (editing) WeekGoalDialog(week.goal, onPick = { onGoalChange(it); editing = false }) { editing = false }
 }
 
-/** Una cifra de la semana en su tesela: la etiqueta encima y el número grande. */
+/** La tarjeta de los siete días, con la constancia y el cardio debajo. */
 @Composable
-private fun WeekStat(label: String, value: String, modifier: Modifier = Modifier) {
-    EnfoqueCard(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(value, fontFamily = FigureFont, fontWeight = FontWeight.Bold, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun WeekDaysCard(week: WeekProgress, onClick: (() -> Unit)?, cardio: @Composable () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    EnfoqueCard(onClick = onClick) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(com.bestrong.mobile.feature.home.R.string.aur_home_this_week),
+                Modifier.weight(1f).padding(end = 8.dp).semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            SessionsCount(week.trainedDays.size, week.goal)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            DayOfWeek.entries.forEach { d -> DaySquare(d, week, locale) }
+        }
+        // Objetivo cumplido: no entrenar hoy no es un fallo, es el descanso que toca
+        if (week.trainedDays.size >= week.goal && week.today !in week.trainedDays) {
+            Text(stringResource(R.string.week_rest_today), Modifier.padding(top = 10.dp), style = MaterialTheme.typography.labelLarge, color = enfoque.done)
+        }
+        week.adherence?.let {
+            Text(stringResource(R.string.week_adherence, (it * 100).toInt()), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Column(Modifier.padding(top = 4.dp)) { cardio() }
     }
 }
 
-/** Proporción de la tesela de la semana frente a la columna de racha y volumen (caben los siete días). */
-private const val WEEK_TILE_WEIGHT = 1.4f
+/** «2 de 4 sesiones», con lo hecho en verde. */
+@Composable
+private fun SessionsCount(done: Int, goal: Int) {
+    val text = stringResource(R.string.week_sessions, done, goal)
+    val number = done.toString()
+    val at = text.indexOf(number)
+    val doneColor = enfoque.done
+    val annotated = androidx.compose.ui.text.buildAnnotatedString {
+        append(text)
+        if (at >= 0 && done > 0) addStyle(androidx.compose.ui.text.SpanStyle(color = doneColor, fontWeight = FontWeight.Bold), at, at + number.length)
+    }
+    Text(annotated, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+}
+
+/** Tesela de la racha: «6 sem» grande y una barra por semana (hasta seis) en ámbar. */
+@Composable
+private fun StreakTile(streak: Int, modifier: Modifier = Modifier) {
+    val value = stringResource(R.string.n_weeks_short, streak)
+    BigFigureTile(stringResource(R.string.rd_home_streak), value, streak.toString(), modifier) {
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(STREAK_BARS) { i ->
+                Box(
+                    Modifier.weight(1f).height(6.dp).clip(CircleShape)
+                        .background(if (i < streak) enfoque.record else MaterialTheme.colorScheme.surfaceContainerHighest),
+                )
+            }
+        }
+    }
+}
+
+/** Tesela del volumen de la semana: la cifra grande y dos barras, la semana pasada en gris y esta en el color de acción. */
+@Composable
+private fun VolumeTile(week: WeekProgress, modifier: Modifier = Modifier) {
+    val value = LocalWeightUnit.current.formatVolume(week.volumeKg)
+    val number = Regex("^[\\d.,\\s\u00A0\u202F]+").find(value)?.value?.trim().orEmpty()
+    BigFigureTile(stringResource(R.string.rd_home_week_volume), value, number, modifier) {
+        val max = maxOf(week.volumeKg, week.lastWeekVolumeKg)
+        if (max > 0) {
+            Row(Modifier.fillMaxWidth().height(22.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+                listOf(week.lastWeekVolumeKg to MaterialTheme.colorScheme.surfaceContainerHighest, week.volumeKg to enfoque.action).forEach { (kg, color) ->
+                    Box(Modifier.weight(1f).fillMaxHeight((kg / max).toFloat().coerceIn(MIN_BAR, 1f)).clip(RoundedCornerShape(3.dp)).background(color))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Tesela con una etiqueta, una cifra grande ([number] dentro de [value] en grande, el resto pequeño) y lo que se quiera
+ * debajo. TalkBack la lee de una vez: «Racha: 6 sem».
+ */
+@Composable
+private fun BigFigureTile(label: String, value: String, number: String, modifier: Modifier, footer: @Composable () -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val annotated = androidx.compose.ui.text.buildAnnotatedString {
+        val at = if (number.isEmpty()) -1 else value.indexOf(number)
+        if (at < 0) {
+            append(value)
+        } else {
+            withStyle(androidx.compose.ui.text.SpanStyle(fontSize = 15.sp, color = muted, fontWeight = FontWeight.Medium)) { append(value.substring(0, at)) }
+            append(number)
+            withStyle(androidx.compose.ui.text.SpanStyle(fontSize = 15.sp, color = muted, fontWeight = FontWeight.Medium)) { append(value.substring(at + number.length)) }
+        }
+    }
+    EnfoqueCard(modifier.clearAndSetSemantics { contentDescription = "$label: $value" }) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            annotated,
+            Modifier.padding(top = 8.dp, bottom = 10.dp),
+            fontFamily = FigureFont,
+            fontWeight = FontWeight.Bold,
+            fontSize = 30.sp,
+            lineHeight = 34.sp,
+            letterSpacing = (-0.6).sp,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.weight(1f))
+        footer()
+    }
+}
+
+/** Semanas de racha que se dibujan como barras. */
+private const val STREAK_BARS = 6
+
+/** Alto mínimo de una barra de volumen, para que una semana floja se siga viendo. */
+private const val MIN_BAR = 0.12f
 
 /** Objetivo de sesiones por semana: de 1 a 7. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -354,41 +439,50 @@ private fun CardioNudgeSwitch(vm: HomeViewModel) {
     }
 }
 
-/** Un día de la semana: relleno en el color de acción si se entrenó, con aro si es hoy. */
+/** Un día de la semana: la inicial encima y el cuadro (verde con la marca si se entrenó, con aro y punto si es hoy). */
 @Composable
-private fun DayCircle(d: DayOfWeek, week: WeekProgress, locale: java.util.Locale) {
+private fun DaySquare(d: DayOfWeek, week: WeekProgress, locale: java.util.Locale) {
     val done = d in week.trainedDays
     val name = d.getDisplayName(TextStyle.FULL, locale)
     val state = stringResource(if (done) R.string.day_trained else R.string.day_not_trained)
     val todayLabel = stringResource(R.string.day_today)
     val scheme = MaterialTheme.colorScheme
     val today = d == week.today
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(18.dp)
-            .background(
-                when {
-                    done -> enfoque.action
-                    today -> androidx.compose.ui.graphics.Color.Transparent
-                    else -> scheme.surfaceContainerHighest
-                },
-                CircleShape,
-            )
-            .then(if (today && !done) Modifier.border(1.5.dp, scheme.onSurface, CircleShape) else Modifier)
-            // «Hoy» también en voz alta: a la vista solo lo distingue el aro
-            .semantics { contentDescription = "$name: $state" + if (today) ", $todayLabel" else "" },
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        // «Hoy» también en voz alta: a la vista solo lo distingue el aro
+        Modifier.clearAndSetSemantics { contentDescription = "$name: $state" + if (today) ", $todayLabel" else "" },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
             d.getDisplayName(TextStyle.NARROW, locale),
-            color = when {
-                done -> enfoque.onAction
-                today -> scheme.onSurface
-                else -> scheme.onSurfaceVariant
-            },
+            color = if (today) scheme.onSurface else scheme.onSurfaceVariant,
             fontFamily = FigureFont,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (today) FontWeight.Bold else FontWeight.Medium,
         )
+        Box(
+            Modifier.size(DAY_SQUARE).clip(shape)
+                .background(
+                    if (done) {
+                        enfoque.done
+                    } else if (today) {
+                        androidx.compose.ui.graphics.Color.Transparent
+                    } else {
+                        scheme.surfaceContainerHigh
+                    },
+                )
+                .then(if (today && !done) Modifier.border(2.dp, enfoque.action, shape) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            when {
+                done -> Icon(Icons.Default.Check, null, Modifier.size(18.dp), tint = scheme.onTertiary)
+                today -> Box(Modifier.size(6.dp).clip(CircleShape).background(enfoque.action))
+            }
+        }
     }
 }
+
+/** Lado de cada cuadro de día (caben los siete en la pantalla exterior del Fold). */
+private val DAY_SQUARE = 34.dp

@@ -62,7 +62,7 @@ class NutritionViewModel @Inject constructor(
      * (o se actualiza, si ya estaba), para la próxima vez y sin conexión.
      */
     fun add(food: Food, grams: Double, meal: Meal) = viewModelScope.launch {
-        val entry = NutritionMath.entry(food, grams, meal, day.value)
+        val entry = NutritionMath.entry(food, grams, meal, day.value, loggedNow())
         repo.updateNutrition { l ->
             val foods = if (l.foods.any { it.id == food.id }) l.foods.map { if (it.id == food.id) food else it } else l.foods + food
             l.copy(foods = foods, entries = l.entries + entry)
@@ -73,10 +73,13 @@ class NutritionViewModel @Inject constructor(
     fun saveFood(food: Food, gramsToLog: Double?, meal: Meal) = viewModelScope.launch {
         repo.updateNutrition { l ->
             val foods = if (l.foods.any { it.id == food.id }) l.foods.map { if (it.id == food.id) food else it } else l.foods + food
-            val entry = gramsToLog?.takeIf { it > 0 }?.let { NutritionMath.entry(food, it, meal, day.value) }
+            val entry = gramsToLog?.takeIf { it > 0 }?.let { NutritionMath.entry(food, it, meal, day.value, loggedNow()) }
             l.copy(foods = foods, entries = l.entries + listOfNotNull(entry))
         }
     }
+
+    /** La hora de ahora si se apunta en el día de hoy; en otro día no se sabe a qué hora se comió. */
+    private fun loggedNow(): Long? = System.currentTimeMillis().takeIf { day.value == LocalDate.now().toEpochDay() }
 
     /** Borra un alimento propio (lo ya apuntado se queda: guarda sus valores). */
     fun deleteFood(id: String) = viewModelScope.launch {

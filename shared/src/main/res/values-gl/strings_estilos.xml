@@ -5,8 +5,12 @@
     <string name="style_footer">Cambia as cores, a letra dos títulos e as esquinas no móbil e o acento no reloxo.</string>
     <string name="style_onb_title">Escolle o teu estilo</string>
     <string name="style_onb_body">Así se verán a app e o reloxo. Toca un para probalo: podes cambialo cando queiras en Axustes → Aparencia.</string>
+    <string name="style_aurora">Aurora</string>
+    <string name="style_aurora_desc">Escuro: violeta eléctrico, brillo de fondo e tarxetas moi arredondadas. O de serie.</string>
+    <string name="style_aurora_claro">Aurora claro</string>
+    <string name="style_aurora_claro_desc">Claro: lavanda suave con tarxetas brancas e o mesmo violeta.</string>
     <string name="style_bento">Bento</string>
-    <string name="style_bento_desc">Escuro: teselas grafito con lima e letra Space Grotesk. O de serie.</string>
+    <string name="style_bento_desc">Escuro: teselas grafito con lima e letra Space Grotesk.</string>
     <string name="style_bento_claro">Bento claro</string>
     <string name="style_bento_claro_desc">Claro: teselas brancas sobre óso, bloques oliva con lima.</string>
     <string name="style_carbono">Carbono</string>

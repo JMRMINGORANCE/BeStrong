@@ -2,6 +2,7 @@ package com.bestrong.wear.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -90,7 +91,8 @@ fun MenuScreen(
                     onClick = { session.selectExercise(i); onBack() },
                     label = { Text(we.exercise.displayName(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     secondaryLabel = { Text(stringResource(R.string.done_of_sets, done, we.sets.size) + if (i == index) stringResource(R.string.current_suffix) else "") },
-                    colors = if (done == we.sets.size) ButtonDefaults.outlinedButtonColors() else ButtonDefaults.filledTonalButtonColors(),
+                    colors = exerciseColors(current = i == index, finished = done == we.sets.size),
+                    border = if (done == we.sets.size && i != index) ButtonDefaults.outlinedButtonBorder(enabled = true) else CardBorder,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -99,33 +101,34 @@ fun MenuScreen(
                     onClick = onInfo,
                     label = { Text(stringResource(R.string.menu_progress)) },
                     secondaryLabel = { Text(stringResource(R.string.menu_progress_sub)) },
-                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    colors = cardColors(),
+                    border = CardBorder,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
             voice?.let { launch ->
                 item {
-                    Button(onClick = launch, label = { Text(stringResource(R.string.voice_set)) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+                    PillButton(stringResource(R.string.voice_set), onClick = launch)
                 }
             }
             item {
-                Button(onClick = { session.addWarmup(); onBack() }, label = { Text(stringResource(R.string.menu_warmup)) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+                PillButton(stringResource(R.string.menu_warmup), onClick = { session.addWarmup(); onBack() })
             }
             // Drop set y series de descarga, como en el móvil (solo ejercicios con peso)
             if (w.exercises.getOrNull(index)?.exercise?.tracking == com.bestrong.core.model.TrackingType.WEIGHT_REPS) {
                 item {
-                    Button(onClick = { warnIfNot(session.addDropSet()); onBack() }, label = { Text(stringResource(R.string.menu_drop_set)) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+                    PillButton(stringResource(R.string.menu_drop_set), onClick = { warnIfNot(session.addDropSet()); onBack() })
                 }
                 item {
-                    Button(onClick = { warnIfNot(session.addBackOff()); onBack() }, label = { Text(stringResource(R.string.menu_back_off)) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+                    PillButton(stringResource(R.string.menu_back_off), onClick = { warnIfNot(session.addBackOff()); onBack() })
                 }
             }
             item {
-                Button(onClick = { session.addSet(); onBack() }, label = { Text(stringResource(R.string.add_set)) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+                PillButton(stringResource(R.string.add_set), onClick = { session.addSet(); onBack() })
             }
             setCorrections(w, index, session, onBack)
             item {
-                Button(onClick = onAddExercise, label = { Text(stringResource(R.string.add_exercise)) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+                PillButton(stringResource(R.string.add_exercise), onClick = onAddExercise)
             }
             item {
                 val stem by session.stemAction.collectAsStateWithLifecycle()
@@ -143,7 +146,8 @@ fun MenuScreen(
                             ),
                         )
                     },
-                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    colors = cardColors(),
+                    border = CardBorder,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -160,7 +164,7 @@ fun MenuScreen(
             }
             if (session.repCounter.isAvailable) {
                 item {
-                    Button(onClick = onCalibrate, label = { Text(stringResource(R.string.calibrate)) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+                    PillButton(stringResource(R.string.calibrate), onClick = onCalibrate)
                 }
             }
             item {
@@ -168,7 +172,8 @@ fun MenuScreen(
                     onClick = { maxHr = session.cycleMaxHeartRate() },
                     label = { Text(stringResource(R.string.max_hr)) },
                     secondaryLabel = { Text(stringResource(R.string.max_hr_value, maxHr)) },
-                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    colors = cardColors(),
+                    border = CardBorder,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -231,12 +236,12 @@ fun ExercisePickerScreen(container: WearContainer, onPick: (Exercise) -> Unit) {
                 if (recent.isNotEmpty()) {
                     item { ScreenTitle(stringResource(R.string.recent)) }
                     items(recent, key = { "r-" + it.id }) { ex ->
-                        Button(onClick = { onPick(ex) }, label = { Text(ex.displayName(), maxLines = 2) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+                        PillButton(ex.displayName(), onClick = { onPick(ex) })
                     }
                 }
                 item { ScreenTitle(stringResource(R.string.muscle_group)) }
                 items(MuscleGroup.entries.filter { g -> known.any { it.primaryMuscle == g } }, key = { it.name }) { g ->
-                    Button(onClick = { muscle = g }, label = { Text(g.label()) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+                    PillButton(g.label(), onClick = { muscle = g })
                 }
             } else {
                 item {
@@ -247,7 +252,8 @@ fun ExercisePickerScreen(container: WearContainer, onPick: (Exercise) -> Unit) {
                         onClick = { onPick(ex) },
                         label = { Text(ex.displayName(), maxLines = 2) },
                         secondaryLabel = { Text(ex.equipment.label()) },
-                        colors = ButtonDefaults.filledTonalButtonColors(),
+                        colors = cardColors(),
+                        border = CardBorder,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -286,6 +292,17 @@ fun SummaryScreen(session: WorkoutSession, onDone: () -> Unit) {
             }
             // Anillos de series, volumen y duración (propuesta 08)
             item { SummaryRings(s) }
+            // «18 series · 8.420 kg» en verde (hecho) y los récords en ámbar
+            item {
+                Text(
+                    pluralStringResource(R.plurals.sets_volume, w.completedSetCount, w.completedSetCount, unit.formatVolume(w.totalVolume)),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    color = Done,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            if (s.records.isNotEmpty()) item { RecordCount(s.records.size) }
             item {
                 androidx.wear.compose.material3.Button(
                     onClick = {
@@ -298,7 +315,8 @@ fun SummaryScreen(session: WorkoutSession, onDone: () -> Unit) {
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    colors = cardColors(),
+                    border = CardBorder,
                     icon = { androidx.wear.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_phone), null) },
                     label = { Text(stringResource(R.string.open_on_phone)) },
                 )
@@ -377,7 +395,7 @@ fun SummaryScreen(session: WorkoutSession, onDone: () -> Unit) {
 private fun ScalingLazyListScope.setCorrections(w: Workout, index: Int, session: WorkoutSession, onBack: () -> Unit) {
     if (w.exercises.getOrNull(index)?.sets?.any { !it.completed } == true) {
         item {
-            Button(onClick = { if (session.removePendingSet()) onBack() }, label = { Text(stringResource(R.string.remove_set)) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+            PillButton(stringResource(R.string.remove_set), onClick = { if (session.removePendingSet()) onBack() })
         }
     }
     // RPE de la última serie normal hecha (de todo el entreno: tras la última de un ejercicio el actual ya es el
@@ -387,14 +405,15 @@ private fun ScalingLazyListScope.setCorrections(w: Workout, index: Int, session:
             Button(
                 onClick = { session.cycleLastSetRpe() },
                 label = { Text(stringResource(R.string.last_set_rpe, last.rpe?.let { com.bestrong.core.util.formatRpe(it) } ?: "—")) },
-                colors = ButtonDefaults.filledTonalButtonColors(),
+                colors = cardColors(),
+                border = CardBorder,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
     }
     if (w.completedSetCount > 0) {
         item {
-            Button(onClick = { if (session.undoLastSet()) onBack() }, label = { Text(stringResource(R.string.undo_last_set)) }, colors = ButtonDefaults.filledTonalButtonColors(), modifier = Modifier.fillMaxWidth())
+            PillButton(stringResource(R.string.undo_last_set), onClick = { if (session.undoLastSet()) onBack() })
         }
     }
 }
@@ -468,3 +487,25 @@ private fun FinishEdgeButton(session: WorkoutSession, pending: Boolean) {
 
 /** Cuánto espera un «toca otra vez» antes de volver a su estado normal. */
 private const val CONFIRM_TIMEOUT_MS = 3_000L
+
+/** «☆ 2 récords» en ámbar, bajo los anillos del resumen. */
+@Composable
+private fun RecordCount(count: Int) {
+    androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        androidx.wear.compose.material3.Icon(
+            androidx.compose.ui.res.painterResource(R.drawable.ic_aur_star),
+            contentDescription = null,
+            tint = Record,
+            modifier = Modifier.padding(end = 4.dp).size(13.dp),
+        )
+        Text(pluralStringResource(R.plurals.aur_wear_records, count, count), style = MaterialTheme.typography.labelMedium, color = Record)
+    }
+}
+
+/** Aurora: el ejercicio actual en el violeta apagado, los terminados con borde, el resto en tarjeta oscura. */
+@Composable
+private fun exerciseColors(current: Boolean, finished: Boolean) = when {
+    current -> ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    finished -> ButtonDefaults.outlinedButtonColors()
+    else -> cardColors()
+}

@@ -11,4 +11,11 @@ object QuickRoutines {
         val last = history.filter { it.routineId != null }.groupBy { it.routineId }.mapValues { (_, ws) -> ws.maxOf { it.startedAtEpochMs } }
         return usable.sortedBy { last[it.id] ?: 0L }.take(count)
     }
+
+    /**
+     * La rutina que toca hoy sin programa: la asignada al día ISO [isoDay] (1 = lunes … 7 = domingo) que lleva más
+     * tiempo sin hacerse; si ninguna lo tiene, la que más tiempo lleva sin hacerse ([pick]).
+     */
+    fun forDay(routines: List<Routine>, history: List<Workout>, isoDay: Int): Routine? =
+        pick(routines.filter { isoDay in it.days }, history, count = 1).firstOrNull() ?: pick(routines, history, count = 1).firstOrNull()
 }

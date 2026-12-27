@@ -68,11 +68,11 @@ private fun MovementPattern.short(): String = stringResource(
 @Composable
 fun PatternBalanceCard(stats: AdvancedStats) {
     val b = stats.patterns
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 16.dp) {
+    ProgressCard(contentPadding = 16.dp) {
         SectionHeader(stringResource(R.string.pt_title))
         if (b.total < PatternBalance.MIN_TOTAL_SETS) {
             Text(stringResource(R.string.pt_empty), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            return@Panel
+            return@ProgressCard
         }
         Text(stringResource(R.string.pt_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val description = MovementPattern.entries.map { it.label() + " " + formatWeight(b.sets[it] ?: 0.0) }.joinToString(", ")

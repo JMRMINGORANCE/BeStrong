@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora: lo que faltaba de los diseños (miembro desde, buscador de Ajustes). -->
+<resources>
+    <string name="aur_extra_member_since">Mitglied seit %1$s</string>
+    <string name="aur_extra_settings_search">Einstellung suchen</string>
+    <string name="aur_extra_settings_search_empty">Keine passende Einstellung</string>
+</resources>

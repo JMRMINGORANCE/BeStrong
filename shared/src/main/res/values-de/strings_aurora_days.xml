@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora: días de la semana de cada rutina (1 = lunes … 7 = domingo). -->
+<resources>
+    <string name="aur_day_initial_1">Mo</string>
+    <string name="aur_day_initial_2">Di</string>
+    <string name="aur_day_initial_3">Mi</string>
+    <string name="aur_day_initial_4">Do</string>
+    <string name="aur_day_initial_5">Fr</string>
+    <string name="aur_day_initial_6">Sa</string>
+    <string name="aur_day_initial_7">So</string>
+    <string name="aur_day_name_1">Montag</string>
+    <string name="aur_day_name_2">Dienstag</string>
+    <string name="aur_day_name_3">Mittwoch</string>
+    <string name="aur_day_name_4">Donnerstag</string>
+    <string name="aur_day_name_5">Freitag</string>
+    <string name="aur_day_name_6">Samstag</string>
+    <string name="aur_day_name_7">Sonntag</string>
+    <string name="aur_day_assigned">%1$s, zugewiesen</string>
+    <string name="aur_day_unassigned">%1$s, nicht zugewiesen</string>
+</resources>

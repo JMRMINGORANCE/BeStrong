@@ -291,7 +291,7 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                             },
                             label = {
                                 Text(
-                                    stringResource(dest.label).uppercase(),
+                                    stringResource(dest.label).let { if (com.bestrong.mobile.ui.theme.isAurora) it else it.uppercase() },
                                     fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
                                     style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
                                     maxLines = 1,

@@ -3,6 +3,7 @@ package com.bestrong.mobile.ui.workout
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -35,16 +36,14 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -58,7 +57,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -67,7 +65,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -84,18 +81,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.bestrong.core.library.ExerciseInfo
@@ -114,6 +115,7 @@ import com.bestrong.core.training.SuggestionKind
 import com.bestrong.core.training.Tempo
 import com.bestrong.core.util.formatDuration
 import com.bestrong.core.util.formatWeight
+import com.bestrong.mobile.feature.workout.R as WR
 import com.bestrong.mobile.share.WorkoutShareCard
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.FoldPosture
@@ -121,7 +123,6 @@ import com.bestrong.mobile.ui.components.LocalWeightUnit
 import com.bestrong.mobile.ui.components.REST_PRESETS
 import com.bestrong.mobile.ui.components.RestStepper
 import com.bestrong.mobile.ui.components.RestTimerBar
-import com.bestrong.mobile.ui.components.StatTile
 import com.bestrong.mobile.ui.components.displayName
 import com.bestrong.mobile.ui.components.label
 import com.bestrong.mobile.ui.components.reasonText
@@ -130,7 +131,9 @@ import com.bestrong.mobile.ui.components.spokenAs
 import com.bestrong.mobile.ui.components.uiLanguage
 import com.bestrong.mobile.ui.help.TipCard
 import com.bestrong.mobile.ui.rememberFoldPosture
+import com.bestrong.mobile.ui.theme.KickerStyle
 import com.bestrong.mobile.ui.theme.enfoque
+import com.bestrong.mobile.ui.theme.kickerCase
 import com.bestrong.mobile.ui.theme.statusColors
 import kotlinx.coroutines.launch
 
@@ -277,23 +280,17 @@ fun ActiveWorkoutScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.workout_minimize)) } },
-                title = {
-                    // El nombre, en grande y del color del texto (tocarlo lo cambia)
-                    TextButton(
-                        onClick = { renaming = true },
-                        contentPadding = PaddingValues(0.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                    ) {
-                        Text(w.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                },
-                actions = {
-                    var menu by remember { mutableStateOf(false) }
-                    val openGyms = gymSwitch(vm)
-                    // Modo foco solo en una columna (desplegado ya se ve todo a la vez)
-                    if (!expanded && posture != FoldPosture.TABLETOP) {
+            val openGyms = gymSwitch(vm)
+            WorkoutTopBar(
+                w = w,
+                heartRate = liveMetrics?.heartRate,
+                onBack = onBack,
+                onRename = { renaming = true },
+                onTogglePause = vm::togglePause,
+                onFinish = { confirmFinish = true },
+                // Modo foco solo en una columna (desplegado ya se ve todo a la vez)
+                viewToggle = if (!expanded && posture != FoldPosture.TABLETOP) {
+                    {
                         IconButton(onClick = { focusMode = !focusMode }) {
                             Icon(
                                 if (focusMode) Icons.AutoMirrored.Filled.ViewList else Icons.Default.CenterFocusStrong,
@@ -301,27 +298,16 @@ fun ActiveWorkoutScreen(
                             )
                         }
                     }
-                    IconButton(onClick = vm::togglePause) {
-                        if (w.isPaused) {
-                            Icon(Icons.Default.PlayArrow, stringResource(R.string.workout_resume))
-                        } else {
-                            Icon(Icons.Default.Pause, stringResource(R.string.workout_pause))
-                        }
-                    }
-                    // Botón compacto: con el relleno por defecto el nombre del entreno se cortaba
-                    Button(onClick = { confirmFinish = true }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
-                        Text(stringResource(R.string.workout_finish), maxLines = 1)
-                    }
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_options)) }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.action_rename)) }, onClick = { menu = false; renaming = true })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.workout_notes)) }, onClick = { menu = false; editingNotes = true })
-                        if (w.exercises.size > 1) DropdownMenuItem(text = { Text(stringResource(R.string.propuesta15_title)) }, onClick = { menu = false; reordering = true })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.gym_switch_title)) }, onClick = { menu = false; openGyms() })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.workout_discard)) }, onClick = { menu = false; confirmDiscard = true })
-                    }
+                } else {
+                    null
                 },
-            )
+            ) { close ->
+                DropdownMenuItem(text = { Text(stringResource(R.string.action_rename)) }, onClick = { close(); renaming = true })
+                DropdownMenuItem(text = { Text(stringResource(R.string.workout_notes)) }, onClick = { close(); editingNotes = true })
+                if (w.exercises.size > 1) DropdownMenuItem(text = { Text(stringResource(R.string.propuesta15_title)) }, onClick = { close(); reordering = true })
+                DropdownMenuItem(text = { Text(stringResource(R.string.gym_switch_title)) }, onClick = { close(); openGyms() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.workout_discard)) }, onClick = { close(); confirmDiscard = true })
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
@@ -559,26 +545,83 @@ private fun RecordHint(set: WorkoutSet, bestOneRepMaxKg: Double, weightFactor: I
 private fun StatsRow(w: Workout, metrics: LiveMetrics?, modifier: Modifier = Modifier, eta: EtaInputs = EtaInputs()) {
     val now = rememberNow()
     val unit = LocalWeightUnit.current
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile(stringResource(R.string.stat_duration), formatDuration(w.durationSeconds(now)), Modifier.weight(1f))
-            StatTile(stringResource(R.string.stat_volume), unit.formatVolume(w.totalVolume), Modifier.weight(1f))
-            StatTile(stringResource(R.string.stat_sets), "${w.completedSetCount}/${w.totalSetCount}", Modifier.weight(1f), spokenValue = stringResource(R.string.achievements_count, w.completedSetCount, w.totalSetCount))
-            metrics?.heartRate?.let { StatTile(stringResource(R.string.stat_watch_hr), "$it", Modifier.weight(0.8f)) }
-        }
-        // Barra de progreso del entreno (series hechas sobre el total), animada
-        if (w.totalSetCount > 0) {
-            val progress by androidx.compose.animation.core.animateFloatAsState(w.completedSetCount.toFloat() / w.totalSetCount, label = "progress")
-            Box(
-                Modifier.fillMaxWidth().padding(top = 4.dp).height(8.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            ) {
-                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(androidx.compose.foundation.shape.CircleShape).background(com.bestrong.mobile.ui.components.brandGradient()))
+    // Tiempo aproximado para terminar (series pendientes + descansos) y a qué hora
+    val remaining = WorkoutEditor.estimatedRemainingSeconds(w, nowEpochMs = now, warmupRestSeconds = eta.warmupRestSeconds, restEndsAtEpochMs = eta.restEndsAtEpochMs)
+    val is24 = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    // Rediseño Aurora: una tarjeta con las cifras en columnas y la barra de progreso debajo (el tiempo va arriba)
+    WoCard(modifier, padding = 16.dp, spacing = 12.dp) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+            LiveStat(stringResource(R.string.stat_volume), unit.formatVolume(w.totalVolume), Modifier.weight(1f))
+            StatDivider()
+            LiveStat(
+                stringResource(R.string.stat_sets),
+                "${w.completedSetCount}/${w.totalSetCount}",
+                Modifier.weight(1f),
+                spoken = stringResource(R.string.achievements_count, w.completedSetCount, w.totalSetCount),
+            )
+            if (remaining > 0) {
+                StatDivider()
+                LiveStat(
+                    stringResource(WR.string.aur_wo_remaining),
+                    stringResource(R.string.routine_estimated, (remaining + 59) / 60),
+                    Modifier.weight(1f),
+                    sub = com.bestrong.mobile.ui.components.formatClock(now + remaining * 1000L, is24),
+                )
+            }
+            metrics?.heartRate?.let {
+                StatDivider()
+                LiveStat(stringResource(R.string.stat_watch_hr), "$it", Modifier.weight(0.8f))
             }
         }
-        // Tiempo aproximado para terminar (series pendientes + descansos) y a qué hora
-        val remaining = WorkoutEditor.estimatedRemainingSeconds(w, nowEpochMs = now, warmupRestSeconds = eta.warmupRestSeconds, restEndsAtEpochMs = eta.restEndsAtEpochMs)
-        if (remaining > 0) RemainingTimeLine(remaining, now)
+        // Barra de progreso del entreno: las series hechas en verde y la que toca en violeta, animada
+        if (w.totalSetCount > 0) WorkoutProgressBar(w)
+    }
+}
+
+/** Una cifra del resumen en vivo: etiqueta, valor grande y, si hay, una línea debajo (la hora de fin). */
+@Composable
+private fun LiveStat(label: String, value: String, modifier: Modifier = Modifier, spoken: String = value, sub: String? = null) {
+    Column(
+        modifier.padding(horizontal = 6.dp).clearAndSetSemantics { contentDescription = listOfNotNull("$label: $spoken", sub).joinToString(", ") },
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        androidx.compose.foundation.text.BasicText(
+            value,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontFeatureSettings = "tnum",
+            ),
+            maxLines = 1,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
+        )
+        sub?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+    }
+}
+
+@Composable
+private fun StatDivider() {
+    Box(Modifier.padding(horizontal = 4.dp).width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
+}
+
+/** Progreso del entreno: verde lo hecho, un tramo violeta para la serie que toca y el resto apagado. */
+@Composable
+private fun WorkoutProgressBar(w: Workout) {
+    val total = w.totalSetCount.toFloat()
+    val done by androidx.compose.animation.core.animateFloatAsState(w.completedSetCount / total, label = "progress")
+    val current = if (w.completedSetCount < w.totalSetCount) 1f / total else 0f
+    Row(
+        Modifier.fillMaxWidth().height(6.dp).clip(androidx.compose.foundation.shape.CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .clearAndSetSemantics { },
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        if (done > 0f) Box(Modifier.weight(done).fillMaxHeight().clip(androidx.compose.foundation.shape.CircleShape).background(enfoque.done))
+        if (current > 0f) Box(Modifier.weight(current).fillMaxHeight().clip(androidx.compose.foundation.shape.CircleShape).background(enfoque.action))
+        val rest = 1f - done - current
+        if (rest > 0.001f) Spacer(Modifier.weight(rest))
     }
 }
 
@@ -716,15 +759,23 @@ private fun ExerciseList(
             }
         }
         item {
-            Button(onClick = onAddExercises, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            Button(
+                onClick = onAddExercises,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 52.dp),
+            ) {
                 Icon(Icons.Default.Add, null)
-                Text(stringResource(R.string.add_exercises), Modifier.padding(start = 8.dp))
+                Text(stringResource(R.string.add_exercises), Modifier.padding(start = 8.dp), fontWeight = FontWeight.SemiBold)
             }
         }
         // Propuesta 15: reordenar deslizando, en una hoja con todos los ejercicios del mismo tamaño
         if (w.exercises.size > 1) {
             item {
-                androidx.compose.material3.OutlinedButton(onClick = onReorder, modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onReorder,
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp).heightIn(min = 52.dp),
+                ) {
                     Icon(Icons.Default.SwapVert, null)
                     Text(stringResource(R.string.propuesta15_title), Modifier.padding(start = 8.dp))
                 }
@@ -808,33 +859,54 @@ private fun ExerciseCard(
     val dragHint = stringResource(R.string.propuesta15_long_press_hint)
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
 
-    // Cada ejercicio en su bloque redondeado (las superseries, juntas y con su barra de color)
+    // Cada ejercicio en su bloque redondeado (las superseries, juntas y con su barra de color). Aurora: borde fino
+    // y, el que toca, borde violeta con «AHORA · 2 DE 5»
+    val aurora = com.bestrong.mobile.ui.theme.isAurora
+    val cardShape = MaterialTheme.shapes.large
+    val cardBorder = when {
+        !aurora -> null
+        current -> enfoque.action.copy(alpha = CURRENT_BORDER_ALPHA)
+        else -> MaterialTheme.colorScheme.outlineVariant
+    }
     Row(
         Modifier.fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = if (nextInSuperset) 0.dp else 6.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = if (nextInSuperset) 0.dp else 6.dp)
             .height(IntrinsicSize.Min)
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .clip(cardShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .then(if (cardBorder != null) Modifier.border(1.dp, cardBorder, cardShape) else Modifier),
     ) {
         // Barra lateral de color para las superseries
         Box(Modifier.width(4.dp).fillMaxHeight().background(supersetColor ?: Color.Transparent))
-        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+        Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
             // Rediseño Bento: el ejercicio en curso enseña su imagen en grande para ver la técnica de un vistazo
-            if (current) {
+            // (Aurora: una miniatura en su recuadro, como los demás)
+            if (current && !aurora) {
                 com.bestrong.mobile.ui.components.ExerciseImage(
                     we.exercise,
                     Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp).fillMaxWidth().height(EXERCISE_BANNER_HEIGHT).clip(MaterialTheme.shapes.large),
                 )
             }
             Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (!current) com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 54.dp, Modifier.padding(end = 12.dp))
+                if (!current || aurora) com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 56.dp, Modifier.padding(end = 12.dp))
                 Column(Modifier.weight(1f)) {
                     // El color solo en la barra lateral: el ámbar o el turquesa como texto no se leen sobre fondo claro
-                    supersetLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold) }
+                    val kicker = listOfNotNull(
+                        stringResource(WR.string.aur_wo_current_kicker, index + 1, count).takeIf { current && aurora },
+                        supersetLabel,
+                    ).joinToString(" · ")
+                    if (kicker.isNotEmpty()) {
+                        Text(
+                            if (aurora) kicker.kickerCase() else kicker,
+                            style = if (aurora) KickerStyle else MaterialTheme.typography.labelSmall,
+                            color = if (aurora) woKickerColor() else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                     Text(
                         we.exercise.displayName(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        style = if (aurora) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                        fontWeight = if (aurora) FontWeight.Bold else FontWeight.ExtraBold,
                         modifier = Modifier
                             .semantics { heading(); stateDescription = dragHint }
                             .pointerInput(count) {
@@ -993,12 +1065,17 @@ private fun ExerciseCard(
             val doneToday = vm.workout.collectAsStateWithLifecycle().value?.exercises.orEmpty().filter { it.exercise.id == we.exercise.id }.flatMap { it.completedSets }
             val bestNow = bestBefore?.let { b -> maxOf(b.first, doneToday.filter { it.countsForRecords }.maxOfOrNull { it.estimatedOneRepMax } ?: 0.0) }
             val firstPendingId = we.sets.firstOrNull { !it.completed && it.countsForRecords }?.id
+            // La serie que toca en el ejercicio en curso (Aurora la marca con borde violeta)
+            val nextPendingId = we.sets.firstOrNull { !it.completed }?.id
             val pausedAt = vm.workout.collectAsStateWithLifecycle().value?.pausedAtEpochMs
             we.sets.forEachIndexed { i, set ->
                 val displayIndex = if (set.type == SetType.NORMAL) normalIndex++ else -1
                 key(set.id) {
                     // En pausa, el cronómetro del cardio se queda parado donde se paró
-                    androidx.compose.runtime.CompositionLocalProvider(LocalPausedAt provides pausedAt) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        LocalPausedAt provides pausedAt,
+                        LocalSetHighlighted provides (current && set.id == nextPendingId),
+                    ) {
                         SetRow(
                             index = displayIndex,
                             set = set,
@@ -1033,10 +1110,7 @@ private fun ExerciseCard(
                     if (set.id == firstPendingId && bestNow != null) RecordHint(set, bestNow, weightFactor)
                 }
             }
-            OutlinedButton(
-                onClick = { vm.addSet(we.id) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-            ) { Text(stringResource(R.string.add_set)) }
+            AddSetButton(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) { vm.addSet(we.id) }
         }
     }
 
@@ -1304,28 +1378,48 @@ private fun PendingExercises(w: Workout, onJump: (Int) -> Unit) {
 
 private const val MAX_PENDING_SHOWN = 5
 
-/** Ejercicio terminado, plegado en una línea: imagen, nombre, series hechas y la mejor; tocar lo despliega. */
+/** Ejercicio terminado, plegado en una línea (en verde): ✓, nombre, la mejor serie y cuántas; tocar lo despliega. */
 @Composable
 private fun DoneExerciseRow(we: WorkoutExercise, onOpen: () -> Unit) {
     val unit = LocalWeightUnit.current
     val best = we.completedSets.maxByOrNull { it.estimatedOneRepMax }
+    val aurora = com.bestrong.mobile.ui.theme.isAurora
+    val shape = MaterialTheme.shapes.large
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clip(shape)
+            .background(if (aurora) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+            .then(if (aurora) Modifier.border(1.dp, enfoque.done.copy(alpha = DONE_BORDER_ALPHA), shape) else Modifier)
             .clickable(onClickLabel = stringResource(R.string.exercise_show_sets), onClick = onOpen)
-            .padding(10.dp),
+            .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 40.dp, enlargeOnTap = false)
+        if (aurora) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(enfoque.done), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.onTertiary)
+            }
+        } else {
+            com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, 40.dp, enlargeOnTap = false)
+        }
         Column(Modifier.weight(1f)) {
             Text(we.exercise.displayName(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            best?.let { Text(describeSet(it, we.exercise, unit, com.bestrong.mobile.ui.components.pairFactor(we.exercise)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+            best?.let {
+                Text(
+                    describeSet(it, we.exercise, unit, com.bestrong.mobile.ui.components.pairFactor(we.exercise)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (aurora) enfoque.done else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
         }
         com.bestrong.mobile.ui.components.MetaPill("✓ ${we.sets.size}/${we.sets.size}", Modifier.spokenAs(stringResource(R.string.achievements_count, we.sets.size, we.sets.size)))
+        if (aurora) Icon(Icons.Default.KeyboardArrowDown, null, tint = enfoque.done)
     }
 }
+
+/** Opacidad del borde verde de un ejercicio terminado (Aurora). */
+private const val DONE_BORDER_ALPHA = 0.35f
 
 /** 2 con «suma de las dos mancuernas» en un ejercicio con mancuernas (como en las filas); si no, 1. */
 private fun pairFactor(exercise: com.bestrong.core.model.Exercise?, dumbbellTotal: Boolean): Int =
@@ -1333,6 +1427,24 @@ private fun pairFactor(exercise: com.bestrong.core.model.Exercise?, dumbbellTota
 
 /** Alto de la imagen grande del ejercicio en curso. */
 private val EXERCISE_BANNER_HEIGHT = 168.dp
+
+/** Opacidad del borde violeta del ejercicio en curso (Aurora). */
+private const val CURRENT_BORDER_ALPHA = 0.7f
+
+/** «+ Añadir serie»: recuadro discontinuo a todo el ancho, bajo las series. */
+@Composable
+private fun AddSetButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape)
+            .dashedBorder(MaterialTheme.colorScheme.outline, 16.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(stringResource(R.string.add_set), color = woKickerColor(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+    }
+}
 
 /** Series que se apuntan con un toque desde la barra de abajo (las de tiempo llevan su cronómetro). */
 private val ONE_TAP_TRACKING = setOf(TrackingType.WEIGHT_REPS, TrackingType.REPS_ONLY)
@@ -1350,7 +1462,8 @@ private fun NextSetBar(label: String, onDone: () -> Unit) {
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp)
-            .heightIn(min = 60.dp)
+            .heightIn(min = 64.dp)
+            .shadow(NEXT_BAR_GLOW, RoundedCornerShape(22.dp), ambientColor = enfoque.action, spotColor = enfoque.action)
             .clip(RoundedCornerShape(22.dp))
             .background(enfoque.action)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = done) {
@@ -1366,6 +1479,9 @@ private fun NextSetBar(label: String, onDone: () -> Unit) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = enfoque.onAction, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+/** Resplandor violeta bajo la barra «Hecha». */
+private val NEXT_BAR_GLOW = 16.dp
 
 /** Series hechas tras las que el consejo de deslizar se da por aprendido. */
 private const val SWIPE_TIP_SETS = 3

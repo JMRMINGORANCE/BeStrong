@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora: lo que faltaba de los diseños (miembro desde, buscador de Ajustes). -->
+<resources>
+    <string name="aur_extra_member_since">Membro desde %1$s</string>
+    <string name="aur_extra_settings_search">Buscar axuste</string>
+    <string name="aur_extra_settings_search_empty">Ningún axuste coincide</string>
+</resources>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -42,10 +44,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -65,19 +70,22 @@ import com.bestrong.core.model.WorkoutSet
 import com.bestrong.core.session.WorkoutEditor
 import com.bestrong.core.stats.OneRepMax
 import com.bestrong.core.util.formatDuration
+import com.bestrong.mobile.feature.workout.R as WR
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.LocalWeightUnit
 import com.bestrong.mobile.ui.components.displayName
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
 import com.bestrong.mobile.ui.theme.enfoque
+import com.bestrong.mobile.ui.theme.isAurora
 import com.bestrong.mobile.ui.theme.kickerCase
 import com.bestrong.mobile.ui.theme.statusColors
 
 /**
- * Modo gimnasio («Enfoque»): una sola serie a pantalla completa, con el peso y las reps enormes, − y + a los lados y
- * el botón «Hecha» abajo, al alcance del pulgar. Deslizar a los lados cambia de serie; «Todas las series» abre la
- * lista completa.
+ * Modo gimnasio («Enfoque», rediseño Aurora): una sola serie a pantalla completa. Arriba «EJERCICIO 2 DE 5 · SERIE 3
+ * DE 4», el ejercicio y sus pistas (la vez anterior, el récord, tempo, nota fija); en el centro una tarjeta con el peso
+ * y las reps enormes, − y + a los lados; debajo las series del ejercicio y abajo el botón «Hecha», al alcance del
+ * pulgar. Deslizar a los lados cambia de serie; «Todas las series» abre la lista completa.
  */
 @Composable
 internal fun FocusSetView(
@@ -96,105 +104,141 @@ internal fun FocusSetView(
     } ?: WorkoutEditor.upcomingSet(w)
 
     if (target == null) {
-        Column(modifier) {
-            GymTopBar(w, inputs.heartRate)
-            AllDone(onFinish, onShowList, Modifier.weight(1f))
-        }
+        AllDone(onFinish, onShowList, modifier)
         return
     }
     val (exIndex, set) = target
     val we = w.exercises[exIndex]
     val flatIndex = flat.indexOfFirst { it.second == set.id }
+    val factor = pairFactor(we.exercise, inputs.dumbbellTotal)
 
     Column(modifier) {
-        GymTopBar(w, inputs.heartRate, currentSetId = set.id)
         Column(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .pointerInput(flatIndex, flat.size) {
-                    var total = 0f
-                    detectHorizontalDragGestures(
-                        onDragEnd = {
-                            val step = when {
-                                total < -SWIPE_PX -> 1
-                                total > SWIPE_PX -> -1
-                                else -> 0
-                            }
-                            flat.getOrNull(flatIndex + step)?.takeIf { step != 0 }?.let { picked = it.second }
-                            total = 0f
-                        },
-                        onDragCancel = { total = 0f },
-                    ) { _, dx -> total += dx }
-                }
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .swipeBetweenSets(flat, flatIndex) { picked = it }
+                .padding(horizontal = 20.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SetHeader(we, set, inputs.pinnedNote(we.exercise.id))
-            SetValues(we, set, vm, inputs)
-            SetChips(we.sets, set.id, we.exercise, pairFactor(we.exercise, inputs.dumbbellTotal)) { picked = it }
+            SetHeader(w, exIndex, set, inputs, vm)
+            SetValues(we, set, vm, factor)
+            SetChips(we.sets, set.id, we.exercise, factor) { picked = it }
         }
-        DoneFooter(we, set, vm, pairFactor(we.exercise, inputs.dumbbellTotal), onShowList) { picked = null }
+        DoneFooter(we, set, vm, factor, onShowList) { picked = null }
     }
 }
+
+/** Deslizar a los lados pasa a la serie anterior o siguiente del entreno. */
+private fun Modifier.swipeBetweenSets(flat: List<Pair<Int, String>>, index: Int, onPick: (String) -> Unit): Modifier =
+    pointerInput(index, flat.size) {
+        var total = 0f
+        detectHorizontalDragGestures(
+            onDragEnd = {
+                val step = when {
+                    total < -SWIPE_PX -> 1
+                    total > SWIPE_PX -> -1
+                    else -> 0
+                }
+                flat.getOrNull(index + step)?.takeIf { step != 0 }?.let { onPick(it.second) }
+                total = 0f
+            },
+            onDragCancel = { total = 0f },
+        ) { _, dx -> total += dx }
+    }
 
 /** Factor del peso: con «suma de las dos mancuernas» se enseña el par. */
 private fun pairFactor(exercise: Exercise, dumbbellTotal: Boolean): Int = if (dumbbellTotal && exercise.equipment == Equipment.DUMBBELL) 2 else 1
 
-/** «SERIE 3 DE 5», el ejercicio en grande y sus notas (descanso, tempo, nota fija) como chips. */
+/** «EJERCICIO 2 DE 5 · SERIE 3 DE 4», el ejercicio en grande (con su imagen) y sus pistas como píldoras. */
 @Composable
-private fun SetHeader(we: WorkoutExercise, set: WorkoutSet, pinnedNote: String?) {
+private fun SetHeader(w: Workout, exIndex: Int, set: WorkoutSet, inputs: GymInputs, vm: ActiveWorkoutViewModel) {
+    val we = w.exercises[exIndex]
     val setIndex = we.sets.indexOfFirst { it.id == set.id }
-    // Rediseño Bento: la imagen del ejercicio arriba, para ver la técnica también en el modo enfoque
-    com.bestrong.mobile.ui.components.ExerciseImage(
-        we.exercise,
-        Modifier.padding(top = 8.dp).fillMaxWidth().height(FOCUS_IMAGE_HEIGHT).clip(MaterialTheme.shapes.large),
-    )
-    Text(
-        stringResource(R.string.enf_wo_set_of, setIndex + 1, we.sets.size).kickerCase(),
-        style = KickerStyle,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp),
-    )
-    Text(
-        we.exercise.displayName(),
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.semantics { heading() },
-    )
-    val chips = listOfNotNull(
-        stringResource(R.string.rd_focus_rest, formatDuration(we.restSeconds.toLong())),
-        we.tempo?.takeIf { it.isNotBlank() }?.let { "Tempo $it" },
-        pinnedNote?.takeIf { it.isNotBlank() },
-    )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        chips.forEach { GymChip(it) }
+    val aurora = isAurora
+    // Los demás estilos llevan la imagen grande arriba; Aurora, una miniatura junto al nombre (más sitio a los números)
+    if (!aurora) {
+        com.bestrong.mobile.ui.components.ExerciseImage(
+            we.exercise,
+            Modifier.padding(top = 8.dp).fillMaxWidth().height(FOCUS_IMAGE_HEIGHT).clip(MaterialTheme.shapes.large),
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.rd_focus_position, exIndex + 1, w.exercises.size, setIndex + 1, we.sets.size).kickerCase(),
+                    style = KickerStyle,
+                    color = woKickerColor(),
+                )
+                Text(
+                    we.exercise.displayName(),
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
+            if (aurora) com.bestrong.mobile.ui.components.ExerciseThumb(we.exercise, THUMB_SIZE, Modifier.padding(start = 12.dp))
+        }
+        SetHints(we, set, inputs, vm)
     }
 }
 
+/** Píldoras bajo el nombre: la serie de la vez anterior (tocarla la copia), el récord a batir, tempo y nota fija. */
 @Composable
-internal fun GymChip(text: String, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(8.dp)
-    Text(
-        text,
-        fontFamily = FigureFont,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape).padding(horizontal = 8.dp, vertical = 5.dp),
+private fun SetHints(we: WorkoutExercise, set: WorkoutSet, inputs: GymInputs, vm: ActiveWorkoutViewModel) {
+    val factor = pairFactor(we.exercise, inputs.dumbbellTotal)
+    val counted = we.exercise.tracking == TrackingType.WEIGHT_REPS || we.exercise.tracking == TrackingType.REPS_ONLY
+    val prev = if (counted) WorkoutEditor.previousMatch(we.sets, we.sets.indexOfFirst { it.id == set.id }, inputs.previous(we.exercise.id)) else null
+    val best = inputs.bestOneRepMax(we.exercise.id)?.takeIf { we.exercise.tracking == TrackingType.WEIGHT_REPS }
+    val tempo = we.tempo?.takeIf { it.isNotBlank() }
+    val note = inputs.pinnedNote(we.exercise.id)?.takeIf { it.isNotBlank() }
+    if (listOf(prev, best, tempo, note).all { it == null }) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        prev?.let { p -> PreviousPill(p, set, we, factor) { vm.updateSet(we.id, set.id, weightKg = p.weightKg, reps = p.reps) } }
+        best?.let { RecordPill(set, it) }
+        tempo?.let { WoPill("Tempo $it") }
+        note?.let { WoPill(it, icon = Icons.Default.PushPin) }
+    }
+}
+
+/** «Anterior · 80 kg × 5 · ▲ +2,5»: tocarla copia esa serie en la de ahora. */
+@Composable
+private fun PreviousPill(prev: WorkoutSet, set: WorkoutSet, we: WorkoutExercise, factor: Int, onCopy: () -> Unit) {
+    val unit = LocalWeightUnit.current
+    val delta = (set.weightKg - prev.weightKg) * factor
+    val deltaText = when {
+        we.exercise.tracking != TrackingType.WEIGHT_REPS || kotlin.math.abs(delta) < 1e-6 -> ""
+        delta > 0 -> " · ▲ +" + unit.format(delta)
+        else -> " · ▼ −" + unit.format(-delta)
+    }
+    WoPill(
+        stringResource(R.string.rd_focus_previous) + " · " + describeSet(prev, we.exercise, unit, factor) + deltaText,
+        Modifier.clip(CircleShape).clickable(onClickLabel = stringResource(R.string.rd_focus_copy_previous), onClick = onCopy),
     )
 }
 
-/** Peso y reps enormes con − y +, la serie anterior y el chip de récord. */
+/** Ámbar: «¡Récord si haces N reps!» si con N reps se bate el 1RM estimado; relleno («★ récord») si ya se alcanza. */
 @Composable
-private fun SetValues(we: WorkoutExercise, set: WorkoutSet, vm: ActiveWorkoutViewModel, inputs: GymInputs) {
+private fun RecordPill(set: WorkoutSet, bestOneRepMax: Double) {
+    val reps = OneRepMax.repsToBeat(bestOneRepMax, set.weightKg) ?: return
+    val hit = set.reps >= reps
+    val record = enfoque.record
+    WoPill(
+        if (hit) stringResource(R.string.enf_wo_record_hit) else pluralStringResource(R.plurals.rd_pr_if_reps, reps, reps),
+        container = if (hit) record else record.copy(alpha = RECORD_TINT),
+        content = if (hit) enfoque.onRecord else record,
+        bold = true,
+    )
+}
+
+/** Peso y reps enormes con − y +, en una tarjeta. */
+@Composable
+private fun SetValues(we: WorkoutExercise, set: WorkoutSet, vm: ActiveWorkoutViewModel, factor: Int) {
     val unit = LocalWeightUnit.current
-    val factor = pairFactor(we.exercise, inputs.dumbbellTotal)
     // Tocar el número abre el teclado numérico para escribirlo de golpe (los ± siguen para ajustes pequeños)
     var typing by remember(set.id) { mutableStateOf<TypedField?>(null) }
     typing?.let { field ->
@@ -215,15 +259,12 @@ private fun SetValues(we: WorkoutExercise, set: WorkoutSet, vm: ActiveWorkoutVie
         )
     }
     when (we.exercise.tracking) {
-        TrackingType.WEIGHT_REPS, TrackingType.REPS_ONLY -> {
+        TrackingType.WEIGHT_REPS, TrackingType.REPS_ONLY -> WoCard(padding = 8.dp, spacing = 0.dp) {
             if (we.exercise.tracking == TrackingType.WEIGHT_REPS) {
                 BigValue(unit.format(set.weightKg * factor), unit.label, { vm.stepWeight(we.id, set.id, -1) }, { vm.stepWeight(we.id, set.id, 1) }) { typing = TypedField.WEIGHT }
                 GymDivider()
             }
             BigValue("${set.reps}", stringResource(R.string.rd_reps), { vm.stepReps(we.id, set.id, -1) }, { vm.stepReps(we.id, set.id, 1) }) { typing = TypedField.REPS }
-            val setIndex = we.sets.indexOfFirst { it.id == set.id }
-            val prev = WorkoutEditor.previousMatch(we.sets, setIndex, inputs.previous(we.exercise.id))
-            PreviousLine(prev, set, we, factor, inputs.bestOneRepMax(we.exercise.id)) { p -> vm.updateSet(we.id, set.id, weightKg = p.weightKg, reps = p.reps) }
         }
         else -> Text(stringResource(R.string.rd_focus_use_list), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp))
     }
@@ -231,13 +272,13 @@ private fun SetValues(we: WorkoutExercise, set: WorkoutSet, vm: ActiveWorkoutVie
 
 @Composable
 private fun GymDivider() {
-    Box(Modifier.fillMaxWidth().heightIn(min = 1.dp, max = 1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+    Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().heightIn(min = 1.dp, max = 1.dp).background(MaterialTheme.colorScheme.outlineVariant))
 }
 
-/** Número enorme en el centro con − y + circulares a los lados. */
+/** Número enorme en el centro con − y + a los lados. */
 @Composable
 private fun BigValue(value: String, label: String, onMinus: () -> Unit, onPlus: () -> Unit, onType: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         StepButton(Icons.Default.Remove, stringResource(R.string.rd_focus_less, label), onMinus)
         val typeLabel = stringResource(R.string.focus_type_value, label)
         Column(
@@ -247,16 +288,16 @@ private fun BigValue(value: String, label: String, onMinus: () -> Unit, onPlus: 
             BasicText(
                 value,
                 style = MaterialTheme.typography.displayLarge.copy(
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = LocalContentColor.current,
                     textAlign = TextAlign.Center,
                     fontFeatureSettings = "tnum",
                 ),
                 maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 36.sp, maxFontSize = 76.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 36.sp, maxFontSize = 72.sp),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = "$value $label" },
             )
-            Text(label, fontFamily = FigureFont, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         StepButton(Icons.Default.Add, stringResource(R.string.rd_focus_more, label), onPlus)
     }
@@ -264,140 +305,159 @@ private fun BigValue(value: String, label: String, onMinus: () -> Unit, onPlus: 
 
 @Composable
 private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
+    val shape = if (isAurora) RoundedCornerShape(20.dp) else CircleShape
     Box(
-        Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        Modifier.size(56.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(role = Role.Button, onClickLabel = description, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { Icon(icon, null, Modifier.size(26.dp)) }
 }
 
-/** «Anterior 80 × 5 · ▲ +2,5» (tocarla la copia) y, a la derecha, «récord con 6» o «★ récord». */
-@Composable
-private fun PreviousLine(prev: WorkoutSet?, set: WorkoutSet, we: WorkoutExercise, factor: Int, bestOneRepMax: Double?, onCopy: (WorkoutSet) -> Unit) {
-    val unit = LocalWeightUnit.current
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        val text = prev?.let { p ->
-            val delta = (set.weightKg - p.weightKg) * factor
-            val deltaText = when {
-                we.exercise.tracking != TrackingType.WEIGHT_REPS || kotlin.math.abs(delta) < 1e-6 -> ""
-                delta > 0 -> " · ▲ +" + unit.format(delta)
-                else -> " · ▼ −" + unit.format(-delta)
-            }
-            stringResource(R.string.rd_focus_previous) + " " + describeSet(p, we.exercise, unit, factor) + deltaText
-        }.orEmpty()
-        Text(
-            text,
-            fontFamily = FigureFont,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            modifier = Modifier.weight(1f).then(
-                if (prev != null) Modifier.clickable(onClickLabel = stringResource(R.string.rd_focus_copy_previous)) { onCopy(prev) } else Modifier,
-            ),
-        )
-        if (we.exercise.tracking == TrackingType.WEIGHT_REPS && bestOneRepMax != null) RecordChip(set, bestOneRepMax)
-    }
-}
-
-/** Ámbar: «récord con N» si con N reps se bate el 1RM estimado; relleno («★ récord») si ya se alcanza. */
-@Composable
-private fun RecordChip(set: WorkoutSet, bestOneRepMax: Double) {
-    val reps = OneRepMax.repsToBeat(bestOneRepMax, set.weightKg) ?: return
-    val hit = set.reps >= reps
-    val record = enfoque.record
-    Text(
-        if (hit) stringResource(R.string.enf_wo_record_hit) else "★ " + stringResource(R.string.enf_wo_record_with, reps),
-        fontFamily = FigureFont,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = if (hit) enfoque.onRecord else record,
-        modifier = Modifier.clip(CircleShape)
-            .then(if (hit) Modifier.background(record) else Modifier.border(1.dp, record.copy(alpha = 0.5f), CircleShape))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-    )
-}
-
-/** El botón enorme «Hecha» y, debajo, el acceso a todas las series. */
+/** El botón enorme «Hecha» y, debajo, el descanso que viene y el acceso a todas las series. */
 @Composable
 private fun DoneFooter(we: WorkoutExercise, set: WorkoutSet, vm: ActiveWorkoutViewModel, factor: Int, onShowList: () -> Unit, onDone: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val doneLabel = stringResource(if (set.completed) R.string.enf_wo_undo else R.string.enf_wo_done)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val bg = if (set.completed) MaterialTheme.colorScheme.surfaceContainerHighest else enfoque.action
         val fg = if (set.completed) MaterialTheme.colorScheme.onSurface else enfoque.onAction
+        val shape = RoundedCornerShape(22.dp)
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 84.dp).clip(RoundedCornerShape(22.dp)).background(bg)
+            Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                .then(if (!set.completed && isAurora) Modifier.shadow(DONE_GLOW, shape, ambientColor = bg, spotColor = bg) else Modifier)
+                .clip(shape).background(bg)
                 .clickable(role = Role.Button, onClickLabel = doneLabel) {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     val wasDone = set.completed
                     vm.toggleSet(we.id, set.id)
                     // Hecha: se pasa sola a la siguiente que toca
                     if (!wasDone) onDone()
-                },
-            horizontalArrangement = Arrangement.Center,
+                }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (!set.completed) Icon(Icons.Default.Check, null, tint = fg, modifier = Modifier.size(30.dp))
-            Column(Modifier.padding(start = 10.dp)) {
-                Text(doneLabel, color = fg, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                // Lo que se va a apuntar, para confirmarlo de un vistazo antes del toque
-                if (!set.completed && we.exercise.tracking == TrackingType.WEIGHT_REPS) {
-                    Text("${LocalWeightUnit.current.format(set.weightKg * factor, withUnit = true)} × ${set.reps}", color = fg, style = MaterialTheme.typography.labelLarge, fontFamily = FigureFont)
-                }
+            if (!set.completed) Icon(Icons.Default.Check, null, tint = fg, modifier = Modifier.size(26.dp))
+            Text(doneLabel, color = fg, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            // Lo que se va a apuntar, para confirmarlo de un vistazo antes del toque
+            if (!set.completed && we.exercise.tracking == TrackingType.WEIGHT_REPS) {
+                Text(
+                    "· ${LocalWeightUnit.current.format(set.weightKg * factor, withUnit = true)} × ${set.reps}",
+                    color = fg.copy(alpha = 0.85f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = FigureFont,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
-        TextButton(onClick = onShowList) {
-            Text("↔ " + stringResource(R.string.enf_wo_all_sets).kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (we.restSeconds > 0) stringResource(WR.string.aur_wo_rest_after, formatDuration(we.restSeconds.toLong())) else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f).padding(start = 4.dp),
+            )
+            TextButton(onClick = onShowList) {
+                Text("↔ " + stringResource(R.string.enf_wo_all_sets).kickerCase(), style = KickerStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
 
-/** Las series del ejercicio: hechas en verde, la elegida con borde; tocar una la abre. */
+/** Las series del ejercicio: hechas en verde, la elegida con borde violeta («Ahora»); tocar una la abre. */
 @Composable
 private fun SetChips(sets: List<WorkoutSet>, selectedId: String, exercise: Exercise, factor: Int, onPick: (String) -> Unit) {
     val unit = LocalWeightUnit.current
-    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Hasta cinco series caben a lo ancho en columnas iguales; con más, se desliza
+    val fits = sets.size <= MAX_EVEN_CHIPS
+    Row(
+        Modifier.fillMaxWidth().then(if (fits) Modifier else Modifier.horizontalScroll(rememberScrollState())),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         sets.forEachIndexed { i, s ->
             val text = when (exercise.tracking) {
                 TrackingType.WEIGHT_REPS -> "${unit.format(s.weightKg * factor)}×${s.reps}"
                 TrackingType.REPS_ONLY -> "${s.reps}"
                 else -> "${i + 1}"
             }
-            val selected = s.id == selectedId
-            Box(
-                Modifier.clip(MaterialTheme.shapes.medium)
-                    .background(if (s.completed) enfoque.done.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainer)
-                    .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.medium) else Modifier)
-                    .clickable(role = Role.Tab, onClickLabel = stringResource(R.string.rd_focus_open_set, i + 1)) { onPick(s.id) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-            ) {
-                Text(
-                    (if (s.completed) "✓ " else "") + text,
-                    fontFamily = FigureFont,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (s.completed) enfoque.done else MaterialTheme.colorScheme.onSurface,
-                )
-            }
+            SetChip(i + 1, text, s.completed, s.id == selectedId, if (fits) Modifier.weight(1f) else Modifier.width(CHIP_WIDTH)) { onPick(s.id) }
         }
     }
 }
 
 @Composable
+private fun SetChip(number: Int, value: String, done: Boolean, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    val bg = when {
+        done -> MaterialTheme.colorScheme.tertiaryContainer
+        selected -> Color.Transparent
+        else -> MaterialTheme.colorScheme.surfaceContainer
+    }
+    val numberColor = when {
+        done -> enfoque.done
+        selected -> woKickerColor()
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(
+        modifier.clip(shape).background(bg)
+            .then(if (selected) Modifier.border(1.5.dp, enfoque.action, shape) else Modifier)
+            .clickable(role = Role.Tab, onClickLabel = stringResource(R.string.rd_focus_open_set, number), onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text((if (done) "✓ " else "") + number, style = MaterialTheme.typography.labelSmall, color = numberColor, fontFamily = FigureFont)
+        Text(
+            if (selected && !done) stringResource(WR.string.aur_wo_now) else value,
+            fontFamily = FigureFont,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = when {
+                done -> enfoque.done
+                selected -> MaterialTheme.colorScheme.onSurface
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Todo hecho: un gran ✓ verde, «Terminar» en violeta y el acceso a la lista. */
+@Composable
 private fun AllDone(onFinish: () -> Unit, onShowList: () -> Unit, modifier: Modifier) {
     Column(
-        modifier.fillMaxWidth().padding(24.dp),
+        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        Text("✓", style = MaterialTheme.typography.displayLarge, color = statusColors.good)
-        Text(stringResource(R.string.rd_focus_all_done), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Box(
+            Modifier.size(ALL_DONE_BADGE).clip(CircleShape).background(MaterialTheme.colorScheme.tertiaryContainer),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Default.Check, null, Modifier.size(48.dp), tint = statusColors.good) }
+        Text(stringResource(R.string.rd_focus_all_done), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(stringResource(R.string.rd_focus_all_done_body), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        Button(onClick = onFinish, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.workout_finish), fontWeight = FontWeight.Bold) }
-        OutlinedButton(onClick = onShowList, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.enf_wo_all_sets)) }
+        Button(
+            onClick = onFinish,
+            shape = RoundedCornerShape(22.dp),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = enfoque.action, contentColor = enfoque.onAction),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        ) { Text(stringResource(R.string.workout_finish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+        OutlinedButton(onClick = onShowList, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(stringResource(R.string.enf_wo_all_sets))
+        }
     }
 }
+
+/** Hasta cuántas series se reparten a lo ancho; con más, chips de ancho fijo que se deslizan. */
+private const val MAX_EVEN_CHIPS = 5
+private val CHIP_WIDTH = 76.dp
+private val THUMB_SIZE = 60.dp
+private val ALL_DONE_BADGE = 96.dp
+private val DONE_GLOW = 18.dp
+private const val RECORD_TINT = 0.16f
 
 /** Lo que hay que arrastrar para pasar de serie. */
 private const val SWIPE_PX = 120f

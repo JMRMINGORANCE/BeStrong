@@ -1,6 +1,7 @@
 package com.bestrong.mobile.ui.profile
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,31 +10,32 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -74,18 +77,22 @@ fun ProposalsDialog(
         com.bestrong.mobile.ui.theme.ScreenBackdrop {
             Scaffold(
                 topBar = {
-                    TopAppBar(
-                        title = { Text(stringResource(R.string.proposals_title)) },
-                        navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(R.string.action_close)) } },
+                    com.bestrong.mobile.ui.components.BackHeader(
+                        stringResource(R.string.proposals_title),
+                        onDismiss,
+                        Modifier.statusBarsPadding().padding(horizontal = 20.dp),
+                        backIcon = Icons.Default.Close,
+                        backLabel = stringResource(R.string.action_close),
                     )
                 },
             ) { padding ->
                 Column(Modifier.padding(padding).fillMaxSize()) {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                        listOf(R.string.proposals_tab_new, R.string.proposals_tab_mine).forEachIndexed { i, label ->
-                            SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(stringResource(label)) }
-                        }
-                    }
+                    com.bestrong.mobile.ui.components.EnfoqueSegments(
+                        listOf(stringResource(R.string.proposals_tab_new), stringResource(R.string.proposals_tab_mine)),
+                        tab,
+                        { tab = it },
+                        Modifier.padding(horizontal = 20.dp),
+                    )
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                         val content = Modifier.widthIn(max = 720.dp).fillMaxWidth()
                         if (tab == 0) NewProposal(content, initialCategory, initialTitle, onSent = { tab = 1 }) else MyProposals(content)
@@ -107,16 +114,28 @@ private fun NewProposal(modifier: Modifier, initialCategory: ProposalCategory?, 
     var how by rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.proposals_intro))
+    Column(modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(44.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Lightbulb, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
+            }
+            Text(stringResource(R.string.proposals_intro), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        }
         // De qué trata, con un toque (opcional): ayuda a entenderla y cambia el ejemplo del título
-        Text(stringResource(R.string.ideas_cat_label), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Kicker(stringResource(R.string.ideas_cat_label))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             ProposalCategory.entries.forEach { c ->
+                val on = category == c
                 FilterChip(
-                    selected = category == c,
-                    onClick = { category = if (category == c) null else c },
+                    selected = on,
+                    onClick = { category = if (on) null else c },
                     label = { Text(stringResource(c.label)) },
+                    leadingIcon = if (on) {
+                        { Icon(Icons.Default.Check, null, Modifier.size(18.dp)) }
+                    } else {
+                        null
+                    },
+                    shape = CircleShape,
                 )
             }
         }
@@ -124,6 +143,7 @@ private fun NewProposal(modifier: Modifier, initialCategory: ProposalCategory?, 
             title,
             { title = it.take(80) },
             Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
             label = { Text(stringResource(R.string.proposals_field_title)) },
             placeholder = { Text(stringResource(exampleTitle(category))) },
             singleLine = true,
@@ -132,13 +152,17 @@ private fun NewProposal(modifier: Modifier, initialCategory: ProposalCategory?, 
             what,
             { what = it.take(3000) },
             Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
             label = { Text(stringResource(R.string.proposals_field_what)) },
             placeholder = { Text(stringResource(R.string.ideas_example_what)) },
             minLines = 4,
         )
-        OutlinedTextField(how, { how = it.take(3000) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.proposals_field_how)) }, minLines = 3)
+        OutlinedTextField(how, { how = it.take(3000) }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text(stringResource(R.string.proposals_field_how)) }, minLines = 3)
         Text(stringResource(R.string.ideas_no_account), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-        Text(stringResource(R.string.proposals_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Default.Shield, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.proposals_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         error?.let { Text(errorText(it), color = MaterialTheme.colorScheme.error) }
         Button(
             onClick = {
@@ -162,8 +186,12 @@ private fun NewProposal(modifier: Modifier, initialCategory: ProposalCategory?, 
                 }
             },
             enabled = !sending && title.trim().length >= 4 && what.trim().length >= 10,
-            modifier = Modifier.align(Alignment.End),
-        ) { Text(stringResource(R.string.proposals_send)) }
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            shape = MaterialTheme.shapes.large,
+        ) {
+            Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(18.dp))
+            Text(stringResource(R.string.proposals_send), Modifier.padding(start = 8.dp), fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
@@ -188,7 +216,7 @@ private fun MyProposals(modifier: Modifier) {
             TextButton(onClick = { reload++ }) { Text(stringResource(R.string.proposals_retry)) }
         }
         list.isEmpty() -> Text(stringResource(R.string.proposals_empty), Modifier.padding(32.dp))
-        else -> LazyColumn(modifier, contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        else -> LazyColumn(modifier, contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(list, key = { it.number }) { ProposalCard(it, onReplied = { reload++ }) }
         }
     }
@@ -201,11 +229,11 @@ private fun ProposalCard(proposal: Proposal, onReplied: () -> Unit) {
     var reply by rememberSaveable(proposal.number) { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AuroraCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(proposal.title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                AssistChip(onClick = {}, label = { Text(statusText(proposal.status)) })
+                Text(proposal.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                StatusPill(proposal.status)
             }
             proposal.messages.forEach { m ->
                 Text(
@@ -239,6 +267,25 @@ private fun ProposalCard(proposal: Proposal, onReplied: () -> Unit) {
             }
         }
     }
+}
+
+/** Estado de una propuesta en una píldora: verde si ya está en la app, violeta si va adelante, gris si no. */
+@Composable
+private fun StatusPill(status: String) {
+    val scheme = MaterialTheme.colorScheme
+    val (bg, fg) = when (status) {
+        "implementada" -> scheme.tertiaryContainer to com.bestrong.mobile.ui.theme.enfoque.done
+        "aceptada", "en-desarrollo", "necesita-info" -> scheme.primaryContainer to scheme.onPrimaryContainer
+        else -> scheme.surfaceContainerHigh to scheme.onSurfaceVariant
+    }
+    Text(
+        statusText(status),
+        Modifier.clip(CircleShape).background(bg).padding(horizontal = 10.dp, vertical = 4.dp),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = fg,
+        maxLines = 1,
+    )
 }
 
 @StringRes

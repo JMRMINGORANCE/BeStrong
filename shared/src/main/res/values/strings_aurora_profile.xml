@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora: Tú, Ajustes, Medidas, Comida e Ideas. -->
+<resources>
+    <string name="aur_profile_general">General</string>
+    <string name="aur_profile_open_settings">Abrir ajustes</string>
+    <string name="aur_profile_workouts">Entrenos</string>
+    <string name="aur_profile_streak">Racha</string>
+    <string name="aur_profile_weeks_unit">sem</string>
+    <string name="aur_profile_your_body">Tu cuerpo</string>
+    <string name="aur_profile_stable">estable</string>
+    <string name="aur_profile_history">Historial de medidas</string>
+    <string name="aur_profile_range_1m">1M</string>
+    <string name="aur_profile_range_3m">3M</string>
+    <string name="aur_profile_range_1y">1A</string>
+    <string name="aur_profile_range_all">Todo</string>
+    <string name="aur_profile_change_since">%1$s desde el %2$s</string>
+    <string name="aur_profile_goal">Meta %1$s</string>
+    <string name="aur_profile_eaten">Comido</string>
+    <string name="aur_profile_target">Objetivo</string>
+    <string name="aur_profile_of_kcal">de %1$s kcal</string>
+    <string name="aur_profile_kcal_left">Quedan %1$s kcal</string>
+    <string name="aur_profile_add">Añadir</string>
+</resources>

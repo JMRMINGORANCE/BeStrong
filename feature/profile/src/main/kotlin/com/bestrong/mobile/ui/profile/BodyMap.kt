@@ -89,9 +89,9 @@ private const val FIG_H = 250f
 private const val GAP = 24f
 
 /**
- * Silueta frontal y trasera coloreada por las series de la semana (propuesta 3): bajo / óptimo / alto con los
- * colores de estado (también daltónicos). Tocar un músculo enseña su detalle debajo; la lista de abajo sigue
- * siendo la versión accesible.
+ * Silueta frontal y trasera coloreada por las series de la semana (propuesta 3): más intenso cuanto más cerca
+ * del mínimo semanal (la escala de [intensityColors]). Tocar un músculo enseña su detalle debajo, con su estado
+ * bajo / óptimo / alto; la lista «Por músculo» sigue siendo la versión accesible.
  */
 @Composable
 internal fun BodyMuscleMap(weekly: Map<MuscleGroup, Double>, target: Int) {
@@ -103,7 +103,9 @@ internal fun BodyMuscleMap(weekly: Map<MuscleGroup, Double>, target: Int) {
     }
     var selected by rememberSaveable { mutableStateOf<MuscleGroup?>(null) }
     val current = selected ?: default
-    val colors = MAP_MUSCLES_BODY.associateWith { statusOf(it).color() }
+    // Escala de intensidad del color de acción según las series frente a tu mínimo (la leyenda la repite)
+    val levels = intensityColors()
+    val colors = MAP_MUSCLES_BODY.associateWith { levels[muscleIntensity(weekly[it] ?: 0.0, target)] }
     val neutral = MaterialTheme.colorScheme.surfaceContainerHighest
     val outline = MaterialTheme.colorScheme.onSurface
     val description = stringResource(R.string.rd_body_map_desc)
@@ -209,3 +211,26 @@ private fun MuscleDetail(m: MuscleGroup, sets: Double, target: Int) {
 
 private val MAP_MUSCLES_BODY = (FRONT + BACK).map { it.muscle }.distinct()
 private const val BAR_MAX = 25.0
+
+/** Escalones de la escala del mapa: 0 = sin series; 4 = mínimo semanal cumplido. */
+internal const val INTENSITY_LEVELS = 5
+
+/** El escalón (0–4) de [sets] frente a [target]: sin series, menos de un tercio, de dos tercios, casi y cumplido. */
+internal fun muscleIntensity(sets: Double, target: Int): Int {
+    if (sets <= 0.0) return 0
+    val fraction = sets / target.coerceAtLeast(1)
+    return when {
+        fraction >= 1.0 -> 4
+        fraction >= 2.0 / 3 -> 3
+        fraction >= 1.0 / 3 -> 2
+        else -> 1
+    }
+}
+
+/** Los colores de cada escalón: el neutro de las teselas y el color de acción cada vez más intenso. */
+@Composable
+internal fun intensityColors(): List<Color> {
+    val action = com.bestrong.mobile.ui.theme.enfoque.action
+    val neutral = MaterialTheme.colorScheme.surfaceContainerHighest
+    return listOf(neutral, action.copy(alpha = 0.32f), action.copy(alpha = 0.55f), action.copy(alpha = 0.78f), action)
+}

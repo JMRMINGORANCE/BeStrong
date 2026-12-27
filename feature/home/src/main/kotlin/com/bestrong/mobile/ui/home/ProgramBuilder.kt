@@ -2,6 +2,8 @@ package com.bestrong.mobile.ui.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,14 +21,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.Check
@@ -40,12 +46,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -62,9 +66,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bestrong.core.library.TrainingProgram
 import com.bestrong.core.model.Routine
@@ -82,6 +89,9 @@ import com.bestrong.mobile.ui.components.Panel
 import com.bestrong.mobile.ui.components.SectionHeader
 import com.bestrong.mobile.ui.components.brandGradient
 import com.bestrong.mobile.ui.components.displayName
+import com.bestrong.mobile.ui.theme.FigureFont
+import com.bestrong.mobile.ui.theme.KickerStyle
+import com.bestrong.mobile.ui.theme.kickerCase
 
 /** Cada objetivo con su icono, nombre y explicación corta. */
 private data class GoalOption(val goal: Goal, val icon: ImageVector, val title: Int, val body: Int)
@@ -137,19 +147,15 @@ fun ProgramBuilderScreen(
     val lang = com.bestrong.mobile.ui.components.appLanguage()
     BackHandler(onBack = onDismiss)
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {},
-                navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
-            )
-        },
+        topBar = { BuilderTopBar(onDismiss) },
         bottomBar = {
             Button(
                 onClick = { vm.addGenerated(program, goal); onDismiss() },
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp).height(56.dp),
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp).heightIn(min = 58.dp),
+                shape = RoundedCornerShape(20.dp),
             ) {
-                Icon(Icons.Default.Check, null)
-                Text(stringResource(R.string.builder_create), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.builder_create), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.padding(start = 10.dp))
             }
         },
     ) { padding ->
@@ -158,21 +164,19 @@ fun ProgramBuilderScreen(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                Column {
-                    com.bestrong.mobile.ui.components.ScreenTitle(stringResource(R.string.builder_title))
-                    Text(stringResource(R.string.builder_subtitle), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            item { BuilderIntro() }
             item { SectionHeader(stringResource(R.string.builder_goal), large = true) }
-            items(GOALS, key = { it.goal.name }) { g -> GoalCard(g, selected = goal == g.goal) { goal = g.goal } }
+            // De dos en dos, en teselas (rediseño Aurora): la elegida con el borde del color de acción y la marca
+            items(GOALS.chunked(2), key = { row -> row.first().goal.name }) { row ->
+                GoalRow(row, goal) { goal = it }
+            }
             // Cuántos días a la semana (sin calendario: las rutinas se hacen en orden, la que toca la propone Inicio)
             item {
                 SectionHeader(stringResource(R.string.builder_which_days), large = true) {
                     MetaPill(pluralStringResource(R.plurals.days_count, days, days))
                 }
             }
-            item { Segmented(DAY_OPTIONS.map { "$it" }, DAY_OPTIONS.indexOf(days)) { days = DAY_OPTIONS[it] } }
+            item { DayPicker(days) { days = it } }
             item { SectionHeader(stringResource(R.string.builder_level), large = true) }
             item {
                 val levels = com.bestrong.core.training.Level.entries
@@ -241,31 +245,109 @@ fun ProgramBuilderScreen(
     }
 }
 
-/** Tarjeta de un objetivo: icono en círculo, nombre y para qué sirve; la elegida, con el degradado de marca. */
+/** Barra de arriba: el botón cuadrado de volver (como el resto de pantallas interiores de Aurora). */
 @Composable
-private fun GoalCard(option: GoalOption, selected: Boolean, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.large
-    Row(
-        Modifier.fillMaxWidth().clip(shape)
-            .background(if (selected) brandGradient() else SolidColor(scheme.surfaceContainer))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+private fun BuilderTopBar(onDismiss: () -> Unit) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(48.dp).clip(CircleShape).background(if (selected) scheme.surfaceContainerLowest.copy(alpha = 0.25f) else scheme.primary.copy(alpha = 0.14f)),
+            Modifier.size(48.dp).cardSurface(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onDismiss),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(option.icon, null, tint = if (selected) scheme.onPrimary else scheme.primary)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
         }
-        Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(stringResource(option.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = if (selected) scheme.onPrimary else scheme.onSurface)
-            Text(stringResource(option.body), style = MaterialTheme.typography.bodySmall, color = if (selected) scheme.onPrimary else scheme.onSurfaceVariant)
-        }
-        if (selected) Icon(Icons.Default.Check, null, tint = scheme.onPrimary)
     }
 }
+
+/** «TU PROGRAMA» pequeño, «Crea tu programa» grande y para qué sirve. */
+@Composable
+private fun BuilderIntro() {
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.builder_preview).kickerCase(), style = KickerStyle, color = accentText)
+        Text(
+            stringResource(R.string.builder_title),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineLarge,
+            fontSize = 30.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.6).sp,
+        )
+        Text(stringResource(R.string.builder_subtitle), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Una fila de dos objetivos. */
+@Composable
+private fun GoalRow(row: List<GoalOption>, selected: Goal, onPick: (Goal) -> Unit) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        row.forEach { g -> GoalTile(g, selected = selected == g.goal, modifier = Modifier.weight(1f).fillMaxHeight()) { onPick(g.goal) } }
+        if (row.size == 1) Spacer(Modifier.weight(1f))
+    }
+}
+
+/**
+ * Tesela de un objetivo: icono en su cuadro arriba y, abajo, el nombre y para qué sirve. La elegida, con el fondo
+ * violeta suave, el borde del color de acción y la marca redonda arriba a la derecha.
+ */
+@Composable
+private fun GoalTile(option: GoalOption, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        modifier
+            .heightIn(min = 122.dp)
+            .then(if (selected) Modifier.clip(shape).background(scheme.primaryContainer).border(2.dp, scheme.primary, shape) else Modifier.cardSurface(shape))
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Box(
+                Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(if (selected) scheme.primary.copy(alpha = 0.24f) else scheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(option.icon, null, Modifier.size(20.dp), tint = if (selected) accentText else scheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.weight(1f))
+            if (selected) {
+                Box(Modifier.size(24.dp).clip(CircleShape).background(scheme.primary), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Check, null, Modifier.size(16.dp), tint = scheme.onPrimary)
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
+        Text(stringResource(option.title), style = MaterialTheme.typography.titleMedium, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(option.body), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+    }
+}
+
+/** Días por semana en botones grandes: el número y «días» debajo; el elegido, en el color de acción. */
+@Composable
+private fun DayPicker(days: Int, onPick: (Int) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(18.dp)
+    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DAY_OPTIONS.forEach { n ->
+            val on = n == days
+            // «4 días» → «días»: la palabra del plural en el idioma de la app, sin el número
+            val word = pluralStringResource(R.plurals.days_count, n, n).replace("$n", "").trim()
+            Column(
+                Modifier.weight(1f).heightIn(min = 60.dp)
+                    .then(if (on) Modifier.clip(shape).background(scheme.primary) else Modifier.cardSurface(shape))
+                    .selectable(selected = on, role = Role.RadioButton) { onPick(n) }
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text("$n", fontFamily = FigureFont, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = if (on) scheme.onPrimary else scheme.onSurface)
+                Text(word, style = MaterialTheme.typography.labelSmall, color = if (on) scheme.onPrimary.copy(alpha = 0.86f) else scheme.onSurfaceVariant, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** Relleno de lo elegido: el color de acción liso en Aurora, el degradado de marca en los demás estilos. */
+@Composable
+private fun selectedBrush(): androidx.compose.ui.graphics.Brush = if (com.bestrong.mobile.ui.theme.isAurora) SolidColor(MaterialTheme.colorScheme.primary) else brandGradient()
 
 /** Material: gimnasio, mancuernas, nada o el que tengas (elegido pieza a pieza), en dos filas de dos. */
 @Composable
@@ -289,8 +371,8 @@ private fun KitRow(options: List<Triple<Kit, ImageVector, Int>>, kit: Kit, onPic
         options.forEach { (k, icon, label) ->
             val on = k == kit
             Column(
-                Modifier.weight(1f).fillMaxHeight().clip(MaterialTheme.shapes.large)
-                    .background(if (on) brandGradient() else SolidColor(scheme.surfaceContainer))
+                Modifier.weight(1f).fillMaxHeight()
+                    .then(if (on) Modifier.clip(MaterialTheme.shapes.large).background(selectedBrush()) else Modifier.cardSurface())
                     .selectable(selected = on, role = Role.RadioButton) { onPick(k) }
                     .padding(vertical = 14.dp, horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -314,7 +396,7 @@ private fun KitRow(options: List<Triple<Kit, ImageVector, Int>>, kit: Kit, onPic
 private fun ComebackToggle(on: Boolean, onChange: (Boolean) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(scheme.surfaceContainer)
+        Modifier.fillMaxWidth().cardSurface()
             .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -394,13 +476,16 @@ private val FOCUS_LABELS = mapOf(
 @Composable
 private fun Segmented(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(CircleShape).background(scheme.surfaceContainer).padding(4.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    val aurora = com.bestrong.mobile.ui.theme.isAurora
+    val track = if (aurora) RoundedCornerShape(16.dp) else CircleShape
+    val item = if (aurora) RoundedCornerShape(12.dp) else CircleShape
+    Row(Modifier.fillMaxWidth().cardSurface(track).padding(4.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         labels.forEachIndexed { i, label ->
             val on = i == selected
             Box(
                 // Alto mínimo, no fijo: «Fortgeschritten» o la letra grande ocupan dos líneas sin cortarse
-                Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape)
-                    .background(if (on) brandGradient() else SolidColor(androidx.compose.ui.graphics.Color.Transparent))
+                Modifier.weight(1f).heightIn(min = 44.dp).clip(item)
+                    .background(if (on) selectedBrush() else SolidColor(androidx.compose.ui.graphics.Color.Transparent))
                     .selectable(selected = on, role = Role.RadioButton) { onSelect(i) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -413,6 +498,14 @@ private fun Segmented(labels: List<String>, selected: Int, onSelect: (Int) -> Un
 /** Nombre del programa a medida y cómo está hecho. */
 @Composable
 private fun ProgramHeader(name: String, description: String) {
+    // En Aurora, el bloque liso del color de acción (como «Hoy toca»); en los demás, el degradado de marca
+    if (com.bestrong.mobile.ui.theme.isAurora) {
+        com.bestrong.mobile.ui.components.HeroBlock {
+            Text(name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
     com.bestrong.mobile.ui.components.HeroCard {
         Text(name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
         Text(description, style = MaterialTheme.typography.bodyMedium)
@@ -436,7 +529,7 @@ private fun GeneratedRoutineCard(r: Routine) {
             val target = re.sets.firstOrNull()?.let { if (it.durationSec > 0) "${it.durationSec} s" else "${it.reps}" }.orEmpty()
             Row {
                 Text(re.exercise.displayName(), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("$sets × $target", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text("$sets × $target", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, fontFamily = FigureFont, color = accentText)
             }
         }
     }

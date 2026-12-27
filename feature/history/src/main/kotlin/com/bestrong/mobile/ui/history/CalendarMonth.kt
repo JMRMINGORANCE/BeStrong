@@ -3,10 +3,12 @@ package com.bestrong.mobile.ui.history
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -50,7 +52,7 @@ fun CalendarMonth(
     selected: LocalDate? = null,
     onEmptyDay: ((LocalDate) -> Unit)? = null,
     onSelect: (LocalDate?) -> Unit = {},
-    /** Días con algún récord: en ámbar (el resto de días entrenados, en verde). */
+    /** Días con algún récord: en ámbar (el resto de días entrenados, en el color de acción). */
     recordDays: Set<LocalDate> = emptySet(),
 ) {
     var monthOffset by rememberSaveable { mutableStateOf(0L) }
@@ -59,20 +61,11 @@ fun CalendarMonth(
     val today = LocalDate.now()
     val count = trainingDays.count { YearMonth.from(it) == month }
 
-    Column(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { monthOffset-- }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.month_previous)) }
-            Text(
-                pluralStringResource(R.plurals.calendar_title, count, month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.uppercase() }, month.year, count),
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = { monthOffset++ }, enabled = monthOffset < 0) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.month_next)) }
-        }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        CalendarHeader(month, count, recordDays.count { YearMonth.from(it) == month }, monthOffset < 0, { monthOffset-- }, { monthOffset++ })
         Row(Modifier.fillMaxWidth()) {
             java.time.DayOfWeek.entries.map { it.getDisplayName(TextStyle.NARROW_STANDALONE, locale) }.forEach {
-                Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall)
+                Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         val firstDow = month.atDay(1).dayOfWeek.value - 1 // lunes = 0
@@ -90,7 +83,7 @@ fun CalendarMonth(
                             onEmptyDay != null && !date.isAfter(today) -> ({ onEmptyDay(date) })
                             else -> null
                         }
-                        DayCell(date, DayMark.of(date, trainingDays, recordDays), date == selected, date == today, locale, Modifier.weight(1f), onClick)
+                        DayCell(date, DayMark.of(date, trainingDays, recordDays), DayState(date == selected, date == today, date.isAfter(today)), locale, Modifier.weight(1f), onClick)
                     } else {
                         Box(Modifier.weight(1f).aspectRatio(1f))
                     }
@@ -100,7 +93,39 @@ fun CalendarMonth(
     }
 }
 
-/** Cómo se marca un día: sin entreno, hecho (verde) o con récord (ámbar). */
+/**
+ * «Diciembre · 11 entrenos · ★ 2 récords» y las flechas de mes. TalkBack lee el título de siempre
+ * («Diciembre 2026 · 11 entrenos»).
+ */
+@Composable
+private fun CalendarHeader(month: YearMonth, count: Int, records: Int, canGoNext: Boolean, onPrevious: () -> Unit, onNext: () -> Unit) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val name = month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.uppercase() }
+    val spoken = pluralStringResource(R.plurals.calendar_title, count, name, month.year, count)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken }) {
+            Text(
+                if (month.year == YearMonth.now().year) name else "$name ${month.year}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Row {
+                Text(pluralStringResource(R.plurals.n_workouts_count, count, count), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (records > 0) {
+                    Text(" · ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(pluralStringResource(R.plurals.n_records, records, records), style = MaterialTheme.typography.bodySmall, color = com.bestrong.mobile.ui.theme.enfoque.record)
+                }
+            }
+        }
+        IconButton(onClick = onPrevious) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.month_previous)) }
+        IconButton(onClick = onNext, enabled = canGoNext) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.month_next)) }
+    }
+}
+
+/** Si el día es el elegido para filtrar, hoy o aún no ha llegado. */
+private data class DayState(val selected: Boolean, val today: Boolean, val future: Boolean)
+
+/** Cómo se marca un día: sin entreno, entrenado (color de acción) o con récord (ámbar). */
 private enum class DayMark {
     NONE,
     DONE,
@@ -117,17 +142,19 @@ private enum class DayMark {
 }
 
 /**
- * Un día del mes. Toda la celda es la zona táctil (el círculo solo mide ~33 dp) y TalkBack dice la fecha y si
- * se entrenó; [onClick] null = día sin acción (futuro o sin poder apuntar).
+ * Un día del mes: una casilla redondeada (violeta entrenado, ámbar con récord, gris sin entreno y solo el borde
+ * los que aún no han llegado). Toda la celda es la zona táctil y TalkBack dice la fecha y si se entrenó;
+ * [onClick] null = día sin acción (futuro o sin poder apuntar).
  */
 @Composable
-private fun DayCell(date: LocalDate, mark: DayMark, isSelected: Boolean, isToday: Boolean, locale: Locale, modifier: Modifier, onClick: (() -> Unit)?) {
+private fun DayCell(date: LocalDate, mark: DayMark, state: DayState, locale: Locale, modifier: Modifier, onClick: (() -> Unit)?) {
     val trained = mark != DayMark.NONE
-    val (fill, ink) = dayColors(mark, isToday)
-    // Hoy, con borde; el elegido para filtrar, con borde del color de acción
+    val (fill, ink) = dayColors(mark, state)
+    // El elegido para filtrar y hoy, con borde del color de acción; los días por llegar, con un borde fino
     val ring = when {
-        isSelected -> com.bestrong.mobile.ui.theme.enfoque.action
-        isToday -> MaterialTheme.colorScheme.onSurface
+        state.selected -> com.bestrong.mobile.ui.theme.enfoque.action to 2.dp
+        state.today -> (if (trained) MaterialTheme.colorScheme.onSurface else com.bestrong.mobile.ui.theme.enfoque.action) to 2.dp
+        state.future -> MaterialTheme.colorScheme.outlineVariant to 1.dp
         else -> null
     }
     val longDate = date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG).withLocale(locale))
@@ -138,16 +165,16 @@ private fun DayCell(date: LocalDate, mark: DayMark, isSelected: Boolean, isToday
             .then(if (onClick != null) Modifier.clickable(onClickLabel = label, onClick = onClick) else Modifier)
             .semantics(mergeDescendants = true) {
                 contentDescription = description
-                selected = isSelected
+                selected = state.selected
             }
-            .padding(2.dp),
+            .padding(3.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
+        val shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
         Box(
-            Modifier.fillMaxWidth(0.86f).aspectRatio(1.2f).clip(shape)
+            Modifier.fillMaxSize().clip(shape)
                 .background(fill)
-                .then(if (ring != null) Modifier.border(1.5.dp, ring, shape) else Modifier)
+                .then(ring?.let { (color, width) -> Modifier.border(width, color, shape) } ?: Modifier)
                 .clearAndSetSemantics {},
             contentAlignment = Alignment.Center,
         ) {
@@ -155,22 +182,22 @@ private fun DayCell(date: LocalDate, mark: DayMark, isSelected: Boolean, isToday
                 "${date.dayOfMonth}",
                 style = MaterialTheme.typography.labelMedium,
                 fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
-                fontWeight = if (isToday || trained) FontWeight.Bold else FontWeight.Normal,
+                fontWeight = if (state.today || trained) FontWeight.Bold else FontWeight.Normal,
                 color = ink,
             )
         }
     }
 }
 
-/** Fondo y letra de un día: ámbar con récord, verde entrenado, hueco (solo el borde) hoy sin entrenar y gris el resto. */
+/** Fondo y letra de un día: ámbar con récord, color de acción entrenado, hueco los que no han llegado y gris el resto. */
 @Composable
-private fun dayColors(mark: DayMark, isToday: Boolean): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> {
+private fun dayColors(mark: DayMark, state: DayState): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> {
     val colors = com.bestrong.mobile.ui.theme.enfoque
     val scheme = MaterialTheme.colorScheme
     return when {
         mark == DayMark.RECORD -> colors.record to colors.onRecord
-        mark == DayMark.DONE -> colors.done to scheme.onTertiary
-        isToday -> androidx.compose.ui.graphics.Color.Transparent to scheme.onSurface
+        mark == DayMark.DONE -> colors.action to colors.onAction
+        state.today || state.future -> androidx.compose.ui.graphics.Color.Transparent to scheme.onSurfaceVariant
         else -> scheme.surfaceContainerHighest to scheme.onSurfaceVariant
     }
 }

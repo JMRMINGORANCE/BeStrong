@@ -2,15 +2,11 @@ package com.bestrong.mobile.ui.profile
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,11 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -44,38 +37,30 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bestrong.core.nutrition.Food
-import com.bestrong.core.nutrition.FoodEntry
 import com.bestrong.core.nutrition.Meal
 import com.bestrong.core.nutrition.NutritionMath
 import com.bestrong.core.nutrition.NutritionTarget
 import com.bestrong.core.nutrition.OpenFoodFacts
 import com.bestrong.core.nutrition.Recommendation
-import com.bestrong.core.nutrition.Totals
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.BarChart
 import com.bestrong.mobile.ui.components.ChartPoint
 import com.bestrong.mobile.ui.components.LineChart
 import com.bestrong.mobile.ui.components.LocalBodyUnit
-import com.bestrong.mobile.ui.components.Panel
 import com.bestrong.mobile.ui.components.SectionHeader
 import com.bestrong.mobile.ui.components.formatShortDate
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 
-private val MEAL_LABELS = mapOf(
+internal val MEAL_LABELS = mapOf(
     Meal.BREAKFAST to R.string.propuesta11_meal_breakfast,
     Meal.LUNCH to R.string.propuesta11_meal_lunch,
     Meal.SNACK to R.string.propuesta11_meal_snack,
@@ -105,13 +90,15 @@ fun NutritionSection(vm: NutritionViewModel, profileVm: ProfileViewModel) {
     val entries = log.entries.filter { it.epochDay == day }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item { DayHeader(day, onPrev = { vm.moveDay(-1) }, onNext = { vm.moveDay(1) }, onToday = vm::goToday) }
         item { TotalsCard(NutritionMath.totals(entries), target, recommendation, custom = log.customTarget != null) { editingTarget = true } }
-        Meal.entries.forEach { meal ->
-            item(key = "meal-" + meal.name) { MealCard(meal, entries.filter { it.meal == meal }, onAdd = { addingTo = meal }, onDelete = vm::deleteEntry) }
+        // Las cuatro comidas como una línea de tiempo (un solo bloque para que la línea no se corte)
+        item(key = "meals") {
+            val left = target?.let { it.kcal - NutritionMath.totals(entries).kcal.roundToInt() }
+            MealTimeline(entries, left, onAdd = { addingTo = it }, onDelete = vm::deleteEntry)
         }
         item { WeekCard(log, day, target) }
         val since = LocalDate.now().minusDays(WEIGHT_DAYS).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -171,174 +158,6 @@ fun NutritionSection(vm: NutritionViewModel, profileVm: ProfileViewModel) {
     }
 }
 
-/** ‹ Hoy › : el día que se ve, con flechas (no se pasa de hoy). */
-@Composable
-private fun DayHeader(day: Long, onPrev: () -> Unit, onNext: () -> Unit, onToday: () -> Unit) {
-    val today = LocalDate.now().toEpochDay()
-    val label = when (day) {
-        today -> stringResource(R.string.propuesta11_today)
-        today - 1 -> stringResource(R.string.propuesta11_yesterday)
-        else -> LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onPrev) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.propuesta11_prev_day)) }
-        Text(
-            label,
-            Modifier.weight(1f).clickable(enabled = day != today, onClick = onToday),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
-        IconButton(onClick = onNext, enabled = day < today) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.propuesta11_next_day)) }
-    }
-}
-
-/**
- * Lo comido el día frente al objetivo (rediseño Bento): un anillo con las kcal que quedan (o las que sobran), lo
- * comido y el objetivo al lado, y debajo una tesela por macro.
- */
-@Composable
-private fun TotalsCard(totals: Totals, target: NutritionTarget?, recommendation: Recommendation, custom: Boolean, onEditTarget: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Panel {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                KcalRing(totals.kcal, target?.kcal)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        if (target != null) {
-                            stringResource(R.string.propuesta11_kcal_of, totals.kcal.roundToInt(), target.kcal)
-                        } else {
-                            stringResource(R.string.propuesta11_kcal, totals.kcal.roundToInt())
-                        },
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
-                    )
-                    Text(
-                        stringResource(if (custom) R.string.propuesta11_target_custom else R.string.propuesta11_target_recommended),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                IconButton(onClick = onEditTarget) { Icon(Icons.Default.Edit, stringResource(R.string.propuesta11_target_edit)) }
-            }
-            if (!custom) RecommendationNote(recommendation)
-        }
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val tile = Modifier.weight(1f).fillMaxHeight()
-            MacroTile(stringResource(R.string.propuesta11_protein), totals.proteinG, target?.proteinG, tile)
-            MacroTile(stringResource(R.string.propuesta11_carbs), totals.carbsG, target?.carbsG, tile)
-            MacroTile(stringResource(R.string.propuesta11_fat), totals.fatG, target?.fatG, tile)
-        }
-    }
-}
-
-/** Anillo de las kcal del día: lo que queda en el centro (o lo que sobra); sin objetivo, lo comido. */
-@Composable
-private fun KcalRing(eaten: Double, target: Int?) {
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val fill = FOOD_COLOR
-    val left = target?.let { it - eaten.roundToInt() }
-    val number = when {
-        left == null -> eaten.roundToInt()
-        left >= 0 -> left
-        else -> -left
-    }
-    val label = when {
-        left == null -> "kcal"
-        left >= 0 -> stringResource(R.string.food_left_label)
-        else -> stringResource(R.string.food_over_label)
-    }
-    val spoken = "$number kcal $label"
-    Box(Modifier.size(RING_SIZE).semantics { contentDescription = spoken }, contentAlignment = Alignment.Center) {
-        val progress = target?.takeIf { it > 0 }?.let { (eaten / it).toFloat().coerceIn(0f, 1f) } ?: 0f
-        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
-            val stroke = 11.dp.toPx()
-            val inset = stroke / 2
-            val arc = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
-            val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
-            val cap = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            drawArc(track, 0f, 360f, false, topLeft, arc, style = cap)
-            if (progress > 0f) drawArc(fill, -90f, 360f * progress, false, topLeft, arc, style = cap)
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$number", fontFamily = com.bestrong.mobile.ui.theme.FigureFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        }
-    }
-}
-
-/** Un macro en su tesela: nombre, gramos (frente al objetivo) y su barra. */
-@Composable
-private fun MacroTile(label: String, grams: Double, target: Int?, modifier: Modifier = Modifier) {
-    Panel(modifier, contentPadding = 14.dp) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(
-            if (target != null) stringResource(R.string.propuesta11_grams_of, grams.roundToInt(), target) else stringResource(R.string.propuesta11_grams, grams.roundToInt()),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
-            maxLines = 2,
-        )
-        if (target != null && target > 0) {
-            LinearProgressIndicator(
-                progress = { (grams / target).toFloat().coerceIn(0f, 1f) },
-                Modifier.fillMaxWidth().height(6.dp).clip(androidx.compose.foundation.shape.CircleShape),
-                color = FOOD_COLOR,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                drawStopIndicator = {},
-            )
-        }
-    }
-}
-
-/** Color de la comida en Bento (ámbar): ni la acción ni lo hecho ni los récords. */
-private val FOOD_COLOR = com.bestrong.designsystem.BeStrongPalette.Amber
-
-private val RING_SIZE = 112.dp
-
-/** Por qué no hay objetivo recomendado, o el aviso de que es orientativo. */
-@Composable
-private fun RecommendationNote(recommendation: Recommendation) {
-    val text = when (recommendation) {
-        Recommendation.NeedsWeight -> stringResource(R.string.propuesta11_needs_weight)
-        Recommendation.AskProfessional -> stringResource(R.string.propuesta11_ask_professional)
-        is Recommendation.Target -> stringResource(
-            if (recommendation.olderAdult) R.string.propuesta11_disclaimer_older else R.string.propuesta11_disclaimer,
-            recommendation.maintenanceKcal,
-        )
-    }
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-/** Una comida: su total y lo apuntado, con el botón para añadir. */
-@Composable
-private fun MealCard(meal: Meal, entries: List<FoodEntry>, onAdd: () -> Unit, onDelete: (FoodEntry) -> Unit) {
-    val label = stringResource(MEAL_LABELS.getValue(meal))
-    Panel(contentPadding = 14.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-            if (entries.isNotEmpty()) {
-                Text(stringResource(R.string.propuesta11_kcal, NutritionMath.totals(entries).kcal.roundToInt()), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-            }
-            IconButton(onClick = onAdd) { Icon(Icons.Default.Add, stringResource(R.string.propuesta11_add_to, label)) }
-        }
-        entries.forEach { e ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(e.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        stringResource(R.string.propuesta11_entry_detail, e.grams.roundToInt(), e.kcal.roundToInt(), e.proteinG.roundToInt()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                IconButton(onClick = { onDelete(e) }) { Icon(Icons.Default.Close, stringResource(R.string.propuesta11_remove, e.name)) }
-            }
-        }
-    }
-}
-
 /** Los últimos 7 días (hasta el que se ve): kcal por día y la media de lo apuntado. */
 @Composable
 private fun WeekCard(log: com.bestrong.core.nutrition.NutritionLog, day: Long, target: NutritionTarget?) {
@@ -347,7 +166,7 @@ private fun WeekCard(log: com.bestrong.core.nutrition.NutritionLog, day: Long, t
     if (days.all { it.second.kcal == 0.0 }) return
     val avg = NutritionMath.averageLogged(log, from, day)
     val weekday = DateTimeFormatter.ofPattern("EEEEE")
-    Panel {
+    AuroraCard(spacing = 10.dp) {
         SectionHeader(stringResource(R.string.propuesta11_week))
         BarChart(days.map { (d, t) -> ChartPoint(LocalDate.ofEpochDay(d).format(weekday), t.kcal) })
         avg?.let {
@@ -365,7 +184,7 @@ private fun WeekCard(log: com.bestrong.core.nutrition.NutritionLog, day: Long, t
 @Composable
 private fun WeightCard(weights: List<Pair<Long, Double>>) {
     val unit = LocalBodyUnit.current
-    Panel {
+    AuroraCard(spacing = 10.dp) {
         SectionHeader(stringResource(R.string.propuesta11_weight_month, unit.label))
         LineChart(weights.map { (date, kg) -> ChartPoint(formatShortDate(date), kg) }, valueFormatter = { unit.format(it) })
     }
@@ -374,7 +193,7 @@ private fun WeightCard(weights: List<Pair<Long, Double>>) {
 /** Mis alimentos: los más usados primero, para cambiarlos o borrarlos, y el botón para crear uno. */
 @Composable
 private fun FoodsCard(foods: List<Food>, onEdit: (Food) -> Unit, onDelete: (String) -> Unit, onNew: () -> Unit) {
-    Panel {
+    AuroraCard(spacing = 10.dp) {
         SectionHeader(stringResource(R.string.propuesta11_my_foods))
         if (foods.isEmpty()) {
             Text(stringResource(R.string.propuesta11_no_foods), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -388,7 +207,7 @@ private fun FoodsCard(foods: List<Food>, onEdit: (Food) -> Unit, onDelete: (Stri
                 IconButton(onClick = { onDelete(f.id) }) { Icon(Icons.Default.Close, stringResource(R.string.propuesta11_remove, f.name)) }
             }
         }
-        OutlinedButton(onClick = onNew) {
+        OutlinedButton(onClick = onNew, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Default.Add, null)
             Text(stringResource(R.string.propuesta11_new_food), Modifier.padding(start = 8.dp))
         }

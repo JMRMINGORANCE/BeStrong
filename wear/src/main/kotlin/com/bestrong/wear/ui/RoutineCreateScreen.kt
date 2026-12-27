@@ -16,7 +16,6 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
@@ -76,7 +75,7 @@ fun RoutineCreateScreen(container: WearContainer, onSaved: () -> Unit) {
             item { ScreenTitle(name.ifBlank { defaultName }) }
             voice?.let { launch ->
                 item {
-                    Button(onClick = launch, label = { Text(stringResource(R.string.routine_rename_voice)) }, colors = ButtonDefaults.outlinedButtonColors(), modifier = Modifier.fillMaxWidth())
+                    PillButton(stringResource(R.string.routine_rename_voice), onClick = launch)
                 }
             }
             if (exercises.isEmpty()) {
@@ -104,12 +103,13 @@ fun RoutineCreateScreen(container: WearContainer, onSaved: () -> Unit) {
                             Text("${sets.size} × " + (if (first.durationSec > 0) com.bestrong.core.util.formatDuration(first.durationSec.toLong()) else "${first.reps}") + " · ✕")
                         }
                     },
-                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    colors = cardColors(),
+                    border = CardBorder,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
             item {
-                Button(onClick = { picking = true }, label = { Text(stringResource(R.string.routine_add_exercise)) }, modifier = Modifier.fillMaxWidth())
+                PillButton(stringResource(R.string.routine_add_exercise), onClick = { picking = true }, icon = R.drawable.ic_aur_plus, primary = true)
             }
         }
     }

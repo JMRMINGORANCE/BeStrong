@@ -1,5 +1,6 @@
 package com.bestrong.mobile.ui.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,8 +40,8 @@ fun RecordsCard(
     onOpenExercise: (String) -> Unit,
 ) {
     val unit = LocalWeightUnit.current
-    com.bestrong.mobile.ui.components.Panel(contentPadding = 0.dp) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    AuroraCard(padding = 0.dp) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SectionHeader(stringResource(R.string.records_milestones))
             stats.challenge?.let { (lift, target, eta) ->
                 Text(stringResource(R.string.challenge_eta, unit.format(target, withUnit = true), liftName(lift), formatShortDate(eta)), fontWeight = FontWeight.SemiBold)
@@ -56,7 +58,14 @@ fun RecordsCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(pr.exerciseLabel(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    Text(unit.format(pr.value * pair, withUnit = true), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                    // La marca en el color de los récords y la letra de las cifras
+                    Text(
+                        unit.format(pr.value * pair, withUnit = true),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = com.bestrong.mobile.ui.theme.FigureFont,
+                        color = com.bestrong.mobile.ui.theme.enfoque.record,
+                    )
                 }
             }
             if (stats.achievements.isNotEmpty()) Achievements(stats.achievements)
@@ -71,7 +80,7 @@ private fun Achievements(all: List<Achievement>) {
     val unlocked = all.filter { it.unlocked }
     SubHeader(stringResource(R.string.achievements) + " · " + stringResource(R.string.achievements_count, unlocked.size, all.size))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        unlocked.forEach { a -> com.bestrong.mobile.ui.components.MetaPill("★ ${achievementName(a)}") }
+        unlocked.forEach { a -> RecordPill("★ ${achievementName(a)}") }
         all.filter { !it.unlocked }.maxByOrNull { it.progress }?.let { a ->
             // El % con el formato del idioma («45 %» / «45%»)
             val percent = java.text.NumberFormat.getPercentInstance(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
@@ -83,6 +92,20 @@ private fun Achievements(all: List<Achievement>) {
 
 @Composable
 private fun achievementName(a: Achievement): String = com.bestrong.mobile.ui.components.achievementLabelRes(a.id)?.let { stringResource(it) } ?: a.id
+
+/** Logro conseguido: píldora en el ámbar rebajado de los récords. */
+@Composable
+private fun RecordPill(text: String) {
+    val record = com.bestrong.mobile.ui.theme.enfoque.record
+    Text(
+        text,
+        Modifier.clip(androidx.compose.foundation.shape.CircleShape).background(record.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 5.dp),
+        style = MaterialTheme.typography.labelMedium,
+        color = record,
+        maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+    )
+}
 
 @Composable
 private fun SubHeader(text: String) {
