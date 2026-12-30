@@ -131,6 +131,7 @@ fun ProfileScreen(
                 }
                 null -> youItems(
                     stats,
+                    advanced.rank?.overall,
                     measurements,
                     unlocked = advanced.achievements.count { it.unlocked },
                     YouActions(
@@ -151,19 +152,20 @@ private class YouActions(val onRecords: () -> Unit, val onMeasurements: () -> Un
 /** La portada de Tú: avatar y nombre, tus cifras, tu cuerpo y los dos grupos de filas. */
 private fun androidx.compose.foundation.lazy.LazyListScope.youItems(
     stats: ProfileStats,
+    rank: com.bestrong.core.stats.Rank?,
     measurements: List<com.bestrong.core.model.BodyMeasurement>,
     unlocked: Int,
     actions: YouActions,
 ) {
-    item { YouHeader(stats.memberSinceEpochMs) }
+    item { YouHeader(stats.memberSinceEpochMs, rank) }
     item { YouStats(stats, unlocked) }
     item { YouBody(measurements) }
     item { YouMenu(actions) }
 }
 
-/** Avatar grande con su aro y «Tú» debajo, centrados. */
+/** Avatar grande con su aro y «Tú» debajo, centrados; luego tu rango de fuerza y desde cuándo entrenas. */
 @Composable
-private fun YouHeader(memberSince: Long?) {
+private fun YouHeader(memberSince: Long?, rank: com.bestrong.core.stats.Rank?) {
     val scheme = MaterialTheme.colorScheme
     val aurora = com.bestrong.mobile.ui.theme.isAurora
     Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -183,13 +185,21 @@ private fun YouHeader(memberSince: Long?) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
         )
-        if (memberSince != null) {
-            Text(
-                stringResource(R.string.aur_extra_member_since, memberSinceText(memberSince)),
+        if (memberSince != null || rank != null) {
+            Row(
                 Modifier.offset(y = (-6).dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant,
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                rank?.let { com.bestrong.mobile.ui.components.RankChip(it) }
+                if (memberSince != null) {
+                    Text(
+                        stringResource(R.string.aur_extra_member_since, memberSinceText(memberSince)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }

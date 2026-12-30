@@ -1,0 +1,130 @@
+package com.bestrong.mobile.ui.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.bestrong.core.stats.Rank
+import com.bestrong.mobile.shared.R
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+/** Color de cada rango: hierro gris, bronce, plata, oro, platino verde azulado, diamante azul claro y élite violeta. */
+val Rank.color: Color
+    get() = when (this) {
+        Rank.HIERRO -> Color(0xFF8A9099)
+        Rank.BRONCE -> Color(0xFFC07A45)
+        Rank.PLATA -> Color(0xFFC3CAD3)
+        Rank.ORO -> Color(0xFFE9B93A)
+        Rank.PLATINO -> Color(0xFF4FC2B3)
+        Rank.DIAMANTE -> Color(0xFF7FD4F8)
+        Rank.ELITE -> Color(0xFFA27BFF)
+    }
+
+/** Nombre del rango en el idioma de la app («Oro», «Gold»…). */
+@Composable
+@ReadOnlyComposable
+fun Rank.label(): String = stringResource(
+    when (this) {
+        Rank.HIERRO -> R.string.aur_rank_name_iron
+        Rank.BRONCE -> R.string.aur_rank_name_bronze
+        Rank.PLATA -> R.string.aur_rank_name_silver
+        Rank.ORO -> R.string.aur_rank_name_gold
+        Rank.PLATINO -> R.string.aur_rank_name_platinum
+        Rank.DIAMANTE -> R.string.aur_rank_name_diamond
+        Rank.ELITE -> R.string.aur_rank_name_elite
+    },
+)
+
+/** Escudo del rango: su color con un degradado suave, un filo claro por dentro y una estrella en el centro. */
+@Composable
+fun RankBadge(rank: Rank, size: Dp, modifier: Modifier = Modifier) {
+    val label = stringResource(R.string.aur_rank_cd, rank.label())
+    val base = rank.color
+    Canvas(modifier.size(size).clearAndSetSemantics { contentDescription = label }) {
+        val shield = shieldPath(0f)
+        drawPath(shield, Brush.verticalGradient(listOf(lerp(base, Color.White, 0.35f), base, lerp(base, Color.Black, 0.25f))))
+        drawPath(shieldPath(this.size.minDimension * 0.1f), Color.White.copy(alpha = 0.45f), style = Stroke(this.size.minDimension * 0.045f))
+        drawStar(Color.White.copy(alpha = 0.92f), this.size.minDimension * 0.2f)
+    }
+}
+
+/** Chip con el escudo pequeño y el nombre del rango, sobre su color muy suave. */
+@Composable
+fun RankChip(rank: Rank, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .clip(CircleShape)
+            .background(rank.color.copy(alpha = 0.16f))
+            .border(1.dp, rank.color.copy(alpha = 0.45f), CircleShape)
+            .padding(start = 6.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        RankBadge(rank, 16.dp)
+        Text(rank.label(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+    }
+}
+
+/** Escudo: arriba recto con hombros redondeados y abajo en punta; [inset] lo encoge hacia dentro. */
+private fun DrawScope.shieldPath(inset: Float): Path {
+    val w = size.width
+    val h = size.height
+    val l = w * 0.1f + inset
+    val r = w * 0.9f - inset
+    val t = h * 0.06f + inset
+    val b = h * 0.96f - inset * 1.4f
+    val cx = w / 2
+    return Path().apply {
+        moveTo(cx, t)
+        cubicTo(cx + (r - cx) * 0.5f, t + h * 0.06f, r, t + h * 0.04f, r, t + h * 0.08f)
+        lineTo(r, h * 0.5f)
+        cubicTo(r, h * 0.72f, cx + (r - cx) * 0.45f, b - h * 0.06f, cx, b)
+        cubicTo(cx - (cx - l) * 0.45f, b - h * 0.06f, l, h * 0.72f, l, h * 0.5f)
+        lineTo(l, t + h * 0.08f)
+        cubicTo(l, t + h * 0.04f, cx - (cx - l) * 0.5f, t + h * 0.06f, cx, t)
+        close()
+    }
+}
+
+/** Estrella de cinco puntas centrada un poco por encima del medio del escudo. */
+private fun DrawScope.drawStar(color: Color, radius: Float) {
+    val c = Offset(size.width / 2, size.height * 0.47f)
+    val path = Path()
+    for (i in 0 until STAR_POINTS * 2) {
+        val rr = if (i % 2 == 0) radius else radius * 0.45f
+        val a = -PI / 2 + i * PI / STAR_POINTS
+        val x = c.x + (rr * cos(a)).toFloat()
+        val y = c.y + (rr * sin(a)).toFloat()
+        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    }
+    path.close()
+    drawPath(path, color)
+}
+
+private const val STAR_POINTS = 5

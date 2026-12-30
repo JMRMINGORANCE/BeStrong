@@ -60,7 +60,13 @@ import java.time.format.DateTimeFormatter
  * puntuaciones, informe). Los músculos están en Cuerpo.
  */
 @Composable
-fun StrengthSection(vm: ProfileViewModel, onOpenExercise: (String) -> Unit, onGoTrain: () -> Unit) {
+fun StrengthSection(
+    vm: ProfileViewModel,
+    onOpenExercise: (String) -> Unit,
+    onGoTrain: () -> Unit,
+    /** Abre Medidas (para apuntar el peso que pide el rango); null: solo el aviso. */
+    onOpenMeasurements: (() -> Unit)? = null,
+) {
     val stats by vm.stats.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val advanced by vm.advanced.collectAsStateWithLifecycle()
@@ -92,6 +98,7 @@ fun StrengthSection(vm: ProfileViewModel, onOpenExercise: (String) -> Unit, onGo
         } else if (stats.loaded) {
             // Como en el diseño: el reto, los mejores 1RM, los logros y los totales; luego las gráficas y el equilibrio
             advanced.challenge?.let { c -> item(span = { GridItemSpan(maxLineSpan) }) { ChallengeHero(c, stats.topOneRepMax) } }
+            rankItem(advanced, stats, onOpenMeasurements)
             item(span = { GridItemSpan(maxLineSpan) }) { BestOneRmCard(stats.topOneRepMax, vm::exerciseOf, onOpenExercise, stats.oneRmTrends) }
             if (advanced.achievements.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { AchievementsCard(advanced.achievements) }
             item(span = { GridItemSpan(maxLineSpan) }) { StrengthTotalsCard(stats) }
@@ -114,6 +121,16 @@ fun StrengthSection(vm: ProfileViewModel, onOpenExercise: (String) -> Unit, onGo
                 },
             )
         }
+    }
+}
+
+/** «Tu rango» bajo el reto; sin peso corporal pero con algún básico hecho, el aviso para apuntarlo. */
+private fun androidx.compose.foundation.lazy.grid.LazyGridScope.rankItem(advanced: AdvancedStats, stats: ProfileStats, onOpenMeasurements: (() -> Unit)?) {
+    val rank = advanced.rank
+    val hasLift = stats.topOneRepMax.any { it.exerciseId in com.bestrong.core.stats.StrengthRank.LIFTS }
+    when {
+        rank != null -> item(span = { GridItemSpan(maxLineSpan) }) { StrengthRankCard(rank) }
+        advanced.loaded && advanced.bodyWeightKg == null && hasLift -> item(span = { GridItemSpan(maxLineSpan) }) { RankNeedsWeightCard(onOpenMeasurements) }
     }
 }
 
