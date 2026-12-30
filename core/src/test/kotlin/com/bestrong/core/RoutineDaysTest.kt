@@ -54,4 +54,15 @@ class RoutineDaysTest {
         // Archivada aunque sea su día: no cuenta
         assertEquals("b", QuickRoutines.forDay(listOf(r("a"), r("b"), r("c", listOf(3), archived = true)), done, isoDay = 3)?.id)
     }
+
+    @Test
+    fun widgetListStartsWithTodaysRoutineWithoutRepeating() {
+        // Martes: «c» (asignada) primero y luego la que más tiempo lleva sin hacerse («b», nunca hecha)
+        val routines = listOf(r("a"), r("b"), r("c", listOf(2)))
+        assertEquals(listOf("c", "b"), QuickRoutines.pickForDay(routines, done, isoDay = 2).map { it.id })
+        // Sin asignadas: igual que pick (sin repetir la primera)
+        assertEquals(listOf("b", "a"), QuickRoutines.pickForDay(listOf(r("a"), r("b"), r("c")), done, isoDay = 4).map { it.id })
+        assertEquals(listOf("c"), QuickRoutines.pickForDay(routines, done, isoDay = 2, count = 1).map { it.id })
+        assertEquals(emptyList<String>(), QuickRoutines.pickForDay(emptyList(), done, isoDay = 2).map { it.id })
+    }
 }
