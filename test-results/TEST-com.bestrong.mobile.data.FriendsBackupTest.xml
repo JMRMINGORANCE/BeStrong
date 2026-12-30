@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bestrong.mobile.data.FriendsBackupTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T20:19:32.539Z" hostname="ip-10-0-135-189" time="1.338">
+  <properties/>
+  <testcase name="friendsAndProfileIdSurviveAPhoneChange" classname="com.bestrong.mobile.data.FriendsBackupTest" time="1.288"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

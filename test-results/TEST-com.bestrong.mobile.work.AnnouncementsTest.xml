@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bestrong.mobile.work.AnnouncementsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T20:19:34.434Z" hostname="ip-10-0-135-189" time="0.098">
+  <properties/>
+  <testcase name="showsOnlyTheNewestUnseen" classname="com.bestrong.mobile.work.AnnouncementsTest" time="0.031"/>
+  <testcase name="keepsPlainBoundedText" classname="com.bestrong.mobile.work.AnnouncementsTest" time="0.026"/>
+  <testcase name="picksDeviceLanguageThenSpanishThenAny" classname="com.bestrong.mobile.work.AnnouncementsTest" time="0.02"/>
+  <testcase name="cacheRoundTripsForTheCommunityScreen" classname="com.bestrong.mobile.work.AnnouncementsTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

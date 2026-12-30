@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bestrong.mobile.RankUpScreenshotTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T20:16:52.303Z" hostname="ip-10-0-135-189" time="0.303">
+  <properties/>
+  <testcase name="rankUp_summary" classname="com.bestrong.mobile.RankUpScreenshotTest" time="0.302"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
