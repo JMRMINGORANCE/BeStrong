@@ -199,6 +199,8 @@ fun TutorialDialog(
     /** Para las calorías y los niveles de fuerza (antes se suponía hombre sin preguntar). */
     sex: com.bestrong.core.stats.Sex = com.bestrong.core.stats.Sex.MALE,
     onSex: (com.bestrong.core.stats.Sex) -> Unit = {},
+    /** «Ya tengo copia de seguridad» en la primera pantalla (al cambiar de móvil); null = sin el botón. */
+    onRestore: (() -> Unit)? = null,
 ) {
     var chosenSex by rememberSaveable { mutableStateOf(sex) }
     var chosenUnit by rememberSaveable { mutableStateOf(unit) }
@@ -248,6 +250,12 @@ fun TutorialDialog(
                     ) {
                         Text(stringResource(if (setup) R.string.start else R.string.next), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.padding(start = 10.dp).size(20.dp))
+                    }
+                    // Hueco fijo para que el contenido no salte al pasar de la primera pantalla a las demás
+                    if (onRestore != null) {
+                        Box(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+                            if (pager.currentPage == 0) TextButton(onClick = onRestore) { Text(stringResource(R.string.aur_onb_restore), color = onbAccentText) }
+                        }
                     }
                 }
             }

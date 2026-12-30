@@ -517,6 +517,7 @@ class ProfileViewModel @Inject constructor(
         val result = runCatching {
             withContext(kotlinx.coroutines.NonCancellable) { fullBackup.restore(if (includeSettings) data else data.copy(settings = null, planning = null, activeProgram = null)) }
         }
+        if (result.isSuccess) _restored.tryEmit(Unit)
         _messages.tryEmit(
             result.fold(
                 { added -> context.getString(R.string.restore_done, data.history.size, data.routines.size, added) },
@@ -524,6 +525,11 @@ class ProfileViewModel @Inject constructor(
             ),
         )
     }
+
+    private val _restored = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Avisa cuando una copia se ha restaurado bien (la bienvenida se da por terminada). */
+    val restored: SharedFlow<Unit> = _restored
 
     /** Lee un archivo elegido por el usuario, rechazando los enormes (un fichero equivocado de GB agotaría la memoria). */
     private fun readLimited(uri: android.net.Uri): String =

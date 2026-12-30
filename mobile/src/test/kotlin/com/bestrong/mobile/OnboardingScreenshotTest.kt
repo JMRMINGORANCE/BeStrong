@@ -29,9 +29,10 @@ class OnboardingScreenshotTest {
     fun onboarding_pages() {
         var done = false
         compose.setContent {
-            BeStrongTheme(Appearance(style = com.bestrong.mobile.data.VisualStyle.CARBONO)) { TutorialDialog(onDone = { done = true }) }
+            BeStrongTheme(Appearance(style = com.bestrong.mobile.data.VisualStyle.CARBONO)) { TutorialDialog(onDone = { done = true }, onRestore = {}) }
         }
         compose.waitForIdle()
+        compose.onNodeWithText("Ya tengo copia de seguridad").assertExists()
         captureScreenRoboImage("build/outputs/roborazzi/onboarding_1.png")
         compose.onNodeWithText("Siguiente").performClick()
         compose.mainClock.advanceTimeBy(1_000)

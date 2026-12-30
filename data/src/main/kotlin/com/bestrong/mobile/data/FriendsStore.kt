@@ -2,6 +2,8 @@ package com.bestrong.mobile.data
 
 import android.content.Context
 import androidx.core.content.edit
+import com.bestrong.core.io.BackedUpFriend
+import com.bestrong.core.io.FriendsBackup
 import com.bestrong.core.io.ProfileLink
 import com.bestrong.core.io.SharedProfile
 import com.bestrong.core.util.newId
@@ -53,6 +55,35 @@ class FriendsStore @Inject constructor(@ApplicationContext context: Context) {
     fun remove(key: String) {
         prefs.edit { remove(PREFIX + key) }
         _friends.value = read()
+    }
+
+    /** Amigos e id propio para la copia de seguridad. */
+    fun backup(): FriendsBackup = FriendsBackup(
+        myProfileId = myProfileId,
+        friends = _friends.value.map { BackedUpFriend(it.key, it.openedAtEpochMs, it.profile) },
+    )
+
+    /**
+     * Restaura una copia: el id propio de la copia sustituye al de este móvil (así tus amigos siguen reconociendo tus
+     * enlaces) y los amigos se añaden sin pisar un perfil más nuevo de la misma persona. Devuelve cuántos amigos nuevos.
+     */
+    @Synchronized
+    fun restoreBackup(backup: FriendsBackup): Int {
+        val current = _friends.value.associateBy { it.key }
+        var added = 0
+        prefs.edit {
+            backup.myProfileId?.takeIf { it.isNotBlank() }?.let { putString(KEY_MY_ID, it) }
+            backup.friends.forEach { f ->
+                val key = f.key.filter { it.isLetterOrDigit() || it == '_' || it == '-' }.take(MAX_KEY).ifBlank { keyOf(f.profile) }
+                val mine = current[key]
+                if (mine == null) added++
+                val profile = if (mine != null && mine.profile.createdAtEpochMs > f.profile.createdAtEpochMs) mine.profile else f.profile
+                val opened = maxOf(mine?.openedAtEpochMs ?: 0L, f.openedAtEpochMs)
+                putString(PREFIX + key, "$opened|" + ProfileLink.toJson(profile))
+            }
+        }
+        _friends.value = read()
+        return added
     }
 
     fun friend(key: String): Friend? = _friends.value.firstOrNull { it.key == key }

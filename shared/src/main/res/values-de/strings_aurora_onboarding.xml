@@ -11,4 +11,5 @@
     <string name="aur_onb_step">Schritt %1$d von %2$d</string>
     <string name="aur_onb_place_gym_d">Scheiben, Stangen und Maschinen</string>
     <string name="aur_onb_place_home_d">Kurzhanteln oder was du hast</string>
+    <string name="aur_onb_restore">Ich habe schon eine Sicherung</string>
 </resources>
