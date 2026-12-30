@@ -198,11 +198,14 @@ private fun ExerciseChips(exercises: List<RoutineExercise>, unit: WeightUnit, mo
     }
 }
 
-/** Píldora translúcida sobre el bloque de acción. */
+/**
+ * Píldora translúcida sobre el bloque de acción: oscurece el violeta en vez de aclararlo, para que el texto blanco
+ * siga por encima de 4,5:1 (aclarado se quedaba en 3,6:1 en Aurora oscuro).
+ */
 @Composable
 private fun HeroChip(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Row(
-        modifier.heightIn(min = 32.dp).clip(CircleShape).background(LocalContentColor.current.copy(alpha = CHIP_ALPHA)).padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier.heightIn(min = 32.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = CHIP_ALPHA)).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )

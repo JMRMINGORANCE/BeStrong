@@ -116,7 +116,7 @@ internal fun ChangePill(points: List<ChartPoint>, format: (Double) -> String) {
 
 /** Verde de «hecho» legible: el propio en oscuro; en claro, el texto sobre su fondo teñido. */
 @Composable
-private fun doneTextColor() = MaterialTheme.colorScheme.let { if (it.surface.luminance() < 0.5f) enfoque.done else it.onTertiaryContainer }
+private fun doneTextColor() = MaterialTheme.colorScheme.let { if (com.bestrong.mobile.ui.theme.LocalScreenColor.current.luminance() < 0.5f) enfoque.done else it.onTertiaryContainer }
 
 /** Cifra grande con su unidad pequeña al lado («96 kg»). */
 @Composable
@@ -251,7 +251,7 @@ internal fun RecordsBlock(records: Map<RecordType, PersonalRecord>, factor: Int,
 
 /** Ámbar para cifras de récord: el propio en oscuro; en claro, el texto del tema (el ámbar no contrasta sobre claro). */
 @Composable
-private fun recordTextColor() = MaterialTheme.colorScheme.let { if (it.surface.luminance() < 0.5f) enfoque.record else it.onSurface }
+private fun recordTextColor() = MaterialTheme.colorScheme.let { if (com.bestrong.mobile.ui.theme.LocalScreenColor.current.luminance() < 0.5f) enfoque.record else it.onSurface }
 
 @Composable
 private fun RecordTile(type: RecordType, pr: PersonalRecord, factor: Int, modifier: Modifier) {

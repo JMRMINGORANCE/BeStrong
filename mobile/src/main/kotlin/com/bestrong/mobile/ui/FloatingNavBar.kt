@@ -126,7 +126,18 @@ private fun AuroraNavBar(current: TopLevel?, unreadIdeas: Boolean, onSelect: (To
             val description = if (badge) "$label, ${stringResource(R.string.ideas_unread_badge)}" else label
             val container by animateColorAsState(if (selected) scheme.primary else Color.Transparent, label = "tab")
             val content by animateColorAsState(if (selected) scheme.onPrimary else scheme.onSurfaceVariant, label = "tabText")
-            val weight by androidx.compose.animation.core.animateFloatAsState(if (selected) 2.1f else 1f, label = "tabWeight")
+            // Con letra grande la pastilla elegida se ensancha más para que quepa su nombre
+            val wide = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f
+            val weight by androidx.compose.animation.core.animateFloatAsState(
+                if (!selected) {
+                    1f
+                } else if (wide) {
+                    2.8f
+                } else {
+                    2.1f
+                },
+                label = "tabWeight",
+            )
             Row(
                 Modifier
                     .weight(weight)
@@ -143,13 +154,14 @@ private fun AuroraNavBar(current: TopLevel?, unreadIdeas: Boolean, onSelect: (To
                     Icon(dest.icon, contentDescription = null, tint = content, modifier = Modifier.size(22.dp))
                 }
                 if (selected) {
-                    Text(
+                    // Encoge antes de cortarse («Prog…») con letra del sistema grande
+                    val style = MaterialTheme.typography.labelLarge
+                    androidx.compose.foundation.text.BasicText(
                         label,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = content,
+                        style = style.copy(fontWeight = FontWeight.SemiBold, color = content),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize),
                         modifier = Modifier.padding(start = 6.dp),
                     )
                 }
