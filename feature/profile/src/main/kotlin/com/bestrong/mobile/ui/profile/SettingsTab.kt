@@ -492,7 +492,7 @@ private fun DataPage(vm: ProfileViewModel, permissions: PermissionsState, onBack
                     summary = stringResource(R.string.restore_backup_body),
                     icon = Icons.Default.Restore,
                     tint = SettingsTint.Green,
-                    onClick = { restoreLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/*")) },
+                    onClick = { restoreLauncher.launch(BACKUP_MIME_TYPES) },
                 )
                 // Con copia automática: la última de la carpeta, sin buscar el archivo
                 if (settings.backupFolderUri != null) {

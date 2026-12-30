@@ -155,6 +155,19 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
     if (askPermissions) OnboardingPermissionsDialog(hiltViewModel<ProfileViewModel>(), onDone = { askPermissions = false; askStyle = true })
     if (askStyle) com.bestrong.mobile.ui.profile.OnboardingStyleDialog(hiltViewModel<ProfileViewModel>(), onDone = { askStyle = false })
 
+    // «Ya tengo copia de seguridad» en la bienvenida: sigue montado hasta acabar aunque la copia ya marque la bienvenida
+    // como vista, y al restaurar bien la da por hecha (sin novedades) y sigue con los permisos
+    var welcomeRestore by rememberSaveable { mutableStateOf(false) }
+    val restoreBackup = if (!isRobolectric && (!settings.tutorialDone || welcomeRestore)) {
+        com.bestrong.mobile.ui.profile.rememberOnboardingRestore(hiltViewModel<ProfileViewModel>()) {
+            welcomeRestore = false
+            appVm.update { it.copy(tutorialDone = true, lastSeenVersion = BuildConfig.VERSION_CODE) }
+            askPermissions = true
+        }
+    } else {
+        null
+    }
+
     // Tutorial la primera vez; novedades una vez tras cada actualización
     if (!isRobolectric) {
         if (!settings.tutorialDone) {
@@ -188,6 +201,7 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                 trainingGoal = settings.trainingGoal,
                 sex = settings.sex,
                 onSex = { sex -> appVm.update { it.copy(sex = sex) } },
+                onRestore = { welcomeRestore = true; restoreBackup?.invoke() },
             )
         } else if (settings.lastSeenVersion < BuildConfig.VERSION_CODE) {
             WhatsNewDialog(onPropose = { proposalRequest = com.bestrong.mobile.community.ProposalRequest() }) {

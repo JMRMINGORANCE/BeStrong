@@ -46,7 +46,6 @@ import com.bestrong.mobile.ui.components.formatDate
 @Composable
 fun DataToolsSection(vm: ProfileViewModel) {
     val range by vm.exportRange.collectAsStateWithLifecycle()
-    val pending by vm.pendingEncrypted.collectAsStateWithLifecycle()
     var askPassword by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var repeated by remember { mutableStateOf("") }
@@ -109,17 +108,7 @@ fun DataToolsSection(vm: ProfileViewModel) {
             dismissButton = { TextButton(onClick = { askPassword = false; password = ""; repeated = "" }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
-    if (pending != null) {
-        var pw by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { vm.pendingEncrypted.value = null },
-            title = { Text(stringResource(R.string.restore_backup)) },
-            text = { PasswordField(pw, stringResource(R.string.password_restore)) { pw = it } },
-            confirmButton = { TextButton(onClick = { vm.restoreEncrypted(pw.toCharArray()) }) { Text(stringResource(R.string.action_restore)) } },
-            dismissButton = { TextButton(onClick = { vm.pendingEncrypted.value = null }) { Text(stringResource(R.string.action_cancel)) } },
-        )
-    }
-    RestorePreviewDialog(vm)
+    RestoreDialogs(vm)
     TrashItem(vm)
     if (deleting) {
         AlertDialog(
@@ -168,6 +157,23 @@ private fun PasswordField(value: String, hint: String, onChange: (String) -> Uni
 
 /** Mínimo para la copia cifrada: el archivo puede atacarse sin conexión. */
 private const val MIN_PASSWORD = 10
+
+/** Los pasos de restaurar una copia: la contraseña si va cifrada y qué trae antes de confirmar. */
+@Composable
+internal fun RestoreDialogs(vm: ProfileViewModel) {
+    val pending by vm.pendingEncrypted.collectAsStateWithLifecycle()
+    if (pending != null) {
+        var pw by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { vm.pendingEncrypted.value = null },
+            title = { Text(stringResource(R.string.restore_backup)) },
+            text = { PasswordField(pw, stringResource(R.string.password_restore)) { pw = it } },
+            confirmButton = { TextButton(onClick = { vm.restoreEncrypted(pw.toCharArray()) }) { Text(stringResource(R.string.action_restore)) } },
+            dismissButton = { TextButton(onClick = { vm.pendingEncrypted.value = null }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+    RestorePreviewDialog(vm)
+}
 
 /** Qué trae la copia (entrenos, fechas, rutinas…) antes de restaurarla, y si se quieren también sus ajustes. */
 @Composable

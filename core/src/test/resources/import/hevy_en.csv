@@ -1,0 +1,7 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"Push","26 Jan 2026, 18:05","26 Jan 2026, 19:10","Notas","Bench Press (Barbell)",,"",0,"warmup",40,10,,,
+"Push","26 Jan 2026, 18:05","26 Jan 2026, 19:10","Notas","Bench Press (Barbell)",,"",1,"normal",80,8,,,8
+"Push","26 Jan 2026, 18:05","26 Jan 2026, 19:10","Notas","Dumbbell Shoulder Press",,"",0,"normal",22.5,10,,,
+"Push","26 Jan 2026, 18:05","26 Jan 2026, 19:10","Notas","Zercher Squat",,"",0,"normal",60,5,,,
+"Cardio","27 Jan 2026, 07:00","27 Jan 2026, 07:40","","Air Bike",,"",0,"normal",,,5.2,1500,
+"Legs","28 Jan 2026, 18:00","28 Jan 2026, 19:00","","Squat (Barbell)",,"",0,"normal",100,5,,,
