@@ -75,6 +75,10 @@ data class FinishedSummary(
     val weeklyGoalReached: Int? = null,
     /** Logros (ids) que se consiguen con este entreno: se celebran al momento, no solo en Perfil. */
     val achievements: List<String> = emptyList(),
+    /** Rangos de fuerza que sube este entreno (el global primero); vacío si ninguno. */
+    val rankUps: List<com.bestrong.core.stats.RankUp> = emptyList(),
+    /** El rango de fuerza con este entreno ya contado (para la imagen de la subida). */
+    val rank: com.bestrong.core.stats.StrengthRankSummary? = null,
 )
 
 @HiltViewModel
@@ -759,16 +763,24 @@ class ActiveWorkoutViewModel @Inject constructor(
         savedState.remove<String>(KEY_SUMMARY_ID)
     }
 
-    private fun buildSummary(finished: Workout, history: List<Workout>) = FinishedSummary(
-        finished,
-        WorkoutStats.newRecordsIn(finished, history),
-        WorkoutStats.compareWithPrevious(finished, history),
-        WorkoutStats.imbalances(finished),
-        // Lo mismo que se rellenará al empezar la próxima vez (no una regla aparte que a veces lo contradecía)
-        actions.nextTimeAfter(finished, history),
-        weeklyGoalReached = weeklyGoalReachedBy(finished, history),
-        achievements = com.bestrong.core.stats.Strength.newlyUnlocked(history, finished.id, java.time.ZoneId.systemDefault(), repo.measurements.value.filter { it.weightKg != null }.maxByOrNull { it.dateEpochMs }?.weightKg),
-    )
+    private fun buildSummary(finished: Workout, history: List<Workout>): FinishedSummary {
+        val bodyWeight = repo.measurements.value.filter { it.weightKg != null }.maxByOrNull { it.dateEpochMs }?.weightKg
+        val sex = settings.value.sex
+        // Antes (el historial sin este entreno) frente a después (con él), con el mismo peso y sexo
+        val withThis = history.filter { it.id != finished.id } + finished
+        return FinishedSummary(
+            finished,
+            WorkoutStats.newRecordsIn(finished, history),
+            WorkoutStats.compareWithPrevious(finished, history),
+            WorkoutStats.imbalances(finished),
+            // Lo mismo que se rellenará al empezar la próxima vez (no una regla aparte que a veces lo contradecía)
+            actions.nextTimeAfter(finished, history),
+            weeklyGoalReached = weeklyGoalReachedBy(finished, history),
+            achievements = com.bestrong.core.stats.Strength.newlyUnlocked(history, finished.id, java.time.ZoneId.systemDefault(), bodyWeight),
+            rankUps = com.bestrong.core.stats.StrengthRank.rankUps(withThis, finished, bodyWeight, sex),
+            rank = com.bestrong.core.stats.StrengthRank.summary(withThis, bodyWeight, sex),
+        )
+    }
 
     /** Si con este entreno se llega justo al objetivo de días de la semana (el del programa o el propio). */
     private fun weeklyGoalReachedBy(finished: Workout, history: List<Workout>): Int? {

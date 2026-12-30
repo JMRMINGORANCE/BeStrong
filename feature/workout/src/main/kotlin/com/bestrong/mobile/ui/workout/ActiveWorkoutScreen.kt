@@ -189,6 +189,7 @@ fun ActiveWorkoutScreen(
                     if (total && e.equipment == Equipment.DUMBBELL && e.tracking == TrackingType.WEIGHT_REPS) 2 else 1
                 }
             },
+            onShareRankUp = { up -> com.bestrong.mobile.share.RankUpShareCard.share(context, up, s.rank, unitForShare) },
             onRate = vm::rateWorkout,
             onTags = vm::setWorkoutTags,
             tagSuggestions = vm.tagSuggestions.collectAsStateWithLifecycle().value,

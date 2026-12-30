@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -74,6 +75,7 @@ import com.bestrong.mobile.feature.workout.R as WR
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.components.LocalWeightUnit
 import com.bestrong.mobile.ui.components.displayName
+import com.bestrong.mobile.ui.components.sweepHighlight
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.KickerStyle
 import com.bestrong.mobile.ui.theme.enfoque
@@ -227,8 +229,11 @@ private fun RecordPill(set: WorkoutSet, bestOneRepMax: Double) {
     val reps = OneRepMax.repsToBeat(bestOneRepMax, set.weightKg) ?: return
     val hit = set.reps >= reps
     val record = enfoque.record
+    // Al llegar al récord, un destello ámbar cruza la píldora una sola vez
+    val sweep = com.bestrong.mobile.ui.components.rememberSweepOnce(hit, key = set.id)
     WoPill(
         if (hit) stringResource(R.string.enf_wo_record_hit) else pluralStringResource(R.plurals.rd_pr_if_reps, reps, reps),
+        Modifier.clip(CircleShape).sweepHighlight(sweep, Color.White.copy(alpha = SWEEP_ALPHA)),
         container = if (hit) record else record.copy(alpha = RECORD_TINT),
         content = if (hit) enfoque.onRecord else record,
         bold = true,
@@ -390,18 +395,20 @@ private fun SetChips(sets: List<WorkoutSet>, selectedId: String, exercise: Exerc
 @Composable
 private fun SetChip(number: Int, value: String, done: Boolean, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
-    val bg = when {
-        done -> MaterialTheme.colorScheme.tertiaryContainer
-        selected -> Color.Transparent
-        else -> MaterialTheme.colorScheme.surfaceContainer
-    }
+    val reduced = com.bestrong.mobile.ui.components.rememberReducedMotion()
+    // Al hacerla, el chip se rellena de verde con un pequeño rebote
+    val bg = rememberChipFill(done, selected, reduced)
+    val pop = rememberDonePop(done, reduced)
     val numberColor = when {
         done -> enfoque.done
         selected -> woKickerColor()
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Column(
-        modifier.clip(shape).background(bg)
+        modifier.graphicsLayer {
+            scaleX = pop
+            scaleY = pop
+        }.clip(shape).background(bg)
             .then(if (selected) Modifier.border(1.5.dp, enfoque.action, shape) else Modifier)
             .clickable(role = Role.Tab, onClickLabel = stringResource(R.string.rd_focus_open_set, number), onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 10.dp),
@@ -423,6 +430,33 @@ private fun SetChip(number: Int, value: String, done: Boolean, selected: Boolean
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/** Fondo del chip: verde si está hecha (se rellena en un momento), transparente la elegida y apagado el resto. */
+@Composable
+private fun rememberChipFill(done: Boolean, selected: Boolean, reduced: Boolean): Color {
+    val target = when {
+        done -> MaterialTheme.colorScheme.tertiaryContainer
+        selected -> Color.Transparent
+        else -> MaterialTheme.colorScheme.surfaceContainer
+    }
+    val fill by androidx.compose.animation.animateColorAsState(target, androidx.compose.animation.core.tween(if (reduced) 0 else CHIP_FILL_MS), label = "chipBg")
+    return fill
+}
+
+/** Escala del chip: un pequeño rebote al pasar a hecha (no al aparecer ya hecha ni con las animaciones quitadas). */
+@Composable
+private fun rememberDonePop(done: Boolean, reduced: Boolean): Float {
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    var seen by remember { mutableStateOf(done) }
+    LaunchedEffect(done) {
+        if (done && !seen && !reduced) {
+            pop.animateTo(CHIP_POP, androidx.compose.animation.core.tween(CHIP_POP_MS))
+            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy))
+        }
+        seen = done
+    }
+    return pop.value
 }
 
 /** Todo hecho: un gran ✓ verde, «Terminar» en violeta y el acceso a la lista. */
@@ -458,6 +492,10 @@ private val THUMB_SIZE = 60.dp
 private val ALL_DONE_BADGE = 96.dp
 private val DONE_GLOW = 18.dp
 private const val RECORD_TINT = 0.16f
+private const val SWEEP_ALPHA = 0.55f
+private const val CHIP_FILL_MS = 220
+private const val CHIP_POP = 1.08f
+private const val CHIP_POP_MS = 120
 
 /** Lo que hay que arrastrar para pasar de serie. */
 private const val SWIPE_PX = 120f

@@ -49,6 +49,22 @@ data class StrengthRankSummary(
     val closest: LiftRank? get() = lifts.filter { it.kgToNext != null }.maxByOrNull { it.progress }
 }
 
+/**
+ * Una subida de rango al terminar un entreno: la global ([liftId] null) o la de un básico. [progress] y [kgToNext] son
+ * los del rango nuevo (lo que falta para el siguiente; [kgToNext] null en Élite o en la global) y [oneRepMaxKg] el 1RM
+ * estimado del básico (null en la global).
+ */
+data class RankUp(
+    val liftId: String?,
+    val from: Rank,
+    val to: Rank,
+    val progress: Double,
+    val oneRepMaxKg: Double? = null,
+    val kgToNext: Double? = null,
+) {
+    val isOverall: Boolean get() = liftId == null
+}
+
 object StrengthRank {
     /**
      * Estándares de fuerza aproximados de población (1RM ÷ peso corporal, hombres) para entrar en Bronce, Plata,
@@ -118,4 +134,25 @@ object StrengthRank {
     /** Igual que [summary], con los mejores 1RM sacados del historial. */
     fun summary(history: List<Workout>, bodyWeightKg: Double?, sex: Sex?): StrengthRankSummary? =
         summary(Strength.bestOneRepMax(history), bodyWeightKg, sex)
+
+    /**
+     * Qué rangos han subido de [before] a [after]: primero el global y luego cada básico, en el orden de [after]. Un
+     * básico que antes no tenía rango (la primera vez que se hace) no cuenta como subida, ni el global sin rango previo.
+     */
+    fun rankUps(before: StrengthRankSummary?, after: StrengthRankSummary?): List<RankUp> {
+        if (before == null || after == null) return emptyList()
+        val overall = RankUp(null, before.overall, after.overall, after.progress).takeIf { after.overall > before.overall }
+        val previous = before.lifts.associateBy { it.liftId }
+        val lifts = after.lifts.mapNotNull { now ->
+            val was = previous[now.liftId] ?: return@mapNotNull null
+            RankUp(now.liftId, was.rank, now.rank, now.progress, now.oneRepMaxKg, now.kgToNext).takeIf { now.rank > was.rank }
+        }
+        return listOfNotNull(overall) + lifts
+    }
+
+    /** Las subidas de rango que trae [finished]: el historial sin él frente al historial con él, mismo peso y sexo. */
+    fun rankUps(history: List<Workout>, finished: Workout, bodyWeightKg: Double?, sex: Sex?): List<RankUp> {
+        val others = history.filter { it.id != finished.id }
+        return rankUps(summary(others, bodyWeightKg, sex), summary(others + finished, bodyWeightKg, sex))
+    }
 }

@@ -435,8 +435,9 @@ fun SetRow(
                     // Al completarla, la marca da un pequeño salto (con «reducir animaciones» del sistema no se nota)
                     val pop = remember { androidx.compose.animation.core.Animatable(1f) }
                     var seen by remember { mutableStateOf(set.completed) }
+                    val reducedMotion = com.bestrong.mobile.ui.components.rememberReducedMotion()
                     LaunchedEffect(set.completed) {
-                        if (set.completed && !seen) {
+                        if (set.completed && !seen && !reducedMotion) {
                             pop.animateTo(POP_SCALE, androidx.compose.animation.core.tween(POP_MS))
                             pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f))
                         }
@@ -448,10 +449,17 @@ fun SetRow(
                         // Aurora: recuadro verde con ✓ al hacerla; pendiente, recuadro apagado (violeta si es la que toca)
                         shape = if (aurora) RoundedCornerShape(12.dp) else androidx.compose.material3.IconButtonDefaults.filledShape,
                         colors = if (aurora) {
+                            // El verde se rellena en un momento (a la vez que el salto), no de golpe
+                            val pending = if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
+                            val fill by androidx.compose.animation.animateColorAsState(
+                                if (set.completed) com.bestrong.mobile.ui.theme.enfoque.done else pending,
+                                androidx.compose.animation.core.tween(if (reducedMotion) 0 else CHECK_FILL_MS),
+                                label = "checkFill",
+                            )
                             androidx.compose.material3.IconButtonDefaults.filledIconToggleButtonColors(
-                                containerColor = if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                                containerColor = fill,
                                 contentColor = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                checkedContainerColor = com.bestrong.mobile.ui.theme.enfoque.done,
+                                checkedContainerColor = fill,
                                 checkedContentColor = MaterialTheme.colorScheme.onTertiary,
                             )
                         } else {
@@ -645,6 +653,7 @@ private fun CardioElapsed(startedAtEpochMs: Long, modifier: Modifier) {
 /** El salto de la marca al completar una serie: cuánto crece y cuánto tarda en crecer. */
 private const val POP_SCALE = 1.25f
 private const val POP_MS = 110
+private const val CHECK_FILL_MS = 220
 
 /** El consejo de deslizar las series (se quita solo en cuanto se usa el gesto o tras unas series). */
 internal const val SWIPE_TIP_ID = "swipe_sets"
