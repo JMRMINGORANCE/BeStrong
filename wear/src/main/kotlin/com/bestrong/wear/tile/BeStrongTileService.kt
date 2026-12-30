@@ -50,6 +50,8 @@ class BeStrongTileService : TileService() {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         val week = WorkoutStats.weeklySummary(history, 1, today, zone).first()
+        // Objetivo de la semana cumplido: la cifra en verde (hecho); si no, en violeta (progreso)
+        val goalMet = week.workouts >= container.store.settings.value.weeklyGoal.coerceAtLeast(1)
         val streak = WorkoutStats.weeklyStreak(history, today, zone)
 
         val launch = ModifiersBuilders.Clickable.Builder()
@@ -70,37 +72,40 @@ class BeStrongTileService : TileService() {
             .addContent(
                 Text.Builder(this, "${week.workouts}")
                     .setTypography(Typography.TYPOGRAPHY_DISPLAY1)
-                    .setColor(argb(BRAND))
+                    .setColor(argb(if (goalMet) AuroraTile.DONE else AuroraTile.VIOLET))
                     .build(),
             )
             .addContent(
                 Text.Builder(this, getString(R.string.tile_week))
                     .setTypography(Typography.TYPOGRAPHY_CAPTION2)
-                    .setColor(argb(0xFFFFFFFF.toInt()))
+                    .setColor(argb(AuroraTile.TEXT))
                     .build(),
             )
             .addContent(
                 Text.Builder(this, getString(R.string.tile_streak, streak, container.store.settings.value.unit.formatVolume(week.volume)))
                     .setTypography(Typography.TYPOGRAPHY_CAPTION2)
-                    .setColor(argb(0xFFBDBDBD.toInt()))
+                    .setColor(argb(AuroraTile.MUTED))
                     .build(),
             )
             .build()
 
-        return PrimaryLayout.Builder(device)
-            .setResponsiveContentInsetEnabled(true)
-            .setPrimaryLabelTextContent(
-                Text.Builder(this, "BeStrong").setTypography(Typography.TYPOGRAPHY_CAPTION1).setColor(argb(BRAND)).build(),
-            )
-            .setContent(content)
-            .setPrimaryChipContent(
-                CompactChip.Builder(this, getString(if (active != null) R.string.continue_ else R.string.train), launch, device).build(),
-            )
-            .build()
+        return AuroraTile.background(
+            PrimaryLayout.Builder(device)
+                .setResponsiveContentInsetEnabled(true)
+                .setPrimaryLabelTextContent(
+                    Text.Builder(this, "BeStrong").setTypography(Typography.TYPOGRAPHY_CAPTION1).setColor(argb(AuroraTile.KICKER)).build(),
+                )
+                .setContent(content)
+                .setPrimaryChipContent(
+                    CompactChip.Builder(this, getString(if (active != null) R.string.continue_ else R.string.train), launch, device)
+                        .setChipColors(AuroraTile.chipColors)
+                        .build(),
+                )
+                .build(),
+        )
     }
 
     private companion object {
         const val RESOURCES_VERSION = "1"
-        const val BRAND = 0xFFFF6B1A.toInt()
     }
 }

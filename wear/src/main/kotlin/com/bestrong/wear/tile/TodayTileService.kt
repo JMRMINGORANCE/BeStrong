@@ -15,7 +15,6 @@ import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.bestrong.core.model.Routine
-import com.bestrong.designsystem.BeStrongPalette
 import com.bestrong.wear.MainActivity
 import com.bestrong.wear.R
 import com.bestrong.wear.WearContainer
@@ -62,7 +61,7 @@ class TodayTileService : TileService() {
             .addContent(
                 Text.Builder(this, routine?.name ?: getString(R.string.tile_today_none))
                     .setTypography(Typography.TYPOGRAPHY_TITLE3)
-                    .setColor(argb(0xFFFFFFFF.toInt()))
+                    .setColor(argb(AuroraTile.TEXT))
                     // Dos líneas como máximo: con letra grande, tres empujaban el resto fuera del tile
                     .setMaxLines(2)
                     .build(),
@@ -71,21 +70,23 @@ class TodayTileService : TileService() {
             content.addContent(
                 Text.Builder(this, resources.getQuantityString(R.plurals.n_exercises, it.exercises.size, it.exercises.size))
                     .setTypography(Typography.TYPOGRAPHY_CAPTION2)
-                    .setColor(argb(0xFFBDBDBD.toInt()))
+                    .setColor(argb(AuroraTile.MUTED))
                     .build(),
             )
-            firstTarget(it)?.let { target -> content.addContent(caption(target, BeStrongPalette.OrangeArgb)) }
+            firstTarget(it)?.let { target -> content.addContent(caption(target, AuroraTile.KICKER)) }
         }
-        cardioLine()?.let { content.addContent(caption(it, 0xFFBDBDBD.toInt())) }
+        cardioLine()?.let { content.addContent(caption(it, AuroraTile.MUTED)) }
 
-        return PrimaryLayout.Builder(device)
-            .setResponsiveContentInsetEnabled(true)
-            .setPrimaryLabelTextContent(
-                Text.Builder(this, getString(R.string.tile_today)).setTypography(Typography.TYPOGRAPHY_CAPTION1).setColor(argb(BeStrongPalette.OrangeArgb)).build(),
-            )
-            .setContent(content.build())
-            .setPrimaryChipContent(CompactChip.Builder(this, getString(R.string.tile_start), launch, device).build())
-            .build()
+        return AuroraTile.background(
+            PrimaryLayout.Builder(device)
+                .setResponsiveContentInsetEnabled(true)
+                .setPrimaryLabelTextContent(
+                    Text.Builder(this, getString(R.string.tile_today)).setTypography(Typography.TYPOGRAPHY_CAPTION1).setColor(argb(AuroraTile.KICKER)).build(),
+                )
+                .setContent(content.build())
+                .setPrimaryChipContent(CompactChip.Builder(this, getString(R.string.tile_start), launch, device).setChipColors(AuroraTile.chipColors).build())
+                .build(),
+        )
     }
 
     private fun caption(text: String, color: Int) =

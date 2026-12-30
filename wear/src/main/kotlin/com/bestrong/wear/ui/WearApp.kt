@@ -25,6 +25,7 @@ object WearRoutes {
     const val CARDIO = "cardio"
     const val ROUTINE_NEW = "routine_new"
     const val CALIBRATE = "calibrate"
+    const val SETTINGS = "settings"
     const val ROUTINE_PREVIEW = "routine_preview/{id}"
 
     fun routinePreview(id: String) = "routine_preview/$id"
@@ -97,7 +98,7 @@ fun WearApp(container: WearContainer, startRequest: StateFlow<String?>, ambient:
             }
             // Solo en pantallas sin nada a medias (el editor de rutinas perdería lo añadido y el cardio su resumen)
             val route = nav.currentBackStackEntryAsState().value?.destination?.route
-            if (isAmbient && route in setOf(WearRoutes.HOME, WearRoutes.SUMMARY, WearRoutes.ROUTINE_PREVIEW)) {
+            if (isAmbient && route in setOf(WearRoutes.HOME, WearRoutes.SUMMARY, WearRoutes.ROUTINE_PREVIEW, WearRoutes.SETTINGS)) {
                 AmbientIdleScreen()
                 return@CompositionLocalProvider
             }
@@ -111,8 +112,10 @@ fun WearApp(container: WearContainer, startRequest: StateFlow<String?>, ambient:
                             onCardio = { nav.navigate(WearRoutes.CARDIO) { launchSingleTop = true } },
                             onCreateRoutine = { nav.navigate(WearRoutes.ROUTINE_NEW) },
                             onPreview = { id -> nav.navigate(WearRoutes.routinePreview(id)) },
+                            onSettings = { nav.navigate(WearRoutes.SETTINGS) { launchSingleTop = true } },
                         )
                     }
+                    composable(WearRoutes.SETTINGS) { WatchSettingsScreen(container) }
                     composable(WearRoutes.ROUTINE_PREVIEW) { entry ->
                         RoutinePreviewScreen(container, entry.arguments?.getString("id").orEmpty()) {
                             nav.navigate(WearRoutes.WORKOUT) {

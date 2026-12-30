@@ -189,6 +189,11 @@ data class SharedSettings(
     val weeklyCardioMin: Int? = null,
     /** Mancuernas apuntadas como total del par (elegido en el móvil): el reloj muestra y entiende el mismo peso. */
     val dumbbellTotal: Boolean = false,
+    /**
+     * Rango global de fuerza calculado en el móvil (nombre de [com.bestrong.core.stats.Rank], «ORO»); null sin peso
+     * corporal o sin básicos. El reloj lo enseña en Inicio.
+     */
+    val rankId: String? = null,
 ) {
     /** 2 con [dumbbellTotal] en un ejercicio con mancuernas; si no, 1 (el peso se guarda siempre por mancuerna). */
     fun weightFactor(exercise: com.bestrong.core.model.Exercise): Int =

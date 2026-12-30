@@ -109,6 +109,11 @@ private fun Context.haptic(pattern: LongArray) {
     vibrator?.vibrate(VibrationEffect.createWaveform(pattern, -1))
 }
 
+/** Vibración corta de serie hecha, salvo que se haya apagado en los ajustes del reloj. */
+private fun Context.setDoneHaptic(store: WearStore) {
+    if (store.setDoneHaptic) haptic(Haptics.SET_DONE)
+}
+
 /** Asistidas (peso negativo, puesto en el móvil) siguen negativas; si no, no baja de 0. */
 private fun nextWeight(current: Double, delta: Double): Double {
     val next = current + delta
@@ -582,14 +587,14 @@ class WorkoutSession @Inject constructor(
         if (we.exercise.tracking == TrackingType.CARDIO && !s.isRunning) {
             stopRest()
             edit { WorkoutEditor.startCardio(it, we.id, s.id) }
-            context.haptic(Haptics.SET_DONE)
+            context.setDoneHaptic(store)
             return false
         }
         edit { w -> WorkoutEditor.toggleSetCompleted(withCountedReps(w, we, s), we.id, s.id) }
         repCounter.reset()
         val updated = _workout.value ?: w0
         val done = updated.exercises.firstOrNull { it.id == we.id }?.sets?.firstOrNull { it.id == s.id }
-        if (done != null && isRecord(we.exercise.id, we.exercise.tracking, done)) celebrateRecord() else context.haptic(Haptics.SET_DONE)
+        if (done != null && isRecord(we.exercise.id, we.exercise.tracking, done)) celebrateRecord() else context.setDoneHaptic(store)
         val (next, restSeconds) = WorkoutEditor.afterSetCompleted(updated, index, store.settings.value.warmupRestSeconds)
         next?.let { _exerciseIndex.value = it }
         return if (next != null && restSeconds > 0) {
@@ -882,7 +887,7 @@ class WorkoutSession @Inject constructor(
             val restedSec = ((System.currentTimeMillis() - (rest.endsAtEpochMs - rest.totalSeconds * 1000L)) / 1000).toInt()
             if (HeartRate.isRecovered(bpm, restPeakBpm, restedSec, maxHr = store.maxHeartRate)) {
                 _recovered.value = true
-                context.haptic(Haptics.RECOVERED)
+                if (store.recoveredHaptic) context.haptic(Haptics.RECOVERED)
             }
         }
         publishHeartRate()

@@ -10,6 +10,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.ImageDecoderDecoder
 import com.bestrong.core.stats.RecordType
+import com.bestrong.core.stats.StrengthRank
 import com.bestrong.core.stats.WorkoutStats
 import com.bestrong.core.sync.SharedSettings
 import com.bestrong.mobile.backup.AutoBackupWorker
@@ -155,9 +156,16 @@ class AppSync @Inject constructor(
             emitAll(repository.history.dropWhile { it.isEmpty() }.map(::bestsOf))
             // La primera lista de la base de datos suele ser la misma que ya se leyó: no se reenvía
         }.distinctUntilChanged().flowOn(Dispatchers.Default)
+        // Rango global de fuerza, como en el perfil (último peso apuntado y sexo): el reloj lo enseña en Inicio
+        val rank = combine(
+            repository.history,
+            repository.measurements.map { m -> m.sortedByDescending { it.dateEpochMs }.firstNotNullOfOrNull { it.weightKg } }.distinctUntilChanged(),
+            settings.settings.map { it.sex }.distinctUntilChanged(),
+        ) { history, bodyWeight, sex -> StrengthRank.summary(history, bodyWeight, sex)?.overall?.name }
+            .distinctUntilChanged().flowOn(Dispatchers.Default)
         combine(
-            settings.settings, repository.activeProgram, notes, bests,
-        ) { s, program, pinned, (best1rm, heaviest) ->
+            settings.settings, repository.activeProgram, notes, bests, rank,
+        ) { s, program, pinned, (best1rm, heaviest), rankId ->
             SharedSettings(
                 s.unit, s.progressionEnabled, s.restVibration,
                 weeklyGoal = program?.weeklyGoal ?: s.weeklyGoal,
@@ -180,6 +188,7 @@ class AppSync @Inject constructor(
                 visualStyle = s.appearance.style.name,
                 accentColor = s.appearance.accent.name,
                 nextExerciseCard = s.nextExerciseCard,
+                rankId = rankId,
             )
         }.distinctUntilChanged()
             .collect { watchSync.pushSettings(it) }

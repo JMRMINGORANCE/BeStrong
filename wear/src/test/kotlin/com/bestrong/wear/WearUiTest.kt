@@ -110,6 +110,27 @@ class WearUiTest {
         shot("cardio_pick")
     }
 
+    /** El rango que manda el móvil sale en Inicio y «Ajustes», al final de la lista, abre los ajustes del reloj. */
+    @Test
+    fun rank_and_settings() {
+        compose.mainClock.autoAdvance = false
+        settle()
+        val store = (compose.activity.application as BeStrongWearApp).container.store
+        compose.activity.runOnUiThread { store.setSettings(com.bestrong.core.sync.SharedSettings(rankId = "ORO")) }
+        settle()
+        compose.onNodeWithContentDescription("Rango: Oro").assertExists()
+        shot("home_rank")
+        repeat(12) {
+            if (compose.onAllNodesWithText("Ajustes").fetchSemanticsNodes().isNotEmpty()) return@repeat
+            compose.onNode(hasScrollToIndexAction()).performTouchInput { swipeUp() }
+            settle()
+        }
+        compose.onNodeWithText("Ajustes").performClick()
+        settle()
+        compose.onNodeWithText("Vibrar al completar serie").assertExists()
+        shot("settings")
+    }
+
     @Test
     fun create_routine_on_watch() {
         compose.mainClock.autoAdvance = false
