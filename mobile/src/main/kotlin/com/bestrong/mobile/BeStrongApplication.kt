@@ -76,6 +76,8 @@ class AppSync @Inject constructor(
         runCatching { ImagePrefetchWorker.schedule(context) }
         // Resumen de la semana el domingo por la tarde
         runCatching { WeeklySummaryWorker.schedule(context) }
+        // Avisos inteligentes cada mañana (si están desactivados, el trabajo no avisa)
+        runCatching { com.bestrong.mobile.notify.SmartNudgeWorker.schedule(context) }
         // Avisos del equipo (cada pocas horas, solo con conexión)
         runCatching { AnnouncementsWorker.schedule(context) }
         // Propuestas de este usuario que ya se han hecho: notificación con la app cerrada (una vez por propuesta)

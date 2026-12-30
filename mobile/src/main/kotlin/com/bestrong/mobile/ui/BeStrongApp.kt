@@ -102,6 +102,7 @@ private object Routes {
     const val EXERCISE = "exercise/{id}"
     const val MEASUREMENTS = "measurements"
     const val PICKED = "picked_exercises"
+    const val PICKED_SUPERSET = "picked_superset"
     const val EXISTING = "picker_existing"
     const val SEARCH = "search"
 
@@ -417,6 +418,11 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                                     exercisesVm,
                                     onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
                                     onEditRoutine = { nav.navigate(Routes.routine(it)) { launchSingleTop = true } },
+                                    // Los programas viven en Entrenar: se va allí y se abren
+                                    programs = com.bestrong.mobile.ui.exercises.ProgramActions(
+                                        onReady = { home.openPrograms(com.bestrong.mobile.ui.home.PROGRAMS_READY); nav.navigateTopLevel(TopLevel.TRAIN.route) },
+                                        onCreate = { home.openPrograms(com.bestrong.mobile.ui.home.PROGRAMS_CREATE); nav.navigateTopLevel(TopLevel.TRAIN.route) },
+                                    ),
                                 )
                             }
                             composable(Routes.PROFILE) { profileEntry ->
@@ -454,7 +460,7 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                                 val picked by backStackEntry.savedStateHandle.getStateFlow<ArrayList<String>?>(Routes.PICKED, null).collectAsStateWithLifecycle()
                                 LaunchedEffect(picked) {
                                     picked?.let {
-                                        vm.addExercises(it)
+                                        vm.addExercises(it, backStackEntry.savedStateHandle.remove<Boolean>(Routes.PICKED_SUPERSET) == true)
                                         backStackEntry.savedStateHandle[Routes.PICKED] = null
                                     }
                                 }
@@ -480,9 +486,11 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                                     vm = hiltViewModel<ExercisesViewModel>(),
                                     existing = remember { nav.previousBackStackEntry?.savedStateHandle?.get<ArrayList<String>>(Routes.EXISTING)?.toSet().orEmpty() },
                                     onBack = { nav.popBackStack() },
-                                    onPicked = { ids ->
+                                    onPicked = { ids, superset ->
                                         // Solo desde el selector visible: un segundo toque durante la animación cerraba también el editor
                                         if (nav.currentBackStackEntry?.destination?.route == Routes.PICKER) {
+                                            // Antes que la lista: quien la recoge mira si van en superserie
+                                            nav.previousBackStackEntry?.savedStateHandle?.set(Routes.PICKED_SUPERSET, superset)
                                             nav.previousBackStackEntry?.savedStateHandle?.set(Routes.PICKED, ArrayList(ids))
                                             nav.popBackStack()
                                         }
@@ -495,7 +503,7 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                                 val picked by backStackEntry.savedStateHandle.getStateFlow<ArrayList<String>?>(Routes.PICKED, null).collectAsStateWithLifecycle()
                                 LaunchedEffect(picked) {
                                     picked?.let {
-                                        vm.addExercises(it)
+                                        vm.addExercises(it, backStackEntry.savedStateHandle.remove<Boolean>(Routes.PICKED_SUPERSET) == true)
                                         backStackEntry.savedStateHandle[Routes.PICKED] = null
                                     }
                                 }

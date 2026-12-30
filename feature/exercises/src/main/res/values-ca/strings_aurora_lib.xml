@@ -36,4 +36,11 @@
         <item quantity="one">%1$d dia per setmana</item>
         <item quantity="other">%1$d dies per setmana</item>
     </plurals>
+    <string name="aur_lib_programs">Programes</string>
+    <string name="aur_lib_ready_programs">Programes fets</string>
+    <string name="aur_lib_ready_programs_body">Clàssics provats, a punt per començar</string>
+    <string name="aur_lib_create_program">Crear programa</string>
+    <string name="aur_lib_create_program_body">A la teva mida en un minut</string>
+    <string name="aur_lib_picker_superset">Afegir com a supersèrie</string>
+    <string name="aur_lib_picker_superset_body">Seguits, sense descans entre ells</string>
 </resources>

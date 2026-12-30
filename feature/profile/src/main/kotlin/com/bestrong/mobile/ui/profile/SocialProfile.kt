@@ -50,8 +50,28 @@ import com.bestrong.mobile.ui.components.formatDate
 import com.bestrong.mobile.ui.theme.enfoque
 
 /** Perfil de un amigo (solo lectura): cabecera, récords y sus últimos entrenos, que se pueden copiar o empezar. */
-internal fun LazyListScope.friendProfileItems(profile: SharedProfile, modifier: Modifier, vm: SocialViewModel, onStartRoutine: (Routine) -> Unit) {
+internal fun LazyListScope.friendProfileItems(
+    profile: SharedProfile,
+    modifier: Modifier,
+    vm: SocialViewModel,
+    onStartRoutine: (Routine) -> Unit,
+    /** 0 = su perfil, 1 = comparar contigo (y el reto de la semana). */
+    tab: Int = 0,
+    onTab: (Int) -> Unit = {},
+) {
     item { ProfileHeader(profile, modifier) }
+    item {
+        com.bestrong.mobile.ui.components.EnfoqueSegments(
+            listOf(stringResource(R.string.ch_profile_tab), stringResource(R.string.ch_compare_title)),
+            tab,
+            onTab,
+            modifier.fillMaxWidth(),
+        )
+    }
+    if (tab == 1) {
+        compareItems(profile, modifier, vm)
+        return
+    }
     item { TotalsCard(profile, modifier) }
     if (profile.records.isNotEmpty()) item { RecordsList(profile.records, modifier) }
     item { BlockTitle(stringResource(R.string.social_recent), modifier) }
@@ -100,7 +120,7 @@ internal fun TotalsCard(profile: SharedProfile, modifier: Modifier = Modifier) {
 }
 
 /** 12 400 kg → «12,4k»: el volumen total crece mucho y no cabe en un tercio de tarjeta. */
-private fun compactWeight(kg: Double, unit: WeightUnit): String {
+internal fun compactWeight(kg: Double, unit: WeightUnit): String {
     val v = unit.fromKg(kg)
     return if (v >= THOUSAND) com.bestrong.core.util.formatWeight(kotlin.math.round(v / THOUSAND * 10) / 10) + "k" else unit.format(kg)
 }

@@ -36,4 +36,11 @@
         <item quantity="one">%1$d jour par semaine</item>
         <item quantity="other">%1$d jours par semaine</item>
     </plurals>
+    <string name="aur_lib_programs">Programmes</string>
+    <string name="aur_lib_ready_programs">Programmes prêts</string>
+    <string name="aur_lib_ready_programs_body">Classiques éprouvés, prêts à démarrer</string>
+    <string name="aur_lib_create_program">Créer un programme</string>
+    <string name="aur_lib_create_program_body">Sur mesure en une minute</string>
+    <string name="aur_lib_picker_superset">Ajouter en superset</string>
+    <string name="aur_lib_picker_superset_body">Enchaînés, sans repos entre eux</string>
 </resources>

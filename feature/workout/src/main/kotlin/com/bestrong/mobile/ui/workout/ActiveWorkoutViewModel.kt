@@ -222,12 +222,12 @@ class ActiveWorkoutViewModel @Inject constructor(
     /** Notas del entreno («dormí mal, hombro cargado»), también durante la sesión. */
     fun setWorkoutNotes(notes: String) = edit { it.copy(notes = notes.trim()) }
 
-    fun addExercises(ids: List<String>) {
+    fun addExercises(ids: List<String>, superset: Boolean = false) {
         val exercises = ids.mapNotNull { repo.exercise(it) }
         val lookup = actions.prefillLookup()
         val history = repo.history.value
         // Descanso automático según el tipo de ejercicio (o el que usaste la última vez)
-        edit { WorkoutEditor.addExercises(it, exercises, lookup, restFor = { ex -> RestPolicy.restFor(ex, history) }) }
+        edit { WorkoutEditor.addExercises(it, exercises, lookup, restFor = { ex -> RestPolicy.restFor(ex, history) }, superset = superset) }
     }
 
     // --- Deshacer --------------------------------------------------------------------------

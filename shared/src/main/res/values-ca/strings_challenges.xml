@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retos y comparación con amigos (sin servidor). -->
+<resources>
+    <string name="ch_profile_tab">Perfil</string>
+    <string name="ch_compare_title">Comparar</string>
+    <string name="ch_this_week">Aquesta setmana</string>
+    <string name="ch_four_weeks">Últimes 4 setmanes</string>
+    <string name="ch_you">Tu</string>
+    <string name="ch_sessions">Sessions</string>
+    <string name="ch_volume">Volum</string>
+    <string name="ch_best_lifts">Millor 1RM estimat</string>
+    <string name="ch_stale_unknown">Dades d\'un enllaç antic · demana-li\'n un de nou</string>
+    <string name="ch_fresh">Dades d\'avui</string>
+    <string name="ch_partial">≥: el seu enllaç només porta els darrers entrenaments, pot portar-ne més</string>
+    <string name="ch_challenge_title">Repte de la setmana</string>
+    <string name="ch_leader_me">Vas per davant</string>
+    <string name="ch_leader_friend">%1$s va per davant</string>
+    <string name="ch_leader_tie">Aneu empatats</string>
+    <string name="ch_share">Compartir repte</string>
+    <string name="ch_share_sessions">Et repto aquesta setmana: qui entrena més dies? Jo en porto %1$d. Obre el meu perfil a BeStrong i envia\'m el teu: %2$s</string>
+    <string name="ch_share_volume">Et repto aquesta setmana: qui mou més volum? Jo en porto %1$s. Obre el meu perfil a BeStrong i envia\'m el teu: %2$s</string>
+    <string name="ch_need_name">Posa el teu nom a «Compartir el meu perfil» per poder reptar</string>
+    <plurals name="ch_stale">
+        <item quantity="one">Dades de fa %1$d dia · demana-li un enllaç nou</item>
+        <item quantity="many">Dades de fa %1$d dies · demana-li un enllaç nou</item>
+        <item quantity="other">Dades de fa %1$d dies · demana-li un enllaç nou</item>
+    </plurals>
+</resources>

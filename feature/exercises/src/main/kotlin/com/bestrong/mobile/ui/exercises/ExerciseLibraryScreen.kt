@@ -104,6 +104,8 @@ fun ExerciseLibraryScreen(
     onOpenProfile: () -> Unit = {},
     /** Abrir una rutina en el editor (null = nueva). */
     onEditRoutine: (String?) -> Unit = {},
+    /** «Programas listos» y «Crear programa» de Rutinas (null = sin el bloque). */
+    programs: ProgramActions? = null,
 ) {
     // 0 = Rutinas, 1 = Ejercicios (lo que se abre por defecto, como antes la pestaña)
     var segment by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(1) }
@@ -139,7 +141,7 @@ fun ExerciseLibraryScreen(
                     if (segment == 0) {
                         val lastDone by vm.routineLastDone.collectAsStateWithLifecycle()
                         val program by vm.programSession.collectAsStateWithLifecycle()
-                        RoutinesList(routines, onEditRoutine, lastDone = lastDone, program = program)
+                        RoutinesList(routines, onEditRoutine, lastDone = lastDone, program = program, programs = programs)
                     } else {
                         ExerciseSearchList(
                             vm = vm,
@@ -189,7 +191,13 @@ private fun LibraryHeader(vm: ExercisesViewModel, routineCount: Int, onOpenProfi
 /** Selector a pantalla completa (añadir ejercicios a un entrenamiento o rutina). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExercisePickerScreen(vm: ExercisesViewModel, onBack: () -> Unit, onPicked: (List<String>) -> Unit, existing: Set<String> = emptySet()) {
+fun ExercisePickerScreen(
+    vm: ExercisesViewModel,
+    onBack: () -> Unit,
+    /** Los elegidos y si van juntos en una superserie (opción de abajo, con dos o más). */
+    onPicked: (ids: List<String>, superset: Boolean) -> Unit,
+    existing: Set<String> = emptySet(),
+) {
     // Antes de que la lista empiece a recogerse (se compone después)
     vm.favoritesFirst = true
     // Lo elegido sobrevive al giro y al abrir un plegable
@@ -198,13 +206,16 @@ fun ExercisePickerScreen(vm: ExercisesViewModel, onBack: () -> Unit, onPicked: (
     ) { mutableStateListOf<String>() }
     // Salir con ejercicios marcados no los tira sin avisar (Atrás por costumbre tras elegir cinco)
     var confirmLeave by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    // «Añadir como superserie»: solo cuenta con dos o más marcados
+    var superset by rememberSaveable { mutableStateOf(false) }
+    val done = { onPicked(picked.toList(), superset && picked.size >= 2) }
     val leave = { if (picked.isEmpty()) onBack() else confirmLeave = true }
     androidx.activity.compose.BackHandler(enabled = picked.isNotEmpty()) { confirmLeave = true }
     if (confirmLeave) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmLeave = false },
             title = { Text(stringResource(R.string.picker_leave_q)) },
-            confirmButton = { androidx.compose.material3.Button(onClick = { confirmLeave = false; onPicked(picked.toList()) }) { Text(stringResource(R.string.add_n, picked.size)) } },
+            confirmButton = { androidx.compose.material3.Button(onClick = { confirmLeave = false; done() }) { Text(stringResource(R.string.add_n, picked.size)) } },
             dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmLeave = false; onBack() }) { Text(stringResource(R.string.action_discard)) } },
         )
     }
@@ -218,7 +229,10 @@ fun ExercisePickerScreen(vm: ExercisesViewModel, onBack: () -> Unit, onPicked: (
             androidx.compose.foundation.layout.Box(
                 Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.navigationBars.union(androidx.compose.foundation.layout.WindowInsets.ime)),
             ) {
-                if (picked.isNotEmpty()) PickerAddBar(picked.size, { onPicked(picked.toList()) })
+                Column {
+                    if (picked.size >= 2) PickerSupersetToggle(superset) { superset = it }
+                    if (picked.isNotEmpty()) PickerAddBar(picked.size, done)
+                }
             }
         },
     ) { padding ->

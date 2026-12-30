@@ -30,13 +30,16 @@ object WorkoutEditor {
         }
     }
 
+    /** Añade [exercises] al final; con [superset] (y dos o más) van juntos en una superserie nueva. */
     fun addExercises(
         workout: Workout,
         exercises: List<Exercise>,
         previousSets: (String) -> List<WorkoutSet> = { emptyList() },
         restFor: (Exercise) -> Int = { RestPolicy.defaultFor(it) },
-    ): Workout =
-        workout.copy(
+        superset: Boolean = false,
+    ): Workout {
+        val group = if (superset && exercises.size >= 2) com.bestrong.core.util.newId() else null
+        return workout.copy(
             exercises = workout.exercises + exercises.map { ex ->
                 val prev = previousSets(ex.id)
                 val sets = if (prev.isNotEmpty()) {
@@ -55,9 +58,10 @@ object WorkoutEditor {
                         )
                     }
                 }
-                WorkoutExercise(exercise = ex, sets = sets, restSeconds = restFor(ex))
+                WorkoutExercise(exercise = ex, sets = sets, restSeconds = restFor(ex), supersetId = group)
             },
         )
+    }
 
     // --- Orden y tiempo restante ----------------------------------------------------------
 

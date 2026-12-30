@@ -154,6 +154,33 @@ class HomeViewModel @Inject constructor(
         com.bestrong.core.training.QuickRoutines.forDay(routines, history, LocalDate.now().dayOfWeek.value)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    private val _programsRequests = kotlinx.coroutines.channels.Channel<String>(kotlinx.coroutines.channels.Channel.CONFLATED)
+
+    /** Peticiones de abrir Programas desde otra pestaña ([PROGRAMS_READY] o [PROGRAMS_CREATE]); Inicio las atiende al verse. */
+    val programsRequests: kotlinx.coroutines.flow.Flow<String> = _programsRequests.receiveAsFlow()
+
+    fun openPrograms(page: String) {
+        _programsRequests.trySend(page)
+    }
+
+    /**
+     * Aviso inteligente de hoy para la tarjeta de Hoy (el mismo que la notificación de la mañana): null si no hay, si
+     * están desactivados o si se descartó hoy.
+     */
+    val nudge: StateFlow<com.bestrong.core.training.Nudge?> =
+        combine(repo.history, settingsStore.settings, today, suggestedRoutine, repo.activeProgram) { history, s, session, suggested, active ->
+            if (!s.smartNudges) return@combine null
+            val zone = ZoneId.systemDefault()
+            val day = LocalDate.now(zone)
+            com.bestrong.core.training.Nudges.compute(history, session?.routine ?: suggested, active?.weeklyGoal ?: s.weeklyGoal, day, zone)
+                .firstOrNull()?.takeIf { s.nudgeDismissed != dismissKey(day, it) }
+        }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Oculta el aviso de hoy (mañana, o si cambia, vuelve a salir). */
+    fun dismissNudge(nudge: com.bestrong.core.training.Nudge) = settingsStore.update { it.copy(nudgeDismissed = dismissKey(LocalDate.now(), nudge)) }
+
+    private fun dismissKey(day: LocalDate, nudge: com.bestrong.core.training.Nudge) = "${day.toEpochDay()}|${nudge.key}"
+
     /** Semana actual: días entrenados frente al objetivo, adherencia de las 8 semanas anteriores, racha y volumen. */
     val week: StateFlow<WeekProgress> = combine(repo.history, repo.activeProgram, settingsStore.settings, dayTick) { history, active, s, _ ->
         val zone = ZoneId.systemDefault()
