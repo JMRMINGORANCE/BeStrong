@@ -224,5 +224,6 @@ internal fun RankSlot(rankId: String?, modifier: Modifier = Modifier) {
 @Composable
 internal fun ButtonLabel(text: String) {
     androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
-    Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // Dos líneas con letra grande: «Escanear QR» no se queda en «Escane…»
+    Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
 }

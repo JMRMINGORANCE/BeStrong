@@ -135,7 +135,7 @@ fun MetaPill(text: String, modifier: Modifier = Modifier, icon: ImageVector? = n
 fun brandGradient(): Brush {
     val primary = MaterialTheme.colorScheme.primary
     // En el tema claro el naranja puro deja el texto blanco pequeño por debajo de 4,5:1: se oscurece un poco
-    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    val light = com.bestrong.mobile.ui.theme.LocalScreenColor.current.luminance() > 0.5f
     val start = if (light) lerp(primary, androidx.compose.ui.graphics.Color.Black, 0.15f) else primary
     // Bento no lleva degradados: el bloque destacado es del color de acción, liso
     if (com.bestrong.mobile.ui.theme.LocalAppearance.current.style.isSoft) {

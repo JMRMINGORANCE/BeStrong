@@ -30,7 +30,8 @@ fun HeroColors(content: @Composable () -> Unit) {
             primary = on,
             onPrimary = s.primary,
             tertiary = on,
-            onSurfaceVariant = on.copy(alpha = 0.74f),
+            // Texto secundario legible sobre el violeta (al 74 % no llegaba a 4,5:1)
+            onSurfaceVariant = on.copy(alpha = 0.9f),
             outline = on.copy(alpha = 0.45f),
             outlineVariant = on.copy(alpha = 0.16f),
             surfaceContainerHigh = on.copy(alpha = 0.12f),

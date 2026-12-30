@@ -42,6 +42,7 @@ private const val MUSCLES_FOLDED = 6
 
 /** Teselas de músculo por fila. */
 private const val MUSCLE_COLUMNS = 3
+private const val LARGE_FONT_SCALE = 1.3f
 
 /**
  * Biblioteca → Ejercicios sin buscar ni filtrar: «Por músculo» (una tesela por músculo con cuántos ejercicios tiene;
@@ -83,11 +84,15 @@ internal fun LazyGridScope.browseSections(
     item(key = "browse-all-title", span = full) { LibSectionTitle(stringResource(LibR.string.aur_lib_all_exercises)) }
 }
 
-/** Rejilla de músculos: tres por fila, con la imagen de uno de sus ejercicios, el nombre y cuántos hay. */
+/**
+ * Rejilla de músculos: tres por fila (dos con letra del sistema grande, para que no se corten «Cuádriceps» ni
+ * «14 ejercicios»), con la imagen de uno de sus ejercicios, el nombre y cuántos hay.
+ */
 @Composable
 private fun MuscleTiles(byMuscle: List<Pair<MuscleGroup, List<Exercise>>>, onMuscle: (MuscleGroup) -> Unit) {
+    val columns = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > LARGE_FONT_SCALE) 2 else MUSCLE_COLUMNS
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        byMuscle.chunked(MUSCLE_COLUMNS).forEach { row ->
+        byMuscle.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { (m, list) ->
                     LibCard(Modifier.weight(1f), onClick = { onMuscle(m) }, contentPadding = 14.dp, spacing = 10.dp) {
@@ -105,7 +110,7 @@ private fun MuscleTiles(byMuscle: List<Pair<MuscleGroup, List<Exercise>>>, onMus
                     }
                 }
                 // Huecos de la última fila, para que las teselas no se estiren
-                repeat(MUSCLE_COLUMNS - row.size) { Box(Modifier.weight(1f)) }
+                repeat(columns - row.size) { Box(Modifier.weight(1f)) }
             }
         }
     }

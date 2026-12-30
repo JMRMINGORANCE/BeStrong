@@ -55,6 +55,14 @@ val Rank.color: Color
         Rank.ELITE -> Color(0xFFA27BFF)
     }
 
+/**
+ * Color del rango para texto: en los temas claros se oscurece (el oro o la plata sobre blanco no llegan a 4,5:1);
+ * en los oscuros, el de siempre.
+ */
+val Rank.textColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (com.bestrong.mobile.ui.theme.LocalAppearance.current.style.dark) color else lerp(color, Color.Black, 0.5f)
+
 /** Recurso del nombre del rango («Oro», «Gold»…), para usarlo también fuera de Compose. */
 val Rank.labelRes: Int
     get() = when (this) {

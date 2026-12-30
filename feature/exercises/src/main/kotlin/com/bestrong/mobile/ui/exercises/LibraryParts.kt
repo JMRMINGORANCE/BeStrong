@@ -114,7 +114,7 @@ internal fun LibLink(text: String, onClick: () -> Unit) {
 @Composable
 internal fun linkColor(): Color {
     val scheme = MaterialTheme.colorScheme
-    return if (scheme.surface.luminance() < 0.5f) androidx.compose.ui.graphics.lerp(scheme.primary, Color.White, 0.45f) else scheme.primary
+    return if (com.bestrong.mobile.ui.theme.LocalScreenColor.current.luminance() < 0.5f) androidx.compose.ui.graphics.lerp(scheme.primary, Color.White, 0.45f) else scheme.primary
 }
 
 /** Píldora de filtro (Músculo, Equipo, Recientes, Favoritos): elegida en el color de acción. */

@@ -36,6 +36,7 @@ import com.bestrong.mobile.ui.components.RankChip
 import com.bestrong.mobile.ui.components.RankProgressBar
 import com.bestrong.mobile.ui.components.color
 import com.bestrong.mobile.ui.components.label
+import com.bestrong.mobile.ui.components.textColor
 import com.bestrong.mobile.ui.theme.FigureFont
 
 /**
@@ -86,7 +87,7 @@ private fun RankHeader(rank: StrengthRankSummary) {
             }
         }
         if (rank.overall.next != null) {
-            Text(percent, style = MaterialTheme.typography.titleLarge, fontFamily = FigureFont, fontWeight = FontWeight.Bold, color = rank.overall.color)
+            Text(percent, style = MaterialTheme.typography.titleLarge, fontFamily = FigureFont, fontWeight = FontWeight.Bold, color = rank.overall.textColor)
         }
     }
 }

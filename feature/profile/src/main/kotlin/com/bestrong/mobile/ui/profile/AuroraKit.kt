@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -63,16 +64,20 @@ internal fun AuroraCard(
 @Composable
 internal fun BigFigure(value: String, unit: String?, modifier: Modifier = Modifier, size: TextUnit = 28.sp, color: Color = Color.Unspecified) {
     Row(modifier, verticalAlignment = Alignment.Bottom) {
-        Text(
+        // Encoge antes de cortarse («8… cm») en teselas estrechas o con letra del sistema grande
+        androidx.compose.foundation.text.BasicText(
             value,
-            fontFamily = FigureFont,
-            fontWeight = FontWeight.Bold,
-            fontSize = size,
-            letterSpacing = (-0.03f * size.value).sp,
-            lineHeight = size * 1.1f,
-            color = color,
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = FigureFont,
+                fontWeight = FontWeight.Bold,
+                fontSize = size,
+                letterSpacing = (-0.03f * size.value).sp,
+                lineHeight = size * 1.1f,
+                color = color.takeOrElse { androidx.compose.material3.LocalContentColor.current },
+            ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = size * 0.5f, maxFontSize = size),
             modifier = Modifier.weight(1f, fill = false),
         )
         unit?.let {
