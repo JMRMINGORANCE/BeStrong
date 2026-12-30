@@ -23,8 +23,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material3.AlertDialog
@@ -290,6 +292,13 @@ private fun YouMenu(actions: YouActions) {
             SettingsNavRow(stringResource(R.string.records_milestones), Icons.Default.EmojiEvents, com.bestrong.mobile.ui.theme.enfoque.record, actions.onRecords, stringResource(R.string.enf_you_records_sub))
             SettingsDivider()
             SettingsNavRow(stringResource(R.string.measurements), Icons.Default.Straighten, none, actions.onMeasurements, stringResource(R.string.enf_you_measures_sub))
+        }
+        // Social sin servidor: tu perfil por enlace o QR (en violeta, la acción) y los perfiles de tus amigos
+        val openSocial = LocalOpenSocial.current
+        SettingsGroup(null) {
+            SettingsNavRow(stringResource(R.string.social_share_profile), Icons.Default.QrCode2, MaterialTheme.colorScheme.primary, { openSocial(SocialPages.SHARE) }, stringResource(R.string.social_share_profile_sub))
+            SettingsDivider()
+            SettingsNavRow(stringResource(R.string.social_friends), Icons.Default.Group, none, { openSocial(SocialPages.FRIENDS) }, stringResource(R.string.social_friends_sub))
         }
         SettingsGroup(null) {
             SettingsNavRow(stringResource(R.string.community_tab), Icons.Default.Lightbulb, none, actions.onCommunity, stringResource(R.string.community_row_body))

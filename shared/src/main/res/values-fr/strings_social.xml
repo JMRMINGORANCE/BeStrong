@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Social sin servidor: perfil compartido por enlace o QR y amigos -->
+<resources>
+    <string name="social_share_profile">Partager mon profil</string>
+    <string name="social_share_profile_sub">Lien ou QR avec tes records et tes dernières séances</string>
+    <string name="social_friends">Amis</string>
+    <string name="social_friends_sub">Profils partagés avec toi</string>
+    <string name="social_your_name">Ton nom</string>
+    <string name="social_name_hint">C\'est ainsi que tes amis te verront</string>
+    <string name="social_save">Enregistrer</string>
+    <string name="social_edit_name">Changer le nom</string>
+    <string name="social_share_link">Partager le lien</string>
+    <string name="social_share_image">Partager l\'image</string>
+    <string name="social_share_message">%1$s sur BeStrong : mes records et mes dernières séances</string>
+    <string name="social_share_chooser">Partager le profil</string>
+    <string name="social_qr_hint">Ton ami le scanne avec l\'appareil photo ou depuis BeStrong › Toi › Amis</string>
+    <string name="social_qr_desc">Code QR de ton profil</string>
+    <string name="social_profile_of">Profil de %1$s</string>
+    <string name="social_member_since">S\'entraîne depuis %1$s</string>
+    <string name="social_volume">Volume</string>
+    <string name="social_records">Records (1RM estimé)</string>
+    <string name="social_recent">Dernières séances</string>
+    <string name="social_no_recent">Aucune séance terminée pour l\'instant</string>
+    <string name="social_copy_routine">Copier comme routine</string>
+    <string name="social_start">Commencer cette séance</string>
+    <string name="social_routine_copied">Routine « %1$s » enregistrée dans Mes routines</string>
+    <string name="social_remove">Retirer des amis</string>
+    <string name="social_remove_confirm">Retirer %1$s de tes amis ? Tu pourras rouvrir son lien quand tu veux.</string>
+    <string name="social_scan">Scanner un QR</string>
+    <string name="social_paste">Coller un lien</string>
+    <string name="social_friends_empty">Quand un ami partagera son profil par lien ou QR, il apparaîtra ici.</string>
+    <string name="social_invalid_link">Ce lien de profil est illisible (coupé ou d\'une autre version)</string>
+    <string name="social_own_profile">C\'est ton propre profil</string>
+    <string name="social_friend_saved">Profil de %1$s enregistré dans Amis</string>
+    <string name="social_updated">Mis à jour le %1$s</string>
+    <string name="social_rank">Rang</string>
+    <string name="social_image_footer">Scanne-le avec l\'appareil photo pour voir mon profil sur BeStrong</string>
+    <string name="social_name_needed">Indique ton nom pour partager ton profil</string>
+    <string name="social_add_friend">Ajouter un ami</string>
+    <plurals name="social_workouts_count">
+        <item quantity="one">%d séance</item>
+        <item quantity="many">%d séances</item>
+        <item quantity="other">%d séances</item>
+    </plurals>
+</resources>

@@ -107,6 +107,10 @@ private object Routes {
 
     /** Tú (récords, medidas, ajustes y comunidad): se abre desde el avatar de cualquier pestaña. */
     const val PROFILE = "profile"
+
+    /** Compartir tu perfil, Amigos y el perfil de un amigo (también desde un enlace bestrong://profile). */
+    const val SOCIAL = "social?page={page}&link={link}"
+    fun social(page: String, link: String? = null) = "social?page=$page" + link?.let { "&link=" + android.net.Uri.encode(it) }.orEmpty()
     fun routine(id: String?) = if (id == null) "routine" else "routine?id=$id"
     fun exercise(id: String) = "exercise/$id"
 }
@@ -202,6 +206,7 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
             LaunchRequest.StartEmpty -> home.startEmpty(openWorkout)
             is LaunchRequest.StartRoutine -> home.startRoutineById(r.routineId, openWorkout)
             is LaunchRequest.ImportRoutine -> home.importRoutineLink(r.link)
+            is LaunchRequest.OpenProfile -> nav.navigate(Routes.social(com.bestrong.mobile.ui.profile.SocialPages.FRIENDS, r.link))
             is LaunchRequest.OpenMuscle -> nav.openMuscle(r.muscle)
             is LaunchRequest.OpenPastWorkout -> {
                 nav.navigateTopLevel(TopLevel.HISTORY.route)
@@ -402,13 +407,30 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                             }
                             composable(Routes.PROFILE) { profileEntry ->
                                 val openPage by profileEntry.savedStateHandle.getStateFlow<String?>(KEY_OPEN_SETTINGS, null).collectAsStateWithLifecycle()
-                                ProfileScreen(
-                                    openSettingsPage = openPage,
-                                    onSettingsPageOpened = { profileEntry.savedStateHandle[KEY_OPEN_SETTINGS] = null },
-                                    vm = hiltViewModel<ProfileViewModel>(),
-                                    onOpenMeasurements = { nav.navigate(Routes.MEASUREMENTS) { launchSingleTop = true } },
-                                    onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
+                                CompositionLocalProvider(com.bestrong.mobile.ui.profile.LocalOpenSocial provides { page -> nav.navigate(Routes.social(page)) { launchSingleTop = true } }) {
+                                    ProfileScreen(
+                                        openSettingsPage = openPage,
+                                        onSettingsPageOpened = { profileEntry.savedStateHandle[KEY_OPEN_SETTINGS] = null },
+                                        vm = hiltViewModel<ProfileViewModel>(),
+                                        onOpenMeasurements = { nav.navigate(Routes.MEASUREMENTS) { launchSingleTop = true } },
+                                        onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
+                                        onBack = { nav.popBackStack() },
+                                    )
+                                }
+                            }
+                            composable(
+                                Routes.SOCIAL,
+                                arguments = listOf(
+                                    navArgument("page") { type = NavType.StringType; defaultValue = com.bestrong.mobile.ui.profile.SocialPages.FRIENDS },
+                                    navArgument("link") { type = NavType.StringType; nullable = true },
+                                ),
+                            ) { socialEntry ->
+                                com.bestrong.mobile.ui.profile.SocialScreen(
+                                    vm = hiltViewModel(),
+                                    page = socialEntry.arguments?.getString("page") ?: com.bestrong.mobile.ui.profile.SocialPages.FRIENDS,
+                                    link = socialEntry.arguments?.getString("link"),
                                     onBack = { nav.popBackStack() },
+                                    onStartRoutine = { routine -> home.startRoutine(routine) { nav.navigate(Routes.WORKOUT) { launchSingleTop = true } } },
                                 )
                             }
                             composable(Routes.WORKOUT) { backStackEntry ->
