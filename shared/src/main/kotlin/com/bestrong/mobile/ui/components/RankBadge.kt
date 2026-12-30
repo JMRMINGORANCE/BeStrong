@@ -1,17 +1,26 @@
 package com.bestrong.mobile.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,11 +55,9 @@ val Rank.color: Color
         Rank.ELITE -> Color(0xFFA27BFF)
     }
 
-/** Nombre del rango en el idioma de la app («Oro», «Gold»…). */
-@Composable
-@ReadOnlyComposable
-fun Rank.label(): String = stringResource(
-    when (this) {
+/** Recurso del nombre del rango («Oro», «Gold»…), para usarlo también fuera de Compose. */
+val Rank.labelRes: Int
+    get() = when (this) {
         Rank.HIERRO -> R.string.aur_rank_name_iron
         Rank.BRONCE -> R.string.aur_rank_name_bronze
         Rank.PLATA -> R.string.aur_rank_name_silver
@@ -58,19 +65,43 @@ fun Rank.label(): String = stringResource(
         Rank.PLATINO -> R.string.aur_rank_name_platinum
         Rank.DIAMANTE -> R.string.aur_rank_name_diamond
         Rank.ELITE -> R.string.aur_rank_name_elite
-    },
-)
+    }
+
+/** Nombre del rango en el idioma de la app («Oro», «Gold»…). */
+@Composable
+@ReadOnlyComposable
+fun Rank.label(): String = stringResource(labelRes)
 
 /** Escudo del rango: su color con un degradado suave, un filo claro por dentro y una estrella en el centro. */
 @Composable
 fun RankBadge(rank: Rank, size: Dp, modifier: Modifier = Modifier) {
     val label = stringResource(R.string.aur_rank_cd, rank.label())
+    Canvas(modifier.size(size).clearAndSetSemantics { contentDescription = label }) { drawRankBadge(rank) }
+}
+
+/** El escudo del rango dibujado en todo el área (también fuera de Compose, p. ej. en la imagen para compartir). */
+fun DrawScope.drawRankBadge(rank: Rank) {
     val base = rank.color
-    Canvas(modifier.size(size).clearAndSetSemantics { contentDescription = label }) {
-        val shield = shieldPath(0f)
-        drawPath(shield, Brush.verticalGradient(listOf(lerp(base, Color.White, 0.35f), base, lerp(base, Color.Black, 0.25f))))
-        drawPath(shieldPath(this.size.minDimension * 0.1f), Color.White.copy(alpha = 0.45f), style = Stroke(this.size.minDimension * 0.045f))
-        drawStar(Color.White.copy(alpha = 0.92f), this.size.minDimension * 0.2f)
+    drawPath(shieldPath(0f), Brush.verticalGradient(listOf(lerp(base, Color.White, 0.35f), base, lerp(base, Color.Black, 0.25f))))
+    drawPath(shieldPath(size.minDimension * 0.1f), Color.White.copy(alpha = 0.45f), style = Stroke(size.minDimension * 0.045f))
+    drawStar(Color.White.copy(alpha = 0.92f), size.minDimension * 0.2f)
+}
+
+/**
+ * Barra redondeada del avance hacia el rango siguiente: el tramo hecho va del color del rango al del siguiente. La
+ * primera vez que se ve se rellena desde cero (breve, y nada con las animaciones del sistema quitadas).
+ */
+@Composable
+fun RankProgressBar(progress: Double, rank: Rank, modifier: Modifier = Modifier, height: Dp = 8.dp) {
+    val next = rank.next ?: rank
+    val target = progress.toFloat().coerceIn(0f, 1f)
+    val reduced = rememberReducedMotion()
+    val fill = remember { Animatable(if (reduced) target else 0f) }
+    LaunchedEffect(target) { if (reduced) fill.snapTo(target) else fill.animateTo(target, tween(FILL_MS, easing = FastOutSlowInEasing)) }
+    Box(modifier.height(height).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        if (fill.value > 0f) {
+            Box(Modifier.fillMaxHeight().fillMaxWidth(fill.value).clip(CircleShape).background(Brush.horizontalGradient(listOf(rank.color, next.color))))
+        }
     }
 }
 
@@ -128,3 +159,4 @@ private fun DrawScope.drawStar(color: Color, radius: Float) {
 }
 
 private const val STAR_POINTS = 5
+private const val FILL_MS = 400
