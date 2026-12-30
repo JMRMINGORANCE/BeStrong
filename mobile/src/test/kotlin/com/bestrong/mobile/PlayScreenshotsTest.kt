@@ -106,6 +106,8 @@ class PlayScreenshotsTest(private val qualifier: String, private val play: Strin
             )
         }
         repo.saveWorkouts(workouts)
+        // Peso corporal (~80 kg): con él sale el rango de fuerza en Progreso › Fuerza y en Tú
+        repo.saveMeasurement(com.bestrong.core.model.BodyMeasurement(dateEpochMs = now - 2 * day, weightKg = 79.6))
         val today = java.time.LocalDate.now()
         fun rs(kg: Double, reps: Int, n: Int) = List(n) { RoutineSet(weightKg = kg, reps = reps) }
         repo.saveRoutine(
