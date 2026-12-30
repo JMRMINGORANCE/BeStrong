@@ -39,6 +39,7 @@ import com.bestrong.wear.ui.ExerciseInfoScreen
 import com.bestrong.wear.ui.ExercisePickerScreen
 import com.bestrong.wear.ui.RoutineCreateScreen
 import com.bestrong.wear.ui.SummaryRings
+import com.bestrong.wear.ui.WatchSettingsScreen
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlin.math.hypot
 import org.junit.Assert.assertTrue
@@ -291,6 +292,7 @@ class WearScreenFitTest(private val lang: String, private val sizeDp: Int, priva
     fun lists() {
         start()
         val shot = { name: String -> compose.onRoot().captureRoboImage("build/outputs/roborazzi/wear_list_${name}_${lang}_${sizeDp}_${(font * 100).toInt()}.png") }
+        act { container.store.setSettings(com.bestrong.core.sync.SharedSettings(rankId = "DIAMANTE")) }
         shot("home")
         act {
             session.startEmpty()
@@ -310,6 +312,8 @@ class WearScreenFitTest(private val lang: String, private val sizeDp: Int, priva
         }
         show { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { SummaryRings(Summary(done, emptyList(), emptyList(), emptyList())) } }
         shot("rings")
+        show { WatchSettingsScreen(container) }
+        shot("settings")
     }
 
     private fun show(content: @Composable () -> Unit) = act {

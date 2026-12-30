@@ -65,6 +65,7 @@ class CardioComplicationService : SuspendingComplicationDataSourceService() {
                 val max = (goal ?: done).coerceAtLeast(1f)
                 RangedValueComplicationData.Builder(value = done.coerceAtMost(max), min = 0f, max = max, contentDescription = description)
                     .setText(text)
+                    .setColorRamp(AuroraRamp)
                     .setMonochromaticImage(icon)
                     .setTapAction(tap)
                     .build()

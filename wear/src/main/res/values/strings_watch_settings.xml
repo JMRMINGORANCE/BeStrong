@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ajustes del reloj y rango de fuerza que llega del móvil -->
+<resources>
+    <string name="watch_settings">Ajustes</string>
+    <string name="watch_settings_set_haptic">Vibrar al completar serie</string>
+    <string name="watch_settings_set_haptic_sub">Toque corto en cada serie</string>
+    <string name="watch_settings_recovered">Aviso de pulso recuperado</string>
+    <string name="watch_settings_recovered_sub">Vibra cuando ya puedes seguir</string>
+    <string name="watch_settings_from_phone">Del móvil</string>
+    <string name="watch_settings_unit">Unidad: %1$s</string>
+    <string name="watch_settings_goal">Objetivo: %1$d por semana</string>
+    <string name="watch_settings_phone_note">Se cambian en el móvil</string>
+    <string name="wear_rank_iron">Hierro</string>
+    <string name="wear_rank_bronze">Bronce</string>
+    <string name="wear_rank_silver">Plata</string>
+    <string name="wear_rank_gold">Oro</string>
+    <string name="wear_rank_platinum">Platino</string>
+    <string name="wear_rank_diamond">Diamante</string>
+    <string name="wear_rank_elite">Élite</string>
+    <string name="wear_rank_cd">Rango: %1$s</string>
+</resources>
