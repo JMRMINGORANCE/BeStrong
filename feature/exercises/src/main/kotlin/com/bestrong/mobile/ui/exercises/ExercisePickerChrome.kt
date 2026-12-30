@@ -12,14 +12,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -36,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.bestrong.mobile.feature.exercises.R as LibR
 import com.bestrong.mobile.shared.R
 import com.bestrong.mobile.ui.theme.FigureFont
 import com.bestrong.mobile.ui.theme.enfoque
@@ -100,5 +104,28 @@ internal fun PickerAddBar(count: Int, onAdd: () -> Unit, modifier: Modifier = Mo
     ) {
         Icon(Icons.Default.Add, null, tint = enfoque.onAction)
         Text(label, color = enfoque.onAction, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** «Añadir como superserie» encima del botón de añadir (con dos o más marcados): se hacen seguidos, sin descanso. */
+@Composable
+internal fun PickerSupersetToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp)
+            .heightIn(min = 56.dp)
+            .clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(1.dp, if (checked) enfoque.action else MaterialTheme.colorScheme.outlineVariant, shape)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(Icons.Default.Link, null, Modifier.size(22.dp), tint = if (checked) enfoque.action else MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            Text(stringResource(LibR.string.aur_lib_picker_superset), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(LibR.string.aur_lib_picker_superset_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+        }
+        Switch(checked = checked, onCheckedChange = null)
     }
 }

@@ -35,3 +35,15 @@ subprojects {
         }
     }
 }
+
+// Hilt trae kotlin-metadata-jvm de una versión de Kotlin anterior y no sabría leer las clases compiladas con la actual:
+// se fuerza la misma versión que el compilador de Kotlin.
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-metadata-jvm") {
+                useVersion(libs.versions.kotlin.get())
+            }
+        }
+    }
+}

@@ -2,6 +2,7 @@ package com.bestrong.core.io
 
 import com.bestrong.core.library.ExerciseLibrary
 import com.bestrong.core.library.ExerciseLibrary.normalized
+import com.bestrong.core.library.englishNames
 import com.bestrong.core.model.Equipment
 import com.bestrong.core.model.Exercise
 import com.bestrong.core.model.MuscleGroup
@@ -250,7 +251,9 @@ object WorkoutCsv {
             }
         }
 
-        val workouts = parsed.groupBy { it.key }.values.map { group ->
+        // Los ejercicios nuevos se apuntan según lo que traen sus series (una plancha por tiempo, una carrera por distancia)
+        val fitted = resolver.created.associate { ex -> ex.id to fitTracking(ex, parsed.filter { it.exercise.id == ex.id }.map { it.set }) }
+        val workouts = parsed.map { row -> fitted[row.exercise.id]?.let { row.copy(exercise = it) } ?: row }.groupBy { it.key }.values.map { group ->
             val first = group.first()
             // Ejercicios en orden de aparición; un mismo ejercicio consecutivo se agrupa
             val exercises = mutableListOf<WorkoutExercise>()
@@ -276,7 +279,24 @@ object WorkoutCsv {
             )
         }.sortedByDescending { it.startedAtEpochMs }
 
-        return ImportResult(format, workouts, resolver.created, skipped)
+        return ImportResult(format, workouts, resolver.created.map { fitted[it.id] ?: it }, skipped)
+    }
+
+    /**
+     * Tipo de registro de un ejercicio creado al importar, según sus series: con peso o repeticiones, como siempre (solo
+     * repeticiones si nunca lleva peso); sin ellas, cardio si trae distancia y por tiempo si solo trae segundos.
+     */
+    internal fun fitTracking(ex: Exercise, sets: List<WorkoutSet>): Exercise {
+        if (sets.isEmpty() || !ex.isCustom) return ex
+        val weighted = sets.any { it.weightKg > 0 }
+        val reps = sets.any { it.reps > 0 }
+        return when {
+            weighted -> ex
+            reps -> ex.copy(tracking = TrackingType.REPS_ONLY)
+            sets.any { it.distanceM > 0 } -> ex.copy(tracking = TrackingType.CARDIO, primaryMuscle = MuscleGroup.CARDIO)
+            sets.any { it.durationSec > 0 } -> ex.copy(tracking = TrackingType.DURATION)
+            else -> ex
+        }
     }
 
     /** JEFIT: cada fila es un ejercicio de un día con «logs» = «100x5,100x5,90x8». */
@@ -411,7 +431,10 @@ object WorkoutCsv {
     private class ExerciseResolver(known: List<Exercise>) {
         private val byId = known.associateBy { it.id }
         private val byName = (known + ExerciseLibrary.all).associateBy { it.name.normalized() }
-        private val aliases = ExerciseLibrary.englishAliases.mapKeys { it.key.normalized() }
+        private val aliases = (ExerciseLibrary.englishAliases + EXTRA_ALIASES).mapKeys { it.key.normalized() }
+
+        /** Nombre en inglés de la biblioteca («Romanian Deadlift»…): lo que suele exportar Hevy o Strong en inglés. */
+        private val byEnglish = ExerciseLibrary.all.mapNotNull { ex -> englishNames[ex.id]?.let { it.normalized() to ex } }.toMap()
         val created = mutableListOf<Exercise>()
 
         fun resolve(name: String, id: String = ""): Exercise {
@@ -426,8 +449,11 @@ object WorkoutCsv {
             // El nombre sin «(…)» solo si el material entre paréntesis es el del ejercicio: «Overhead Press (Dumbbell)» no es
             // el press militar con barra (si no, las mancuernas iban a los récords de la barra)
             (aliases[n] ?: aliases[base]?.takeIf { sameEquipment(n, it) })?.let { aliasId -> ExerciseLibrary.byId(aliasId)?.let { return it } }
+            byEnglish[n]?.let { return it }
+            // Hevy en español: «Sentadilla (Barra)», «Jalón al pecho (Polea)» → el de la biblioteca si el material encaja
+            if (base != n) (byName[base] ?: byEnglish[base])?.takeIf { !it.isCustom && sameEquipment(n, it.id) }?.let { return it }
             created.firstOrNull { it.name.normalized() == n }?.let { return it }
-            val equipment = when {
+            val equipment = equipmentIn(n) ?: when {
                 "barbell" in n -> Equipment.BARBELL
                 "dumbbell" in n -> Equipment.DUMBBELL
                 "cable" in n -> Equipment.CABLE
@@ -454,24 +480,48 @@ object WorkoutCsv {
     }
 }
 
+/**
+ * Alias que faltan en [ExerciseLibrary.englishAliases]: nombres habituales de Strong y Hevy (también de Hevy en español)
+ * para los básicos, para que no acaben como ejercicios propios y cuenten para récords y rangos.
+ */
+private val EXTRA_ALIASES: Map<String, String> = mapOf(
+    "Barbell Bench Press" to "bench_press", "Dumbbell Bench Press" to "db_bench_press", "Incline Dumbbell Press" to "db_incline_press",
+    "Barbell Squat" to "squat", "Back Squat" to "squat", "Back Squat (Barbell)" to "squat", "Barbell Deadlift" to "deadlift", "Conventional Deadlift" to "deadlift",
+    "Barbell Row" to "barbell_row", "Military Press" to "overhead_press", "Shoulder Press (Barbell)" to "overhead_press", "Standing Overhead Press" to "overhead_press",
+    "Dumbbell Shoulder Press" to "db_shoulder_press", "Barbell Curl" to "barbell_curl", "Dumbbell Curl" to "db_curl", "Hammer Curl" to "hammer_curl",
+    "Skull Crusher" to "skull_crusher", "Calf Raise" to "standing_calf_raise", "Ab Wheel Rollout" to "ab_wheel",
+    "Seated Cable Row - V Grip (Cable)" to "seated_cable_row", "Seated Cable Row - Bar Grip" to "seated_cable_row", "Lat Pulldown (Machine)" to "lat_pulldown",
+    "Lat Pulldown - Close Grip (Cable)" to "neutral_grip_pulldown", "Running (Treadmill)" to "treadmill", "Rowing" to "rowing_machine",
+    // Hevy en español
+    "Press de banca" to "bench_press", "Press de banca (Barra)" to "bench_press", "Press de banca inclinado (Barra)" to "incline_bench_press",
+    "Press de banca (Mancuerna)" to "db_bench_press", "Press de banca inclinado (Mancuerna)" to "db_incline_press",
+    "Peso muerto (Barra)" to "deadlift", "Press militar de pie (Barra)" to "overhead_press", "Remo inclinado (Barra)" to "barbell_row",
+    "Dominada" to "pull_up", "Fondos" to "dips", "Flexión" to "push_up", "Flexiones de brazos" to "push_up",
+)
+
 /** Metros en una milla. */
 private const val METERS_PER_MILE = 1609.344
 
-/** Material escrito entre paréntesis en Hevy/Strong («Bench Press (Smith Machine)»); null si no dice ninguno. */
+/**
+ * Material escrito entre paréntesis en Hevy/Strong («Bench Press (Smith Machine)», «Sentadilla (Barra)»), con el
+ * nombre ya normalizado (sin tildes ni mayúsculas); null si no dice ninguno.
+ */
 private fun equipmentIn(name: String): Equipment? {
     val paren = name.substringAfter(" (", "").substringBefore(")")
-    return when {
-        paren.isEmpty() -> null
-        "smith" in paren -> Equipment.SMITH
-        "barbell" in paren -> Equipment.BARBELL
-        "dumbbell" in paren -> Equipment.DUMBBELL
-        "cable" in paren -> Equipment.CABLE
-        "machine" in paren -> Equipment.MACHINE
-        "kettlebell" in paren -> Equipment.KETTLEBELL
-        "band" in paren -> Equipment.BAND
-        else -> null
-    }
+    if (paren.isEmpty()) return null
+    return EQUIPMENT_WORDS.firstOrNull { (words, _) -> words.any { it in paren } }?.second
 }
+
+/** Palabras (inglés y español, sin tildes) que nombran cada material, en orden: «smith machine» es multipower, no máquina. */
+private val EQUIPMENT_WORDS: List<Pair<List<String>, Equipment>> = listOf(
+    listOf("smith", "multipower") to Equipment.SMITH,
+    listOf("barbell", "barra") to Equipment.BARBELL,
+    listOf("dumbbell", "mancuerna") to Equipment.DUMBBELL,
+    listOf("cable", "polea") to Equipment.CABLE,
+    listOf("machine", "maquina") to Equipment.MACHINE,
+    listOf("kettlebell", "pesa rusa") to Equipment.KETTLEBELL,
+    listOf("band", "banda", "goma") to Equipment.BAND,
+)
 
 /** El ejercicio [aliasId] encaja con el material que dice [name] (o [name] no dice ninguno). */
 private fun sameEquipment(name: String, aliasId: String): Boolean =

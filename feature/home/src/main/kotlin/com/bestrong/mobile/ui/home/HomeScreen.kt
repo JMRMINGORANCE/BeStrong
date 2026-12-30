@@ -103,11 +103,20 @@ fun HomeScreen(
     val suggested by vm.suggestedRoutine.collectAsStateWithLifecycle()
     val week by vm.week.collectAsStateWithLifecycle()
     val history by vm.history.collectAsStateWithLifecycle()
+    val nudge by vm.nudge.collectAsStateWithLifecycle()
     // Se guarda el id (no el programa) para que la preparación sobreviva al giro
     var setupProgramId by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
     var showPrograms by rememberSaveable { mutableStateOf(false) }
     OpenBuilderAfterWelcome(vm) { showPrograms = true }
+    var programsAtClassics by rememberSaveable { mutableStateOf(false) }
+    // Desde la Biblioteca: «Programas listos» (en los clásicos) o «Crear programa»
+    LaunchedEffect(Unit) {
+        vm.programsRequests.collect { page ->
+            programsAtClassics = page == PROGRAMS_READY
+            showPrograms = true
+        }
+    }
     // Fuera de la rejilla: al volver de «Programas» siguen el desplazamiento, la búsqueda y las carpetas plegadas
     var collapsed by rememberSaveable { mutableStateOf(setOf<String>()) }
     // Buscar rutina (sale con muchas): mientras se busca, se ven todas las que coinciden con sus carpetas abiertas
@@ -129,7 +138,8 @@ fun HomeScreen(
             // El creador sigue debajo: «Atrás» en la preparación vuelve a elegir programa
             onPickPeriodized = { setupProgramId = it.id },
             onPickClassic = { vm.addProgram(it); showPrograms = false },
-            onDismiss = { showPrograms = false },
+            onDismiss = { showPrograms = false; programsAtClassics = false },
+            startAtClassics = programsAtClassics,
         )
         return
     }
@@ -158,6 +168,8 @@ fun HomeScreen(
             val newcomer = noRoutines && active == null && today == null
             active?.let { w -> item(span = full) { ActiveWorkoutCard(w, vm.rest.collectAsStateWithLifecycle().value, onOpenWorkout) } }
             if (active == null) todayItems(vm, TodayData(today, suggested, history, lastByRoutine), onOpenWorkout)
+            // Aviso inteligente del día (récord al alcance, la sesión que falta, músculo olvidado), descartable
+            nudge?.let { n -> if (active == null) item(span = full, key = "nudge") { NudgeCard(n, onDismiss = { vm.dismissNudge(n) }) } }
             if (newcomer) {
                 item(span = full) { FirstWorkoutCard(onEmpty = { vm.startEmpty(onOpenWorkout) }, onPrograms = { showPrograms = true }) }
             } else {
@@ -285,6 +297,12 @@ private fun NoRoutines(onNew: () -> Unit) {
         }
     }
 }
+
+/** [HomeViewModel.openPrograms]: los programas clásicos listos para empezar. */
+const val PROGRAMS_READY = "ready"
+
+/** [HomeViewModel.openPrograms]: el creador de programas a medida. */
+const val PROGRAMS_CREATE = "create"
 
 /** Los programas que se ofrecen sin rutinas: los más elegidos para 3, 4 y 6 días. */
 private val QUICK_PROGRAM_IDS = listOf("full_body_3", "upper_lower_4", "ppl_6")

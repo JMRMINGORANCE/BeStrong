@@ -56,6 +56,7 @@ class WeeklyComplicationService : SuspendingComplicationDataSourceService() {
                 max = goal,
                 contentDescription = description,
             ).setText(PlainComplicationText.Builder("$count").build())
+                .setColorRamp(AuroraRamp)
                 .setMonochromaticImage(icon)
                 .setTapAction(tap)
                 .build()

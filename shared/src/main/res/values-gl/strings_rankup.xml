@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Subida de rango al terminar un entreno: la celebración del resumen y la imagen para compartir. -->
+<resources>
+    <string name="rankup_kicker">Novo rango</string>
+    <string name="rankup_overall_title">Subiches a %1$s!</string>
+    <string name="rankup_lift_title">%1$s sobe a %2$s</string>
+    <string name="rankup_from">Antes: %1$s</string>
+    <string name="rankup_progress">%1$s cara a %2$s</string>
+    <string name="rankup_top">Chegaches ao rango máis alto</string>
+    <string name="rankup_also">Tamén soben</string>
+    <string name="rankup_share">Compartir</string>
+    <string name="rankup_share_message">Subín a %1$s en BeStrong!</string>
+    <string name="rankup_share_chooser">Compartir o teu rango</string>
+    <string name="rankup_card_lifts">Os teus básicos · 1RM estimado</string>
+    <string name="rankup_card_footer">Feito con BeStrong</string>
+</resources>

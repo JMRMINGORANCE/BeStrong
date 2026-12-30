@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retos y comparación con amigos (sin servidor). -->
+<resources>
+    <string name="ch_profile_tab">Perfil</string>
+    <string name="ch_compare_title">Comparar</string>
+    <string name="ch_this_week">Esta semana</string>
+    <string name="ch_four_weeks">Últimas 4 semanas</string>
+    <string name="ch_you">Tu</string>
+    <string name="ch_sessions">Sessões</string>
+    <string name="ch_volume">Volume</string>
+    <string name="ch_best_lifts">Melhor 1RM estimado</string>
+    <string name="ch_stale_unknown">Dados de um link antigo · pede-lhe um novo</string>
+    <string name="ch_fresh">Dados de hoje</string>
+    <string name="ch_partial">≥: o link só traz os últimos treinos, pode ter mais</string>
+    <string name="ch_challenge_title">Desafio da semana</string>
+    <string name="ch_leader_me">Vais à frente</string>
+    <string name="ch_leader_friend">%1$s vai à frente</string>
+    <string name="ch_leader_tie">Estão empatados</string>
+    <string name="ch_share">Partilhar desafio</string>
+    <string name="ch_share_sessions">Desafio-te esta semana: quem treina mais dias? Eu vou em %1$d. Abre o meu perfil no BeStrong e manda-me o teu: %2$s</string>
+    <string name="ch_share_volume">Desafio-te esta semana: quem levanta mais volume? Eu vou em %1$s. Abre o meu perfil no BeStrong e manda-me o teu: %2$s</string>
+    <string name="ch_need_name">Põe o teu nome em «Partilhar o meu perfil» para poder desafiar</string>
+    <plurals name="ch_stale">
+        <item quantity="one">Dados de há %1$d dia · pede-lhe um link novo</item>
+        <item quantity="many">Dados de há %1$d dias · pede-lhe um link novo</item>
+        <item quantity="other">Dados de há %1$d dias · pede-lhe um link novo</item>
+    </plurals>
+</resources>

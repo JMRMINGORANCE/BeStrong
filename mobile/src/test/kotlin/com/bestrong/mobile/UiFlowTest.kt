@@ -228,6 +228,84 @@ class UiFlowTest {
         assertEquals(3, compose.onAllNodes(hasContentDescription("Peso en kg") and hasText("25")).fetchSemanticsNodes().size)
     }
 
+    /** Biblioteca → Rutinas: «Programas listos» abre los clásicos de Entrenar (antes era un hueco del rediseño). */
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-xxhdpi")
+    fun library_ready_programs() {
+        compose.mainClock.autoAdvance = false
+        settle()
+        compose.onAllNodes(hasClickAction() and (hasContentDescription("Biblioteca") or hasText("Biblioteca")))[0].performClick()
+        settle()
+        compose.onNodeWithText("Rutinas").performClick()
+        settle()
+        shot("library_routines_programs")
+        compose.onNodeWithText("Programas listos").performClick()
+        settle(30)
+        assertNotNull(compose.onNodeWithText("Programas clásicos").fetchSemanticsNode())
+        shot("library_ready_programs_open")
+    }
+
+    /** Hoy: el aviso inteligente (falta una sesión para el objetivo semanal) en su tarjeta, y descartarlo. */
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-xxhdpi")
+    fun home_nudge_card() {
+        compose.mainClock.autoAdvance = false
+        settle()
+        val entry = dagger.hilt.android.EntryPointAccessors.fromApplication(compose.activity.application, com.bestrong.mobile.di.WorkerEntryPoint::class.java)
+        val bench = ExerciseLibrary.byId("bench_press")!!
+        val zone = java.time.ZoneId.systemDefault()
+        val today = java.time.LocalDate.now(zone)
+        val monday = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        // Dos sesiones esta semana antes de hoy (o la semana pasada si hoy es lunes: entonces el aviso no sale)
+        val days = (1..2).map { today.minusDays(it.toLong()) }.filter { !it.isBefore(monday) }
+        val workouts = days.map { d ->
+            val start = d.atTime(18, 0).atZone(zone).toInstant().toEpochMilli()
+            Workout(name = "Torso", startedAtEpochMs = start, finishedAtEpochMs = start + 3_600_000L, exercises = listOf(WorkoutExercise(exercise = bench, sets = List(3) { WorkoutSet(weightKg = 60.0, reps = 8, completed = true) })))
+        }
+        kotlinx.coroutines.runBlocking { entry.repository().saveWorkouts(workouts) }
+        entry.settings().update { it.copy(weeklyGoal = days.size + 1) }
+        settleUntil("Te falta 1 sesión para tu objetivo semanal")
+        if (days.isEmpty()) return
+        compose.mainClock.autoAdvance = true
+        compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0].performScrollToNode(hasText("Te falta 1 sesión para tu objetivo semanal"))
+        compose.mainClock.autoAdvance = false
+        settle()
+        shot("home_nudge_card")
+        compose.onNodeWithContentDescription("Descartar aviso").performClick()
+        settle(10)
+        assertTrue(compose.onAllNodesWithText("Te falta 1 sesión para tu objetivo semanal").fetchSemanticsNodes().isEmpty())
+    }
+
+    /** Selector con dos marcados y «Añadir como superserie»: entran juntos en una superserie. */
+    @Test
+    @Config(qualifiers = "es-w411dp-h891dp-xxhdpi")
+    fun picker_adds_superset() {
+        compose.mainClock.autoAdvance = false
+        settle()
+        compose.onNodeWithText("Entrenamiento vacío").performClick()
+        settle()
+        compose.onNodeWithText("Añadir ejercicios").performClick()
+        settle()
+        compose.onNode(hasSetTextAction()).performTextInput("press banca")
+        settle()
+        compose.onNodeWithText("Press banca").performClick()
+        settle(3)
+        compose.onNode(hasSetTextAction()).performTextReplacement("sentadilla")
+        settle()
+        compose.onNodeWithText("Sentadilla").performClick()
+        settle(3)
+        compose.onNodeWithText("Añadir como superserie").performClick()
+        settle(3)
+        captureScreenRoboImage("build/outputs/roborazzi/picker_superset.png")
+        compose.onNode(hasText("Añadir 2"), useUnmergedTree = true).performClick()
+        settle(20)
+        val entry = dagger.hilt.android.EntryPointAccessors.fromApplication(compose.activity.application, com.bestrong.mobile.di.WorkerEntryPoint::class.java)
+        val groups = kotlinx.coroutines.runBlocking { entry.repository().activeOnce() }!!.exercises.map { it.supersetId }
+        assertEquals(2, groups.size)
+        assertNotNull(groups[0])
+        assertEquals(groups[0], groups[1])
+    }
+
     /** Sin rutinas el botón de programas queda bajo la ilustración: se desplaza con el reloj en marcha. */
     private fun openPrograms() {
         compose.mainClock.autoAdvance = true

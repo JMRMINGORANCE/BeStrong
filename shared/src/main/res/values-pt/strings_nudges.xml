@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avisos inteligentes (notificación diaria y tarjeta de Hoy). -->
+<resources>
+    <string name="nudge_setting">Avisos inteligentes</string>
+    <string name="nudge_setting_body">No máximo um por dia: um recorde ao teu alcance, a sessão que falta ou um músculo esquecido</string>
+    <string name="nudge_goal">Falta-te 1 sessão para o teu objetivo semanal</string>
+    <string name="nudge_goal_body">Vais em %1$d de %2$d esta semana</string>
+    <string name="nudge_record">Estás a %1$s do teu recorde em %2$s</string>
+    <string name="nudge_record_body">Hoje está na tua rotina: vai a ele</string>
+    <string name="nudge_muscle_body">Inclui-o na tua próxima sessão</string>
+    <string name="nudge_kicker">Aviso para hoje</string>
+    <string name="nudge_dismiss">Dispensar aviso</string>
+    <plurals name="nudge_muscle">
+        <item quantity="one">Estás há %1$d dia sem treinar %2$s</item>
+        <item quantity="many">Estás há %1$d dias sem treinar %2$s</item>
+        <item quantity="other">Estás há %1$d dias sem treinar %2$s</item>
+    </plurals>
+</resources>

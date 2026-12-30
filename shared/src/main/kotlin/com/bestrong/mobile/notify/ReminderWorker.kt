@@ -14,7 +14,7 @@ import java.time.ZonedDateTime
 
 /**
  * Se ejecuta a la hora elegida y se vuelve a programar para la siguiente. Si hoy es uno de los
- * días marcados y todavía no se ha entrenado, avisa (sugiriendo la rutina que toca: la que lleva más tiempo sin hacerse).
+ * días marcados y todavía no se ha entrenado, avisa (sugiriendo la rutina que toca: la asignada a ese día o la que lleva más tiempo sin hacerse).
  */
 class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -40,8 +40,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val history = repo.historyOnce()
         val trainedToday = history.any { Instant.ofEpochMilli(it.startedAtEpochMs).atZone(zone).toLocalDate() == today }
         if (trainedToday || repo.activeOnce() != null) return
-        // La que más tiempo lleva sin hacerse (sin archivadas), como el widget
-        val next = com.bestrong.core.training.QuickRoutines.pick(repo.routinesOnce(), history, count = 1).firstOrNull()
+        // La que toca hoy (asignada a este día de la semana o, si no, la que más tiempo lleva sin hacerse), como Hoy
+        val next = com.bestrong.core.training.QuickRoutines.forDay(repo.routinesOnce(), history, today.dayOfWeek.value)
         Notifier.reminder(applicationContext, next?.name, next?.id)
     }
 

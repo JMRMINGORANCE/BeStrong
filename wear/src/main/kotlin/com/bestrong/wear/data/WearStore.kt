@@ -130,6 +130,16 @@ class WearStore @Inject constructor(@ApplicationContext context: Context) {
         get() = prefs.getBoolean(KEY_REP_COUNTER, false)
         set(value) = prefs.edit { putBoolean(KEY_REP_COUNTER, value) }
 
+    /** Ajustes del reloj: vibración corta al completar cada serie (los récords vibran siempre). */
+    var setDoneHaptic: Boolean
+        get() = prefs.getBoolean(KEY_SET_HAPTIC, true)
+        set(value) = prefs.edit { putBoolean(KEY_SET_HAPTIC, value) }
+
+    /** Ajustes del reloj: vibrar en el descanso cuando el pulso ya se ha recuperado. */
+    var recoveredHaptic: Boolean
+        get() = prefs.getBoolean(KEY_RECOVERED_HAPTIC, true)
+        set(value) = prefs.edit { putBoolean(KEY_RECOVERED_HAPTIC, value) }
+
     /** Modo bajo consumo: menos envíos al móvil y sin acelerómetro. */
     var lowPower: Boolean
         get() = prefs.getBoolean(KEY_LOW_POWER, false)
@@ -175,8 +185,8 @@ class WearStore @Inject constructor(@ApplicationContext context: Context) {
         set(value) = prefs.edit { putFloat(KEY_REP_THRESHOLD, value) }
 
     /**
-     * «Hoy toca»: la sesión del programa activo (si no se ha hecho ya hoy en el reloj), la planificada para hoy en el
-     * móvil o la rutina que más tiempo lleva sin hacerse; lo mismo que Inicio y el widget del móvil.
+     * «Hoy toca»: la sesión del programa activo (si no se ha hecho ya hoy en el reloj), la rutina asignada a este día de
+     * la semana o, si no, la que más tiempo lleva sin hacerse; lo mismo que Inicio y el widget del móvil.
      */
     fun todayRoutine(): Routine? {
         val (program, routines) = _routines.value.filter { it.exercises.isNotEmpty() }
@@ -185,7 +195,8 @@ class WearStore @Inject constructor(@ApplicationContext context: Context) {
         val startOfToday = today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         val doneToday = _history.value.filter { it.startedAtEpochMs >= startOfToday }.mapNotNull { it.routineId }.toSet()
         program.firstOrNull { it.id !in doneToday }?.let { return it }
-        return com.bestrong.core.training.QuickRoutines.pick(routines, _history.value, 1).firstOrNull()
+        // Los días de cada rutina llegan con ellas del móvil: el día se calcula aquí, en el reloj
+        return com.bestrong.core.training.QuickRoutines.forDay(routines, _history.value, today.dayOfWeek.value)
     }
 
     /** Rutina creada en el reloj: se guarda aquí y se envía al móvil. */
@@ -257,6 +268,8 @@ class WearStore @Inject constructor(@ApplicationContext context: Context) {
         const val KEY_REP_COUNTER = "rep_counter"
         const val KEY_STEM = "stem_action"
         const val KEY_LOW_POWER = "low_power"
+        const val KEY_SET_HAPTIC = "set_done_haptic"
+        const val KEY_RECOVERED_HAPTIC = "recovered_haptic"
         const val KEY_MAX_HR = "max_hr"
         const val KEY_SEGMENTS_KCAL = "segments_kcal"
         const val KEY_REP_THRESHOLD = "rep_threshold"

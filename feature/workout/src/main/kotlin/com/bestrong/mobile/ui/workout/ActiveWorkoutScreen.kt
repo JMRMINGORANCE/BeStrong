@@ -189,6 +189,7 @@ fun ActiveWorkoutScreen(
                     if (total && e.equipment == Equipment.DUMBBELL && e.tracking == TrackingType.WEIGHT_REPS) 2 else 1
                 }
             },
+            onShareRankUp = { up -> com.bestrong.mobile.share.RankUpShareCard.share(context, up, s.rank, unitForShare) },
             onRate = vm::rateWorkout,
             onTags = vm::setWorkoutTags,
             tagSuggestions = vm.tagSuggestions.collectAsStateWithLifecycle().value,
@@ -1048,7 +1049,9 @@ private fun ExerciseCard(
                     AssistChip(
                         onClick = { vm.applySuggestion(we.id, s) },
                         enabled = differs,
-                        label = { Text(stringResource(if (differs) R.string.suggestion_apply else R.string.suggestion_applied, icon, describeSet(first, we.exercise, unit, chipFactor), s.reasonText()), maxLines = 2) },
+                        label = { Text(stringResource(if (differs) R.string.suggestion_apply else R.string.suggestion_applied, icon, describeSet(first, we.exercise, unit, chipFactor), s.reasonText()), maxLines = 3) },
+                        // Ya aplicada es un aviso, no un botón apagado: gris legible (el 38 % de serie no llega a 4,5:1)
+                        colors = androidx.compose.material3.AssistChipDefaults.assistChipColors(disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant),
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                 }

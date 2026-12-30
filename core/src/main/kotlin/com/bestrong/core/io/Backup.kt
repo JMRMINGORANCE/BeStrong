@@ -6,6 +6,7 @@ import com.bestrong.core.model.Routine
 import com.bestrong.core.model.Workout
 import com.bestrong.core.sync.SyncContract
 import com.bestrong.core.training.ActiveProgram
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -33,7 +34,31 @@ data class BackupData(
     val techniqueNotes: Map<String, String>? = null,
     /** Alimentos y comidas apuntadas (propuesta #11; null en copias antiguas). */
     val nutrition: com.bestrong.core.nutrition.NutritionLog? = null,
+    /** Amigos guardados y el id de tu propio perfil (null en copias antiguas). */
+    val friends: FriendsBackup? = null,
 )
+
+/** Un amigo guardado en la copia: su clave, cuándo lo abriste por última vez y su último perfil. */
+@Serializable
+data class BackedUpFriend(val key: String, val openedAtEpochMs: Long = 0, val profile: SharedProfile)
+
+/**
+ * Amigos en la copia, con su propia versión: si cambia el formato, una copia vieja se sigue leyendo y una de una
+ * versión futura se ignora (sin romper el resto de la restauración).
+ */
+@Serializable
+data class FriendsBackup(
+    val version: Int = VERSION,
+    /** Id al azar de tu perfil: al restaurarlo, tus amigos siguen reconociendo tus enlaces nuevos. */
+    val myProfileId: String? = null,
+    val friends: List<BackedUpFriend> = emptyList(),
+) {
+    val isEmpty: Boolean get() = myProfileId.isNullOrBlank() && friends.isEmpty()
+
+    companion object {
+        const val VERSION = 1
+    }
+}
 
 /**
  * Copia completa en JSON. Lleva `schemaVersion` y, al restaurar, cada entreno y rutina pasa
@@ -55,7 +80,17 @@ object Backup {
         data.settings?.let { put("settings", it) }
         data.techniqueNotes?.let { put("techniqueNotes", json.encodeToJsonElement(notesSerializer, it)) }
         data.nutrition?.takeUnless { it.isEmpty }?.let { put("nutrition", json.encodeToJsonElement(com.bestrong.core.nutrition.NutritionLog.serializer(), it)) }
+        data.friends?.takeUnless { it.isEmpty }?.let { put("friends", json.encodeToJsonElement(FriendsBackup.serializer(), it)) }
     }.toString()
+
+    /** Amigos uno a uno (un perfil dañado no se lleva los demás); una versión futura se ignora. */
+    private fun decodeFriends(e: kotlinx.serialization.json.JsonElement): FriendsBackup? {
+        val o = (e as? JsonObject)?.takeIf { ((it["version"] as? JsonPrimitive)?.intOrNull ?: 1) <= FriendsBackup.VERSION } ?: return null
+        val friends = (o["friends"] as? JsonArray)
+            ?.mapNotNull { runCatching { json.decodeFromJsonElement(BackedUpFriend.serializer(), it) }.getOrNull() }.orEmpty()
+        val myId = (o["myProfileId"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        return FriendsBackup(myProfileId = myId, friends = friends).takeUnless { it.isEmpty }
+    }
 
     private val notesSerializer = MapSerializer(String.serializer(), String.serializer())
 
@@ -84,6 +119,7 @@ object Backup {
             settings = root["settings"] as? JsonObject,
             techniqueNotes = root["techniqueNotes"]?.let { runCatching { json.decodeFromJsonElement(notesSerializer, it) }.getOrNull() },
             nutrition = root["nutrition"]?.let { runCatching { json.decodeFromJsonElement(com.bestrong.core.nutrition.NutritionLog.serializer(), it) }.getOrNull() },
+            friends = root["friends"]?.let(::decodeFriends),
         )
     }
 }

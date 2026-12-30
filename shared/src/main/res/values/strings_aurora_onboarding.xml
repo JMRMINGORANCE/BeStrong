@@ -11,4 +11,5 @@
     <string name="aur_onb_step">Paso %1$d de %2$d</string>
     <string name="aur_onb_place_gym_d">Discos, barras y máquinas</string>
     <string name="aur_onb_place_home_d">Mancuernas o lo que tengas</string>
+    <string name="aur_onb_restore">Ya tengo copia de seguridad</string>
 </resources>

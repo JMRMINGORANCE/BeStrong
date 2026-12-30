@@ -26,6 +26,7 @@ class TimeChangeReceiver : BroadcastReceiver() {
             MeasureWorker.schedule(app, s.measureReminder, force)
             CardioNudgeWorker.schedule(app, s.cardioNudgeDay, force)
             WeeklySummaryWorker.schedule(app, force)
+            SmartNudgeWorker.schedule(app, force)
         }.onFailure { Log.w("TimeChangeReceiver", "No se pudieron reprogramar los avisos", it) }
     }
 }

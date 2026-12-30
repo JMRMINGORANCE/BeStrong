@@ -105,6 +105,8 @@ private fun CompactSegments(options: List<String>, selected: Int, onSelect: (Int
                         fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
                     ),
                     maxLines = 1,
+                    // Con letra muy grande, «Recupe…» mejor que cortado a media letra
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize),
                 )
             }

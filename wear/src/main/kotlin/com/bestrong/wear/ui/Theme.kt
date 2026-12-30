@@ -4,11 +4,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.Typography
 import com.bestrong.core.util.WeightUnit
 import com.bestrong.designsystem.BeStrongPalette
+import com.bestrong.wear.R
 
 /** Acento del estilo elegido en el móvil (violeta en Aurora, lima en Bento, rojo en Carbono, naranja en Titanio Blanco). */
 val Brand: Color
@@ -20,15 +26,29 @@ val Done = Color(0xFF4ADE9A)
 val Record = Color(0xFFFFC857)
 val HeartRed = BeStrongPalette.Heart
 
+/**
+ * Space Grotesk, la letra de Aurora en el móvil: títulos y cifras grandes (el cuerpo sigue con la del sistema, más
+ * legible en la esfera). Solo trae hasta negrita: los pesos más gruesos usan la negrita.
+ */
+val SpaceGrotesk = FontFamily(
+    Font(R.font.space_grotesk_regular, FontWeight.Normal),
+    Font(R.font.space_grotesk_medium, FontWeight.Medium),
+    Font(R.font.space_grotesk_bold, FontWeight.SemiBold),
+    Font(R.font.space_grotesk_bold, FontWeight.Bold),
+    Font(R.font.space_grotesk_bold, FontWeight.ExtraBold),
+    Font(R.font.space_grotesk_bold, FontWeight.Black),
+)
+
 /** Cifras (peso, reps, tiempos): tabulares para que no bailen al girar la corona. */
 val FigureStyle = androidx.compose.ui.text.TextStyle(
-    fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+    fontFamily = SpaceGrotesk,
+    fontWeight = FontWeight.Black,
     fontFeatureSettings = "tnum",
 )
 
 /** Etiqueta pequeña en mayúsculas con aire («HOY TOCA», «SIGUIENTE»): Aurora, letra de palo seco y espaciada. */
 val KickerStyle = androidx.compose.ui.text.TextStyle(
-    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+    fontWeight = FontWeight.SemiBold,
     fontSize = 11.sp,
     letterSpacing = 1.3.sp,
 )
@@ -108,5 +128,23 @@ private val KnownStyles = setOf("AURORA", "AURORA_CLARO", "BENTO", "BENTO_CLARO"
 /** Material 3 para Wear OS con los colores del estilo elegido en el móvil. */
 @Composable
 fun BeStrongWearTheme(style: String = "AURORA", accent: String = "ORIGINAL", content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = wearColors(style, accent), content = content)
+    MaterialTheme(colorScheme = wearColors(style, accent), typography = AuroraTypography, content = content)
+}
+
+/** Tipografía de Material para Wear con Space Grotesk en los títulos, las cifras y los textos curvos. */
+private val AuroraTypography: Typography = Typography().run {
+    fun TextStyle.g() = copy(fontFamily = SpaceGrotesk)
+    copy(
+        displayLarge = displayLarge.g(),
+        displayMedium = displayMedium.g(),
+        displaySmall = displaySmall.g(),
+        titleLarge = titleLarge.g(),
+        titleMedium = titleMedium.g(),
+        titleSmall = titleSmall.g(),
+        numeralExtraLarge = numeralExtraLarge.g(),
+        numeralLarge = numeralLarge.g(),
+        numeralMedium = numeralMedium.g(),
+        numeralSmall = numeralSmall.g(),
+        numeralExtraSmall = numeralExtraSmall.g(),
+    )
 }

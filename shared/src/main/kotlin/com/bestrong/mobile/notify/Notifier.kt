@@ -32,6 +32,7 @@ object Notifier {
     private const val ID_BACKUP = 24
     private const val ID_CARDIO_GOAL = 25
     private const val ID_CARDIO_NUDGE = 26
+    private const val ID_SMART_NUDGE = 27
     private const val ID_RECORDS_BASE = 100
 
     private fun ensureChannels(context: Context) {
@@ -228,6 +229,21 @@ object Notifier {
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(ID_CARDIO_NUDGE, n)
+    }
+
+    /** Aviso inteligente del día (récord al alcance, la sesión que falta, músculo olvidado). */
+    @Suppress("MissingPermission")
+    fun smartNudge(context: Context, title: String, text: String) {
+        ensureChannels(context)
+        if (!canPost(context)) return
+        val n = NotificationCompat.Builder(context, CHANNEL_GOALS)
+            .setSmallIcon(R.drawable.ic_stat_dumbbell)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(context).notify(ID_SMART_NUDGE, n)
     }
 
     /** Objetivo semanal de cardio cumplido (una vez por semana). */

@@ -48,6 +48,9 @@ sealed interface LaunchRequest {
     /** Rutina compartida por enlace o QR. */
     data class ImportRoutine(val link: String) : LaunchRequest
 
+    /** Perfil de un amigo compartido por enlace o QR (bestrong://profile?d=…). */
+    data class OpenProfile(val link: String) : LaunchRequest
+
     /** Un entreno terminado en el Historial (desde el resumen del reloj). */
     data class OpenPastWorkout(val workoutId: String) : LaunchRequest
 }
@@ -200,11 +203,12 @@ class MainActivity : ComponentActivity() {
         launchRequest.value = deepLinkRequest(intent) ?: actionRequest(intent) ?: launchRequest.value
     }
 
-    /** Enlaces bestrong://: rutina compartida (routine?d=…) o entreno abierto desde el reloj (workout/<id>). */
+    /** Enlaces bestrong://: rutina compartida (routine?d=…), perfil de un amigo (profile?d=…) o entreno abierto desde el reloj (workout/<id>). */
     private fun deepLinkRequest(intent: Intent): LaunchRequest? {
         val data = intent.data?.takeIf { intent.action == Intent.ACTION_VIEW && it.scheme == RoutineLink.SCHEME }
         return when (data?.host) {
             RoutineLink.HOST -> LaunchRequest.ImportRoutine(data.toString())
+            com.bestrong.core.io.ProfileLink.HOST -> LaunchRequest.OpenProfile(data.toString())
             com.bestrong.core.sync.SyncContract.DEEP_LINK_WORKOUT_HOST -> data.lastPathSegment?.takeIf { it.isNotBlank() }?.let { LaunchRequest.OpenPastWorkout(it) }
             else -> null
         }

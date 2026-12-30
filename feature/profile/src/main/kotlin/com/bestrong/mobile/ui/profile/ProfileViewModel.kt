@@ -87,6 +87,10 @@ data class AdvancedStats(
     val challenge: Triple<String, Double, Long>? = null,
     /** Carga semanal (RPE × minutos) y relación aguda:crónica. */
     val load: TrainingLoad.Weekly? = null,
+    /** Rango de fuerza por los básicos (null sin peso corporal o sin ningún básico hecho). */
+    val rank: com.bestrong.core.stats.StrengthRankSummary? = null,
+    /** Ya calculado (antes, sin peso corporal no se sabe si falta o aún no ha llegado). */
+    val loaded: Boolean = false,
 )
 
 @HiltViewModel
@@ -159,8 +163,12 @@ class ProfileViewModel @Inject constructor(
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileStats())
 
-    // Solo la unidad de los ajustes (para el reto): cambiar el tema no rehace estos cálculos (son caros con mucho historial)
-    val advanced: StateFlow<AdvancedStats> = combine(repo.history, repo.measurements, settingsStore.settings.map { it.unit }.distinctUntilChanged()) { history, measures, unit ->
+    // Solo la unidad (para el reto) y el sexo (para el rango): cambiar el tema no rehace estos cálculos (son caros con mucho historial)
+    val advanced: StateFlow<AdvancedStats> = combine(
+        repo.history,
+        repo.measurements,
+        settingsStore.settings.map { it.unit to it.sex }.distinctUntilChanged(),
+    ) { history, measures, (unit, sex) ->
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         val now = System.currentTimeMillis()
@@ -175,6 +183,8 @@ class ProfileViewModel @Inject constructor(
             soreness = Strength.soreness(history, now),
             challenge = challenge(history, unit),
             load = TrainingLoad.weekly(history, today, zone),
+            rank = com.bestrong.core.stats.StrengthRank.summary(history, bw, sex),
+            loaded = true,
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AdvancedStats())
 
@@ -507,6 +517,7 @@ class ProfileViewModel @Inject constructor(
         val result = runCatching {
             withContext(kotlinx.coroutines.NonCancellable) { fullBackup.restore(if (includeSettings) data else data.copy(settings = null, planning = null, activeProgram = null)) }
         }
+        if (result.isSuccess) _restored.tryEmit(Unit)
         _messages.tryEmit(
             result.fold(
                 { added -> context.getString(R.string.restore_done, data.history.size, data.routines.size, added) },
@@ -514,6 +525,11 @@ class ProfileViewModel @Inject constructor(
             ),
         )
     }
+
+    private val _restored = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Avisa cuando una copia se ha restaurado bien (la bienvenida se da por terminada). */
+    val restored: SharedFlow<Unit> = _restored
 
     /** Lee un archivo elegido por el usuario, rechazando los enormes (un fichero equivocado de GB agotaría la memoria). */
     private fun readLimited(uri: android.net.Uri): String =

@@ -31,6 +31,7 @@ import androidx.wear.compose.material3.Text
 import com.bestrong.core.model.Routine
 import com.bestrong.core.model.Workout
 import com.bestrong.core.session.WorkoutEditor
+import com.bestrong.core.stats.Rank
 import com.bestrong.core.stats.WorkoutStats
 import com.bestrong.core.util.formatDuration
 import com.bestrong.wear.R
@@ -40,7 +41,8 @@ import java.time.ZoneId
 
 /**
  * Inicio del reloj (Aurora): «HOY TOCA · Torso A» con la píldora Empezar y los puntos de la semana; debajo, entreno
- * libre, cardio y las rutinas en píldoras oscuras. Tocar una rutina abre su vista previa.
+ * libre, cardio y las rutinas en píldoras oscuras. Tocar una rutina abre su vista previa. Bajo la semana, el rango de
+ * fuerza que manda el móvil; al final, los ajustes del reloj.
  */
 @Composable
 fun HomeScreen(
@@ -49,6 +51,7 @@ fun HomeScreen(
     onCardio: () -> Unit = {},
     onCreateRoutine: () -> Unit = {},
     onPreview: (String) -> Unit = {},
+    onSettings: () -> Unit = {},
 ) {
     val routines by container.store.routines.collectAsStateWithLifecycle()
     val history by container.store.history.collectAsStateWithLifecycle()
@@ -60,17 +63,21 @@ fun HomeScreen(
     val thisWeek = remember(history) { WorkoutStats.weeklySummary(history, 1, LocalDate.now(zone), zone).first().workouts }
     val streak = remember(history) { WorkoutStats.weeklyStreak(history, LocalDate.now(zone), zone) }
     // La de hoy (como el tile «Hoy toca»), arriba del todo: sin girar la corona para buscarla
-    val today = remember(routines, history) { container.store.todayRoutine() }
+    // Con el día como clave: la rutina asignada cambia al cambiar de día
+    val today = remember(routines, history, LocalDate.now(zone)) { container.store.todayRoutine() }
     val startToday = today?.takeIf { active == null }
     val week = Week(thisWeek, settings.weeklyGoal, streak)
+    // Rango de fuerza calculado en el móvil (null hasta que llega o sin peso corporal)
+    val rank = Rank.fromId(settings.rankId)
 
     ScreenScaffold(scrollState = listState) { contentPadding ->
         ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
             if (startToday != null) {
-                todayHero(startToday, week) { container.session.startRoutine(startToday); onStart() }
+                todayHero(startToday, week, rank) { container.session.startRoutine(startToday); onStart() }
             } else {
                 item { ListHeader { Text(stringResource(R.string.app_name), color = KickerTint, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) } }
                 item { WeekLine(week) }
+                rank?.let { item { RankChip(it) } }
             }
             active?.let { w ->
                 item { PillButton(stringResource(R.string.continue_), onStart, icon = R.drawable.ic_aur_play, secondary = w.name, primary = true) }
@@ -91,6 +98,7 @@ fun HomeScreen(
                 item { ScreenTitle(stringResource(R.string.last)) }
                 item { LastWorkout(last) }
             }
+            item { PillButton(stringResource(R.string.watch_settings), onSettings, icon = R.drawable.ic_aur_settings) }
         }
     }
 }
@@ -102,7 +110,7 @@ private class Week(val done: Int, val goal: Int, val streak: Int)
 private fun WeekLine(week: Week) = WeekDots(week.done, week.goal.coerceAtLeast(1), if (week.streak > 0) " · 🔥 ${week.streak}" else "")
 
 /** «HOY TOCA / Torso A», la píldora Empezar y la semana: lo primero que se ve. */
-private fun ScalingLazyListScope.todayHero(routine: Routine, week: Week, onStart: () -> Unit) {
+private fun ScalingLazyListScope.todayHero(routine: Routine, week: Week, rank: Rank?, onStart: () -> Unit) {
     item {
         // Primer elemento, arriba de una esfera redonda: más estrecho para que nada se corte por el borde
         Column(Modifier.fillMaxWidth(TOP_ITEM_WIDTH).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -128,6 +136,7 @@ private fun ScalingLazyListScope.todayHero(routine: Routine, week: Week, onStart
         )
     }
     item { WeekLine(week) }
+    rank?.let { item { RankChip(it) } }
 }
 
 /** Las rutinas (cada una a su vista previa) y crear una nueva. */

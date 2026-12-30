@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rediseño Aurora: rango de fuerza según los levantamientos (1RM estimado ÷ peso corporal). -->
+<resources>
+    <string name="aur_rank_name_iron">Eisen</string>
+    <string name="aur_rank_name_bronze">Bronze</string>
+    <string name="aur_rank_name_silver">Silber</string>
+    <string name="aur_rank_name_gold">Gold</string>
+    <string name="aur_rank_name_platinum">Platin</string>
+    <string name="aur_rank_name_diamond">Diamant</string>
+    <string name="aur_rank_name_elite">Elite</string>
+    <string name="aur_rank_cd">Rang: %1$s</string>
+    <string name="aur_rank_title">Dein Rang</string>
+    <string name="aur_rank_next">Nächster: %1$s</string>
+    <string name="aur_rank_hint">Noch %1$s bei %2$s bis %3$s</string>
+    <string name="aur_rank_top">Du hast den höchsten Rang erreicht</string>
+    <string name="aur_rank_no_weight">Trage dein Gewicht ein, um deinen Rang zu sehen</string>
+    <string name="aur_rank_lifts">Pro Übung</string>
+    <string name="aur_rank_basis">Basierend auf deinem besten geschätzten 1RM im Verhältnis zum Körpergewicht (ungefähre Standards).</string>
+</resources>

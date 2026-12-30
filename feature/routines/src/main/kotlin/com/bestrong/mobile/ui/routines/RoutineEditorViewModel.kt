@@ -183,11 +183,14 @@ class RoutineEditorViewModel @Inject constructor(
     /** Carpetas que ya existen, para elegirlas sin volver a escribirlas. */
     val folders: List<String> get() = repo.routines.value.mapNotNull { it.folder?.takeIf(String::isNotBlank) }.distinct().sorted()
 
-    fun addExercises(ids: List<String>) {
+    /** Añade los elegidos al final; con [superset] (y dos o más) van juntos en una superserie nueva. */
+    fun addExercises(ids: List<String>, superset: Boolean = false) {
         val lookup = repo.previousSetsLookup.value
+        val found = ids.mapNotNull { repo.exercise(it) }
+        val group = if (superset && found.size >= 2) com.bestrong.core.util.newId() else null
         _routine.update { r ->
             r.copy(
-                exercises = r.exercises + ids.mapNotNull { repo.exercise(it) }.map { ex ->
+                exercises = r.exercises + found.map { ex ->
                     val prev = lookup(ex.id)
                     // Las reps planificadas, no las hechas: hacer 10/8/7 en un 3×10 no baja el plan
                     val sets = if (prev.isNotEmpty()) {
@@ -195,7 +198,7 @@ class RoutineEditorViewModel @Inject constructor(
                     } else {
                         RoutineSet.defaultsFor(ex.tracking)
                     }
-                    RoutineExercise(exercise = ex, sets = sets)
+                    RoutineExercise(exercise = ex, sets = sets, supersetId = group)
                 },
             )
         }

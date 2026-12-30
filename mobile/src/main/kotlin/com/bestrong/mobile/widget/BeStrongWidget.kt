@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -19,6 +18,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -26,12 +26,12 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import com.bestrong.core.model.Routine
 import com.bestrong.core.stats.WorkoutStats
 import com.bestrong.mobile.MainActivity
@@ -45,11 +45,11 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-/** Widget: racha, entrenos de la semana, "Entrenar" y dos rutinas: la planificada para hoy y la que más tiempo lleva sin hacerse. */
+/** Widget: racha, días entrenados de la semana, «Hoy toca» (la rutina de hoy), otra rutina y «Entrenar». */
 class BeStrongWidget : GlanceAppWidget() {
 
     /** Lo que enseña el widget. */
-    private data class Snapshot(val week: Int, val streak: Int, val routines: List<Routine>, val cardio: String?)
+    private data class Snapshot(val week: Int, val streak: Int, val routines: List<Routine>, val cardio: String?, val doneDays: Set<Int>, val todayIso: Int)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val entry = EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java)
@@ -65,7 +65,7 @@ class BeStrongWidget : GlanceAppWidget() {
                     dayTicks(),
                 ) { _, _, _, _ -> }.collect { value = snapshot(context, entry) }
             }
-            GlanceTheme { Content(context, data.week, data.streak, data.routines, data.cardio) }
+            GlanceTheme { Content(context, data) }
         }
     }
 
@@ -76,9 +76,12 @@ class BeStrongWidget : GlanceAppWidget() {
         val history = repo.history.value.ifEmpty { repo.historyOnce() }
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
-        // Las que más tiempo llevan sin hacerse
         val weekStart = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
-        val routines = com.bestrong.core.training.QuickRoutines.pick(repo.routines.value.ifEmpty { repo.routinesOnce() }, history)
+        // La que toca hoy (asignada a este día de la semana, como en Hoy) y la que más tiempo lleva sin hacerse
+        val routines = com.bestrong.core.training.QuickRoutines.pickForDay(repo.routines.value.ifEmpty { repo.routinesOnce() }, history, today.dayOfWeek.value)
+        // Días de esta semana con algún entreno (en verde)
+        val doneDays = history.asSequence().map { java.time.Instant.ofEpochMilli(it.startedAtEpochMs).atZone(zone).toLocalDate() }
+            .filter { !it.isBefore(weekStart) && !it.isAfter(today) }.map { it.dayOfWeek.value }.toSet()
         val week = WorkoutStats.weeklySummary(history, 1, today, zone).first().workouts
         val streak = WorkoutStats.weeklyStreak(history, today, zone)
         // Cardio de la semana frente al objetivo (si se puso uno)
@@ -99,56 +102,106 @@ class BeStrongWidget : GlanceAppWidget() {
             }
             if (cardioStreak >= 2) line + " · " + context.getString(R.string.cardio_streak_short, cardioStreak) else line
         }
-        return Snapshot(week, streak, routines, cardio)
+        return Snapshot(week, streak, routines, cardio, doneDays, today.dayOfWeek.value)
     }
 
     @Composable
-    private fun Content(context: Context, week: Int, streak: Int, routines: List<Routine>, cardio: String? = null) {
-        // Rediseño Bento: una tesela grafito con el lima de la app (fija: el widget se ve igual con cualquier fondo)
-        val lime = ColorProvider(Color(0xFFC8F25A))
-        val onLime = ColorProvider(Color(0xFF141A00))
-        val text = ColorProvider(Color(0xFFF3F4F6))
-        val muted = ColorProvider(Color(0xFFA1A6AF))
-        val tile = ColorProvider(Color(0xFF212429))
+    private fun Content(context: Context, data: Snapshot) {
+        // Aurora: fondo 0B0B12 con tarjetas 15151F, «Hoy toca» en violeta, días hechos en verde y racha en ámbar
+        // (claro: fondo F4F3FA y violeta 6243E8, según el modo del sistema)
         Column(
-            modifier = GlanceModifier.fillMaxSize().background(Color(0xFF0C0D0F)).cornerRadius(28.dp).padding(14.dp),
+            modifier = GlanceModifier.fillMaxSize().background(WidgetAurora.background).cornerRadius(WidgetAurora.radius).padding(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
                 Column(GlanceModifier.defaultWeight()) {
-                    Text("BeStrong", style = TextStyle(color = lime, fontWeight = FontWeight.Bold, fontSize = 16.sp))
-                    Text(context.resources.getQuantityString(R.plurals.widget_week, week, week), style = TextStyle(color = muted, fontSize = 12.sp), maxLines = 1)
+                    Text("BeStrong", style = TextStyle(color = WidgetAurora.primary, fontWeight = FontWeight.Bold, fontSize = 15.sp))
+                    Text(context.resources.getQuantityString(R.plurals.widget_week, data.week, data.week), style = TextStyle(color = WidgetAurora.muted, fontSize = 12.sp), maxLines = 1)
                 }
-                Text(
-                    context.getString(R.string.widget_streak, streak),
-                    modifier = GlanceModifier.background(tile).cornerRadius(14.dp).padding(horizontal = 10.dp, vertical = 6.dp),
-                    style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp),
-                )
+                AuroraCard(radius = 14.dp) {
+                    Text(
+                        context.getString(R.string.widget_streak, data.streak),
+                        modifier = GlanceModifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        style = TextStyle(color = WidgetAurora.record, fontWeight = FontWeight.Bold, fontSize = 18.sp),
+                    )
+                }
             }
-            cardio?.let { Text(it, style = TextStyle(color = muted, fontSize = 12.sp), maxLines = 1) }
+            Spacer(GlanceModifier.height(8.dp))
+            WeekDots(data.doneDays, data.todayIso, context.resources.configuration.locales[0])
+            data.cardio?.let {
+                Spacer(GlanceModifier.height(4.dp))
+                Text(it, style = TextStyle(color = WidgetAurora.muted, fontSize = 12.sp), maxLines = 1)
+            }
             Spacer(GlanceModifier.height(10.dp))
-            WidgetButton(context.getString(R.string.nav_train), context.getString(R.string.widget_start, context.getString(R.string.nav_train)), lime, onLime, Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_START_EMPTY))
-            routines.forEach { r ->
+            val today = data.routines.firstOrNull()
+            val empty = Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_START_EMPTY)
+            if (today != null) {
+                // La que toca hoy, destacada en violeta
+                PrimaryButton(context.getString(R.string.today_title), today.name, context.getString(R.string.widget_start, today.name), routineIntent(context, today))
+            } else {
+                PrimaryButton(null, context.getString(R.string.nav_train), context.getString(R.string.widget_start, context.getString(R.string.nav_train)), empty)
+            }
+            data.routines.drop(1).forEach { r ->
                 Spacer(GlanceModifier.height(6.dp))
-                WidgetButton(
-                    r.name,
-                    context.getString(R.string.widget_start, r.name),
-                    tile,
-                    text,
-                    Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_START_ROUTINE).putExtra(MainActivity.EXTRA_ROUTINE_ID, r.id),
-                )
+                CardButton(r.name, context.getString(R.string.widget_start, r.name), routineIntent(context, r))
+            }
+            if (today != null) {
+                Spacer(GlanceModifier.height(6.dp))
+                CardButton(context.getString(R.string.nav_train), context.getString(R.string.widget_start, context.getString(R.string.nav_train)), empty)
+            }
+        }
+    }
+
+    private fun routineIntent(context: Context, r: Routine) =
+        Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_START_ROUTINE).putExtra(MainActivity.EXTRA_ROUTINE_ID, r.id)
+
+    /** Lunes a domingo: en verde los días con entreno; hoy, en violeta si aún no se ha entrenado. */
+    @Composable
+    private fun WeekDots(doneDays: Set<Int>, todayIso: Int, locale: java.util.Locale) {
+        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            for (day in 1..7) {
+                val done = day in doneDays
+                val label = java.time.DayOfWeek.of(day).getDisplayName(java.time.format.TextStyle.NARROW, locale)
+                Box(modifier = GlanceModifier.defaultWeight(), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = GlanceModifier.size(DOT_SIZE).background(if (done) WidgetAurora.done else WidgetAurora.card).cornerRadius(DOT_SIZE / 2),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val color = when {
+                            done -> WidgetAurora.onDone
+                            day == todayIso -> WidgetAurora.primary
+                            else -> WidgetAurora.muted
+                        }
+                        Text(label, style = TextStyle(color = color, fontWeight = FontWeight.Bold, fontSize = 11.sp))
+                    }
+                }
             }
         }
     }
 
     @Composable
-    private fun WidgetButton(text: String, description: String, bg: ColorProvider, fg: ColorProvider, intent: Intent) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth().background(bg).cornerRadius(18.dp).padding(horizontal = 14.dp, vertical = 10.dp)
+    private fun PrimaryButton(label: String?, text: String, description: String, intent: Intent) {
+        Column(
+            modifier = GlanceModifier.fillMaxWidth().background(WidgetAurora.primary).cornerRadius(18.dp).padding(horizontal = 14.dp, vertical = 9.dp)
                 .clickable(actionStartActivity(intent))
                 .semantics { contentDescription = description },
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("▶  $text", maxLines = 1, style = TextStyle(color = fg, fontWeight = FontWeight.Bold, fontSize = 14.sp))
+            label?.let { Text(it.uppercase(), maxLines = 1, style = TextStyle(color = WidgetAurora.onPrimaryMuted, fontWeight = FontWeight.Medium, fontSize = 10.sp)) }
+            Text("▶  $text", maxLines = 1, style = TextStyle(color = WidgetAurora.onPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp))
+        }
+    }
+
+    @Composable
+    private fun CardButton(text: String, description: String, intent: Intent) {
+        AuroraCard(
+            modifier = GlanceModifier.fillMaxWidth().clickable(actionStartActivity(intent)).semantics { contentDescription = description },
+            inner = GlanceModifier.fillMaxWidth(),
+        ) {
+            Text(
+                "▶  $text",
+                maxLines = 1,
+                modifier = GlanceModifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(color = WidgetAurora.text, fontWeight = FontWeight.Bold, fontSize = 14.sp),
+            )
         }
     }
 
@@ -180,3 +233,4 @@ internal fun dayTicks() = kotlinx.coroutines.flow.flow {
 }.distinctUntilChanged()
 
 private const val DAY_TICK_MS = 60_000L
+private val DOT_SIZE = 22.dp

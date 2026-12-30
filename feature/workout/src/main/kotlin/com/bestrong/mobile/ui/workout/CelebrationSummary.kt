@@ -94,16 +94,18 @@ fun WorkoutSummaryDialog(
     /** Etiquetas del diario («dormí-mal»…); vacío si no se usan. */
     onTags: ((List<String>) -> Unit)? = null,
     tagSuggestions: List<String> = emptyList(),
+    /** Compartir la imagen de una subida de rango. */
+    onShareRankUp: (com.bestrong.core.stats.RankUp) -> Unit = {},
 ) {
     val hasRecords = summary.records.isNotEmpty()
     val haptics = LocalHapticFeedback.current
-    LaunchedEffect(Unit) { if (hasRecords) haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+    LaunchedEffect(Unit) { if (hasRecords || summary.rankUps.isNotEmpty()) haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
     // Un toque fuera sin querer no se lleva la valoración (Atrás y «Listo» sí cierran)
     Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, decorFitsSystemWindows = false)) {
         // Con el brillo de fondo de Aurora (en los demás estilos, el fondo liso de siempre)
         com.bestrong.mobile.ui.theme.ScreenBackdrop {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                SummaryBody(summary, dumbbellTotal, onRate, onTags, tagSuggestions, onSaveRoutine, onUpdateRoutine, onShareText, Modifier.weight(1f))
+                SummaryBody(summary, dumbbellTotal, onRate, onTags, tagSuggestions, onSaveRoutine, onUpdateRoutine, onShareText, onShareRankUp, Modifier.weight(1f))
                 SummaryActions(onShare, onDone)
             }
         }
@@ -121,6 +123,7 @@ private fun SummaryBody(
     onSaveRoutine: () -> Unit,
     onUpdateRoutine: () -> Unit,
     onShareText: () -> Unit,
+    onShareRankUp: (com.bestrong.core.stats.RankUp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val w = summary.workout
@@ -130,6 +133,8 @@ private fun SummaryBody(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         SummaryHeader(summary)
+        // Subir de rango es el momento del día: va justo debajo de la cabecera
+        RankUpCelebration(summary.rankUps, onShareRankUp)
         GoalsAndAchievements(summary)
         KpiRow(summary)
         if (hasRecords) RecordsCard(summary)

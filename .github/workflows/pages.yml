@@ -1,11 +1,9 @@
 name: Web
 
 # Publica la web de la app (carpeta site/) en GitHub Pages.
-# Requisito único: en Settings → Pages, «Source: GitHub Actions».
+# Requisito: en Settings → Pages, «Source: GitHub Actions». Mientras Pages no esté activado, solo se lanza a mano
+# (Actions → Web → Run workflow) para no dejar el CI en rojo en cada commit.
 on:
-  push:
-    branches: [ main ]
-    paths: [ "site/**", ".github/workflows/pages.yml" ]
   workflow_dispatch:
 
 permissions:

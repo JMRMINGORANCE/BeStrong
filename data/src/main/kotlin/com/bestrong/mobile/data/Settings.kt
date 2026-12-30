@@ -98,6 +98,10 @@ data class UserSettings(
     val restSound: Boolean = false,
     /** Día del aviso (1 = lunes … 7 = domingo); el jueves por defecto. */
     val cardioNudgeDay: Int = 4,
+    /** Avisos inteligentes (récord al alcance, la sesión que falta, músculo olvidado): notificación diaria y tarjeta de Hoy. */
+    val smartNudges: Boolean = true,
+    /** Aviso de Hoy descartado: «día|clave» (vuelve a salir otro día o si cambia el aviso). */
+    val nudgeDismissed: String? = null,
     /** Cintura objetivo (cm); null = sin objetivo. */
     val waistGoalCm: Double? = null,
     /** Cintura al fijar el objetivo: marca si es para bajar o para subir (como el peso objetivo). */
@@ -130,6 +134,8 @@ data class UserSettings(
     val plateauSnoozed: Map<String, Double> = emptyMap(),
     /** Descanso tras una serie de calentamiento (no hace falta el de una serie efectiva). */
     val warmupRestSeconds: Int = 60,
+    /** Tu nombre en el perfil que compartes con amigos (enlace o QR); vacío = aún no lo has puesto. */
+    val displayName: String = "",
 ) {
     val activeGym: GymProfile get() = gyms.firstOrNull { it.id == activeGymId } ?: gyms.first()
 
@@ -204,6 +210,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         weeklyCardioMin = prefs.getString("weekly_cardio_min", null)?.toIntOrNull()?.takeIf { it > 0 },
         cardioNudge = prefs.getBoolean("cardio_nudge", true),
         cardioNudgeDay = prefs.getInt("cardio_nudge_day", 4).coerceIn(1, 7),
+        smartNudges = prefs.getBoolean("smart_nudges", true),
+        nudgeDismissed = prefs.getString("nudge_dismissed", null),
         restCountdown = prefs.getBoolean("rest_countdown", false),
         restSound = prefs.getBoolean("rest_sound", false),
         plateauSnoozed = prefs.decodeMap("plateau_snoozed", INCREMENTS),
@@ -264,6 +272,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         lastSeenVersion = prefs.getInt("last_seen_version", 0),
         dismissedTips = prefs.getStringSet("dismissed_tips", emptySet()).orEmpty().toSet(),
         warmupRestSeconds = prefs.getInt("warmup_rest", 60),
+        displayName = prefs.getString("display_name", null).orEmpty(),
         exerciseIncrementKg = prefs.decodeMap("exercise_increments", INCREMENTS),
         exerciseRepRange = prefs.decodeMap("exercise_rep_ranges", REP_RANGES),
         exerciseBarKg = prefs.decodeMap("exercise_bars", INCREMENTS),
@@ -286,6 +295,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         putBoolean("cardio_nudge", s.cardioNudge)
         putString("plateau_snoozed", SyncContract.json.encodeToString(INCREMENTS, s.plateauSnoozed))
         putInt("cardio_nudge_day", s.cardioNudgeDay)
+        putBoolean("smart_nudges", s.smartNudges)
+        putString("nudge_dismissed", s.nudgeDismissed)
         putBoolean("rest_countdown", s.restCountdown)
         putBoolean("rest_sound", s.restSound)
     }
@@ -355,6 +366,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
             putString("exercise_bars", SyncContract.json.encodeToString(INCREMENTS, s.exerciseBarKg))
             putString("exercise_rep_ranges", SyncContract.json.encodeToString(REP_RANGES, s.exerciseRepRange))
             putInt("warmup_rest", s.warmupRestSeconds)
+            putString("display_name", s.displayName)
         }
         _settings.value = s
     }

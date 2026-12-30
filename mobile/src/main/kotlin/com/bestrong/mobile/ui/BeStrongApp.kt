@@ -102,11 +102,16 @@ private object Routes {
     const val EXERCISE = "exercise/{id}"
     const val MEASUREMENTS = "measurements"
     const val PICKED = "picked_exercises"
+    const val PICKED_SUPERSET = "picked_superset"
     const val EXISTING = "picker_existing"
     const val SEARCH = "search"
 
     /** Tú (récords, medidas, ajustes y comunidad): se abre desde el avatar de cualquier pestaña. */
     const val PROFILE = "profile"
+
+    /** Compartir tu perfil, Amigos y el perfil de un amigo (también desde un enlace bestrong://profile). */
+    const val SOCIAL = "social?page={page}&link={link}"
+    fun social(page: String, link: String? = null) = "social?page=$page" + link?.let { "&link=" + android.net.Uri.encode(it) }.orEmpty()
     fun routine(id: String?) = if (id == null) "routine" else "routine?id=$id"
     fun exercise(id: String) = "exercise/$id"
 }
@@ -151,6 +156,19 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
     if (askPermissions) OnboardingPermissionsDialog(hiltViewModel<ProfileViewModel>(), onDone = { askPermissions = false; askStyle = true })
     if (askStyle) com.bestrong.mobile.ui.profile.OnboardingStyleDialog(hiltViewModel<ProfileViewModel>(), onDone = { askStyle = false })
 
+    // «Ya tengo copia de seguridad» en la bienvenida: sigue montado hasta acabar aunque la copia ya marque la bienvenida
+    // como vista, y al restaurar bien la da por hecha (sin novedades) y sigue con los permisos
+    var welcomeRestore by rememberSaveable { mutableStateOf(false) }
+    val restoreBackup = if (!isRobolectric && (!settings.tutorialDone || welcomeRestore)) {
+        com.bestrong.mobile.ui.profile.rememberOnboardingRestore(hiltViewModel<ProfileViewModel>()) {
+            welcomeRestore = false
+            appVm.update { it.copy(tutorialDone = true, lastSeenVersion = BuildConfig.VERSION_CODE) }
+            askPermissions = true
+        }
+    } else {
+        null
+    }
+
     // Tutorial la primera vez; novedades una vez tras cada actualización
     if (!isRobolectric) {
         if (!settings.tutorialDone) {
@@ -184,6 +202,7 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                 trainingGoal = settings.trainingGoal,
                 sex = settings.sex,
                 onSex = { sex -> appVm.update { it.copy(sex = sex) } },
+                onRestore = { welcomeRestore = true; restoreBackup?.invoke() },
             )
         } else if (settings.lastSeenVersion < BuildConfig.VERSION_CODE) {
             WhatsNewDialog(onPropose = { proposalRequest = com.bestrong.mobile.community.ProposalRequest() }) {
@@ -202,6 +221,7 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
             LaunchRequest.StartEmpty -> home.startEmpty(openWorkout)
             is LaunchRequest.StartRoutine -> home.startRoutineById(r.routineId, openWorkout)
             is LaunchRequest.ImportRoutine -> home.importRoutineLink(r.link)
+            is LaunchRequest.OpenProfile -> nav.navigate(Routes.social(com.bestrong.mobile.ui.profile.SocialPages.FRIENDS, r.link))
             is LaunchRequest.OpenMuscle -> nav.openMuscle(r.muscle)
             is LaunchRequest.OpenPastWorkout -> {
                 nav.navigateTopLevel(TopLevel.HISTORY.route)
@@ -398,17 +418,39 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                                     exercisesVm,
                                     onOpenProfile = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } },
                                     onEditRoutine = { nav.navigate(Routes.routine(it)) { launchSingleTop = true } },
+                                    // Los programas viven en Entrenar: se va allí y se abren
+                                    programs = com.bestrong.mobile.ui.exercises.ProgramActions(
+                                        onReady = { home.openPrograms(com.bestrong.mobile.ui.home.PROGRAMS_READY); nav.navigateTopLevel(TopLevel.TRAIN.route) },
+                                        onCreate = { home.openPrograms(com.bestrong.mobile.ui.home.PROGRAMS_CREATE); nav.navigateTopLevel(TopLevel.TRAIN.route) },
+                                    ),
                                 )
                             }
                             composable(Routes.PROFILE) { profileEntry ->
                                 val openPage by profileEntry.savedStateHandle.getStateFlow<String?>(KEY_OPEN_SETTINGS, null).collectAsStateWithLifecycle()
-                                ProfileScreen(
-                                    openSettingsPage = openPage,
-                                    onSettingsPageOpened = { profileEntry.savedStateHandle[KEY_OPEN_SETTINGS] = null },
-                                    vm = hiltViewModel<ProfileViewModel>(),
-                                    onOpenMeasurements = { nav.navigate(Routes.MEASUREMENTS) { launchSingleTop = true } },
-                                    onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
+                                CompositionLocalProvider(com.bestrong.mobile.ui.profile.LocalOpenSocial provides { page -> nav.navigate(Routes.social(page)) { launchSingleTop = true } }) {
+                                    ProfileScreen(
+                                        openSettingsPage = openPage,
+                                        onSettingsPageOpened = { profileEntry.savedStateHandle[KEY_OPEN_SETTINGS] = null },
+                                        vm = hiltViewModel<ProfileViewModel>(),
+                                        onOpenMeasurements = { nav.navigate(Routes.MEASUREMENTS) { launchSingleTop = true } },
+                                        onOpenExercise = { nav.navigate(Routes.exercise(it)) { launchSingleTop = true } },
+                                        onBack = { nav.popBackStack() },
+                                    )
+                                }
+                            }
+                            composable(
+                                Routes.SOCIAL,
+                                arguments = listOf(
+                                    navArgument("page") { type = NavType.StringType; defaultValue = com.bestrong.mobile.ui.profile.SocialPages.FRIENDS },
+                                    navArgument("link") { type = NavType.StringType; nullable = true },
+                                ),
+                            ) { socialEntry ->
+                                com.bestrong.mobile.ui.profile.SocialScreen(
+                                    vm = hiltViewModel(),
+                                    page = socialEntry.arguments?.getString("page") ?: com.bestrong.mobile.ui.profile.SocialPages.FRIENDS,
+                                    link = socialEntry.arguments?.getString("link"),
                                     onBack = { nav.popBackStack() },
+                                    onStartRoutine = { routine -> home.startRoutine(routine) { nav.navigate(Routes.WORKOUT) { launchSingleTop = true } } },
                                 )
                             }
                             composable(Routes.WORKOUT) { backStackEntry ->
@@ -418,7 +460,7 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                                 val picked by backStackEntry.savedStateHandle.getStateFlow<ArrayList<String>?>(Routes.PICKED, null).collectAsStateWithLifecycle()
                                 LaunchedEffect(picked) {
                                     picked?.let {
-                                        vm.addExercises(it)
+                                        vm.addExercises(it, backStackEntry.savedStateHandle.remove<Boolean>(Routes.PICKED_SUPERSET) == true)
                                         backStackEntry.savedStateHandle[Routes.PICKED] = null
                                     }
                                 }
@@ -444,9 +486,11 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                                     vm = hiltViewModel<ExercisesViewModel>(),
                                     existing = remember { nav.previousBackStackEntry?.savedStateHandle?.get<ArrayList<String>>(Routes.EXISTING)?.toSet().orEmpty() },
                                     onBack = { nav.popBackStack() },
-                                    onPicked = { ids ->
+                                    onPicked = { ids, superset ->
                                         // Solo desde el selector visible: un segundo toque durante la animación cerraba también el editor
                                         if (nav.currentBackStackEntry?.destination?.route == Routes.PICKER) {
+                                            // Antes que la lista: quien la recoge mira si van en superserie
+                                            nav.previousBackStackEntry?.savedStateHandle?.set(Routes.PICKED_SUPERSET, superset)
                                             nav.previousBackStackEntry?.savedStateHandle?.set(Routes.PICKED, ArrayList(ids))
                                             nav.popBackStack()
                                         }
@@ -459,7 +503,7 @@ fun BeStrongApp(launchRequest: StateFlow<LaunchRequest?>, onLaunchHandled: () ->
                                 val picked by backStackEntry.savedStateHandle.getStateFlow<ArrayList<String>?>(Routes.PICKED, null).collectAsStateWithLifecycle()
                                 LaunchedEffect(picked) {
                                     picked?.let {
-                                        vm.addExercises(it)
+                                        vm.addExercises(it, backStackEntry.savedStateHandle.remove<Boolean>(Routes.PICKED_SUPERSET) == true)
                                         backStackEntry.savedStateHandle[Routes.PICKED] = null
                                     }
                                 }
@@ -494,7 +538,7 @@ private fun progressSegments(onOpenMeasurements: () -> Unit, onOpenExercise: (St
     val profileVm = hiltViewModel<ProfileViewModel>()
     return listOf(
         ProgressSegment(stringResource(R.string.enf_prog_body)) { BodySection(profileVm, onOpenMeasurements) },
-        ProgressSegment(stringResource(R.string.enf_prog_strength)) { StrengthSection(profileVm, onOpenExercise, onGoTrain) },
+        ProgressSegment(stringResource(R.string.enf_prog_strength)) { StrengthSection(profileVm, onOpenExercise, onGoTrain, onOpenMeasurements) },
     )
 }
 

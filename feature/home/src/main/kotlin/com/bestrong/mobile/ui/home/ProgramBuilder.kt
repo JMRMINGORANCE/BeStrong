@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +52,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -106,6 +108,10 @@ private val GOALS = listOf(
     GoalOption(Goal.GENERAL, Icons.Default.Favorite, R.string.goal_general, R.string.goal_general_desc),
 )
 
+private const val CLASSICS_KEY = "classics"
+private const val MAX_SCROLL_STEPS = 40
+private const val SCROLL_STEP_PX = 1500f
+
 // Las mismas opciones que en Planificar
 private val MINUTES = listOf(30, 45, 60, 75, 90)
 
@@ -120,7 +126,19 @@ fun ProgramBuilderScreen(
     onPickPeriodized: (PeriodizedProgram) -> Unit,
     onPickClassic: (TrainingProgram) -> Unit,
     onDismiss: () -> Unit,
+    /** Abre ya desplazado a «Programas clásicos» (desde «Programas listos» de la Biblioteca). */
+    startAtClassics: Boolean = false,
 ) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // Los clásicos van al final, tras el programa a medida: se baja hasta que su título aparece y se coloca arriba
+    LaunchedEffect(startAtClassics) {
+        if (!startAtClassics) return@LaunchedEffect
+        repeat(MAX_SCROLL_STEPS) {
+            listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == CLASSICS_KEY }?.let { listState.scrollToItem(it.index); return@LaunchedEffect }
+            if (!listState.canScrollForward) return@LaunchedEffect
+            listState.scrollBy(SCROLL_STEP_PX)
+        }
+    }
     // Empieza con lo que se dijo en la bienvenida: objetivo, días y dónde se entrena
     val settings by vm.settings.collectAsStateWithLifecycle()
     var goal by rememberSaveable { mutableStateOf(settings.trainingGoal) }
@@ -161,6 +179,7 @@ fun ProgramBuilderScreen(
     ) { padding ->
         LazyColumn(
             Modifier.padding(padding).fillMaxSize().testTag("programs_list"),
+            state = listState,
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -232,7 +251,7 @@ fun ProgramBuilderScreen(
             item { ProgramHeader(program.name, program.description) }
             items(program.routines.size, key = { "gen-$it" }) { i -> GeneratedRoutineCard(program.routines[i]) }
             // Los clásicos: primero los de esos días
-            item { SectionHeader(stringResource(R.string.programs_classic), large = true) }
+            item(key = CLASSICS_KEY) { SectionHeader(stringResource(R.string.programs_classic), large = true) }
             val periodized = vm.periodizedPrograms.sortedBy { kotlin.math.abs(it.daysPerWeek - days) }
             items(periodized, key = { "p-" + it.id }) { p ->
                 ClassicCard(p.name(lang), p.description(lang), p.daysPerWeek, stringResource(R.string.programs_periodized)) { onPickPeriodized(p) }
