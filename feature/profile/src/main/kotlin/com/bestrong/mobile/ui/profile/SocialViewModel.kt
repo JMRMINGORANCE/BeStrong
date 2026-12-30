@@ -56,9 +56,17 @@ class SocialViewModel @Inject constructor(
     }
 
     /** Tu perfil y su enlace; null mientras no hayas puesto tu nombre. */
-    val myProfile: StateFlow<MyProfile?> = combine(repo.history, name) { history, n ->
+    val myProfile: StateFlow<MyProfile?> = combine(
+        repo.history,
+        name,
+        repo.measurements,
+        settingsStore.settings.map { it.sex }.distinctUntilChanged(),
+    ) { history, n, measures, sex ->
         if (n.isBlank()) return@combine null
-        val profile = ProfileLink.fit(ProfileLink.build(friendsStore.myProfileId, n, history, System.currentTimeMillis(), ZoneId.systemDefault(), installTime))
+        // El rango por levantamientos viaja en el enlace (con el último peso apuntado)
+        val bodyWeight = measures.sortedByDescending { it.dateEpochMs }.firstNotNullOfOrNull { it.weightKg }
+        val rank = com.bestrong.core.stats.StrengthRank.summary(history, bodyWeight, sex)?.overall
+        val profile = ProfileLink.fit(ProfileLink.build(friendsStore.myProfileId, n, history, System.currentTimeMillis(), ZoneId.systemDefault(), installTime, rank?.name))
         MyProfile(profile, ProfileLink.encode(profile))
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), null)
 

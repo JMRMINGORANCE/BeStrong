@@ -516,7 +516,7 @@ private fun progressSegments(onOpenMeasurements: () -> Unit, onOpenExercise: (St
     val profileVm = hiltViewModel<ProfileViewModel>()
     return listOf(
         ProgressSegment(stringResource(R.string.enf_prog_body)) { BodySection(profileVm, onOpenMeasurements) },
-        ProgressSegment(stringResource(R.string.enf_prog_strength)) { StrengthSection(profileVm, onOpenExercise, onGoTrain) },
+        ProgressSegment(stringResource(R.string.enf_prog_strength)) { StrengthSection(profileVm, onOpenExercise, onGoTrain, onOpenMeasurements) },
     )
 }
 

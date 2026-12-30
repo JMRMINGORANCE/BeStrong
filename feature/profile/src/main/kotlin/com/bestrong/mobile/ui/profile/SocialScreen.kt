@@ -211,19 +211,11 @@ internal fun InitialAvatar(name: String, size: Dp) {
     }
 }
 
-/**
- * El hueco del rango por levantamientos: lo rellena la función de rangos con su insignia; sin rango no ocupa nada.
- */
+/** El rango por levantamientos del perfil compartido, con su insignia; sin rango (o de una versión futura) no ocupa nada. */
 @Composable
 internal fun RankSlot(rankId: String?, modifier: Modifier = Modifier) {
-    rankId ?: return
-    Column(
-        modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 10.dp, vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Kicker(stringResource(R.string.social_rank), accent = true)
-        Text(rankId.lowercase().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-    }
+    val rank = com.bestrong.core.stats.Rank.fromId(rankId) ?: return
+    com.bestrong.mobile.ui.components.RankChip(rank, modifier)
 }
 
 /** Texto de un botón con icono: separado del icono, en una línea. */
