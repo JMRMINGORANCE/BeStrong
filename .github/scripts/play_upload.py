@@ -117,6 +117,7 @@ def update_listings(session):
         print(f"Ficha de Play actualizada: {language} ({', '.join(fields)})")
         changed = True
     changed = update_screenshots(session, edit) or changed
+    changed = update_icons(session, edit) or changed
     if changed:
         commit(session, edit)
     else:
@@ -141,6 +142,22 @@ def update_screenshots(session, edit):
                     headers={"Content-Type": "image/png"}, timeout=120,
                 ))
         print(f"Capturas de Play: {language} ({len(shots)})")
+        changed = True
+    return changed
+
+
+def update_icons(session, edit):
+    """Icono de la ficha (512×512) de cada idioma que tenga fastlane/metadata/android/<idioma>/images/icon.png."""
+    changed = False
+    for icon in sorted(Path("fastlane/metadata/android").glob("*/images/icon.png")):
+        language = icon.parent.parent.name
+        check(session.delete(f"{API}/edits/{edit}/listings/{language}/icon"))
+        with open(icon, "rb") as f:
+            check(session.post(
+                f"{UPLOAD}/edits/{edit}/listings/{language}/icon", params={"uploadType": "media"}, data=f,
+                headers={"Content-Type": "image/png"}, timeout=120,
+            ))
+        print(f"Icono de Play: {language}")
         changed = True
     return changed
 
