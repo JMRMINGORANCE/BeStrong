@@ -69,7 +69,7 @@ class SocialScreenshotTest {
 
     private fun scrollTo(text: String) {
         compose.mainClock.autoAdvance = true
-        compose.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasText(text))
+        compose.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasText(text, ignoreCase = true))
         compose.mainClock.autoAdvance = false
         settle()
     }
@@ -123,6 +123,40 @@ class SocialScreenshotTest {
         settle(20)
         assertNotNull(compose.onNodeWithText("Lucía").fetchSemanticsNode())
         shot("social_friends")
+    }
+
+    @Test
+    fun compareWithFriendAndChallenge() {
+        // Enlace de Lucía de hace 3 días: la comparación lo dice y pide uno nuevo
+        val linkAt = System.currentTimeMillis() - 3 * 86_400_000L
+        val friend = ProfileLink.build("friend-lucia", "Lucía", sampleHistory("Torso fuerza", "Pierna"), linkAt, ZoneId.systemDefault())
+        assertTrue(friend.weeks.isNotEmpty())
+        // Lo tuyo: lo mismo más dos sesiones esta semana (hoy y ayer): vas por delante
+        val bench = ExerciseLibrary.byId("bench_press")!!
+        val now = System.currentTimeMillis()
+        val recent = (0..1).map { d ->
+            val start = now - d * 86_400_000L - 3_600_000L
+            Workout(name = "Hoy $d", startedAtEpochMs = start, finishedAtEpochMs = start + 1_800_000L, exercises = listOf(WorkoutExercise(exercise = bench, sets = List(3) { WorkoutSet(weightKg = 80.0, reps = 6, completed = true) })))
+        }
+        runBlocking { entry.repository().saveWorkouts(sampleHistory("Torso A", "Pierna A").drop(2) + recent) }
+        entry.settings().update { it.copy(displayName = "Ana") }
+        compose.mainClock.autoAdvance = false
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(ProfileLink.encode(friend))).setClass(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
+        scenario = ActivityScenario.launch(intent)
+        settle(40)
+        compose.onNodeWithText("Comparar").performClick()
+        settle(20)
+        assertNotNull(compose.onNodeWithText("Datos de hace 3 días · pídele un enlace nuevo").fetchSemanticsNode())
+        assertNotNull(compose.onNodeWithText("Reto de la semana", ignoreCase = true).fetchSemanticsNode())
+        assertNotNull(compose.onNodeWithText("Vas por delante").fetchSemanticsNode())
+        shot("social_compare_week")
+        // El reto por volumen: cambia el marcador
+        compose.onAllNodesWithText("Volumen")[0].performClick()
+        settle()
+        assertNotNull(compose.onNodeWithText("Compartir reto").fetchSemanticsNode())
+        shot("social_compare_volume")
+        scrollTo("Mejor 1RM estimado")
+        shot("social_compare_lifts")
     }
 
     @Test

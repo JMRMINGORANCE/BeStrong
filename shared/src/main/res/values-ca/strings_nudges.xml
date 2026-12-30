@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avisos inteligentes (notificación diaria y tarjeta de Hoy). -->
+<resources>
+    <string name="nudge_setting">Avisos intel·ligents</string>
+    <string name="nudge_setting_body">Com a molt un al dia: un rècord al teu abast, la sessió que et falta o un múscul oblidat</string>
+    <string name="nudge_goal">Et falta 1 sessió per al teu objectiu setmanal</string>
+    <string name="nudge_goal_body">En portes %1$d de %2$d aquesta setmana</string>
+    <string name="nudge_record">Ets a %1$s del teu rècord en %2$s</string>
+    <string name="nudge_record_body">Avui toca a la teva rutina: ves-hi</string>
+    <string name="nudge_muscle_body">Posa\'l a la teva propera sessió</string>
+    <string name="nudge_kicker">Avís per a avui</string>
+    <string name="nudge_dismiss">Descarta l\'avís</string>
+    <plurals name="nudge_muscle">
+        <item quantity="one">Portes %1$d dia sense entrenar %2$s</item>
+        <item quantity="many">Portes %1$d dies sense entrenar %2$s</item>
+        <item quantity="other">Portes %1$d dies sense entrenar %2$s</item>
+    </plurals>
+</resources>

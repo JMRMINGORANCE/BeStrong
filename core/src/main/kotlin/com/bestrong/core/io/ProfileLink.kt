@@ -98,6 +98,15 @@ data class SharedTotals(
     @SerialName("s") val streakWeeks: Int = 0,
 )
 
+/** Una semana del perfil (de lunes a domingo): entrenos terminados y volumen, para comparar sin enviar cada entreno. */
+@Serializable
+data class SharedWeek(
+    /** Lunes de la semana (días desde 1970-01-01). */
+    @SerialName("d") val mondayEpochDay: Long,
+    @SerialName("s") val sessions: Int = 0,
+    @SerialName("v") val volumeKg: Double = 0.0,
+)
+
 /**
  * Lo que se comparte de un perfil por enlace o QR, sin servidor: nombre, desde cuándo entrena, rango, totales, mejor
  * 1RM estimado de los básicos y los últimos entrenos.
@@ -118,6 +127,11 @@ data class SharedProfile(
     @SerialName("r") val records: Map<String, Double> = emptyMap(),
     /** Los últimos entrenos terminados, el más reciente primero. */
     @SerialName("w") val recent: List<SharedWorkout> = emptyList(),
+    /**
+     * Las últimas [ProfileLink.WEEKS] semanas (la del enlace primero), para comparar y retarse; vacío en enlaces de
+     * versiones anteriores (entonces se cuenta con [recent]).
+     */
+    @SerialName("p") val weeks: List<SharedWeek> = emptyList(),
 ) {
     val memberSince: LocalDate? get() = memberSinceEpochDay?.let(LocalDate::ofEpochDay)
 }
@@ -134,6 +148,9 @@ object ProfileLink {
 
     /** Últimos entrenos que se comparten. */
     const val RECENT = 5
+
+    /** Semanas de resumen que viajan en el enlace (la actual y las cuatro anteriores). */
+    const val WEEKS = 5
 
     /** Largo máximo del enlace: un QR versión 40 con corrección media admite 2331 bytes; con margen. */
     const val MAX_LINK_CHARS = 2_200
@@ -172,7 +189,21 @@ object ProfileLink {
             totals = SharedTotals(done.size, round1(done.sumOf { it.totalVolume }), WorkoutStats.weeklyStreak(done, today, zone)),
             records = Strength.STANDARD_LIFTS.mapNotNull { lift -> best[lift]?.takeIf { it > 0 }?.let { lift to round1(it) } }.toMap(),
             recent = done.take(RECENT).map { shared(it, zone) }.filter { it.exercises.isNotEmpty() },
+            weeks = weeks(done, today, zone),
         )
+    }
+
+    /** Entrenos y volumen de la semana de [today] y las [WEEKS] − 1 anteriores. */
+    private fun weeks(done: List<Workout>, today: LocalDate, zone: ZoneId): List<SharedWeek> {
+        val monday = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        val byWeek = done.groupBy { w ->
+            Instant.ofEpochMilli(w.startedAtEpochMs).atZone(zone).toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        }
+        return (0 until WEEKS).map { i ->
+            val m = monday.minusWeeks(i.toLong())
+            val list = byWeek[m].orEmpty()
+            SharedWeek(m.toEpochDay(), list.size, round1(list.sumOf { it.totalVolume }))
+        }
     }
 
     private fun shared(w: Workout, zone: ZoneId) = SharedWorkout(
@@ -262,6 +293,7 @@ object ProfileLink {
         }
         json.decodeFromString(SharedProfile.serializer(), out.toByteArray().decodeToString()).also { p ->
             require(p.version == VERSION && p.name.isNotBlank())
+            require(p.weeks.size <= WEEKS * 2)
             require(p.recent.size <= RECENT * 2 && p.recent.all { w -> w.exercises.size <= MAX_EXERCISES * 2 && w.exercises.all { it.sets.size <= MAX_SETS * 3 } })
         }
     }.getOrNull()

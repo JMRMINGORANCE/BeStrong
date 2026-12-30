@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avisos inteligentes (notificación diaria y tarjeta de Hoy). -->
+<resources>
+    <string name="nudge_setting">Smart nudges</string>
+    <string name="nudge_setting_body">At most one a day: a record within reach, the session you\'re missing or a forgotten muscle</string>
+    <string name="nudge_goal">You\'re 1 session away from your weekly goal</string>
+    <string name="nudge_goal_body">%1$d of %2$d this week</string>
+    <string name="nudge_record">You\'re %1$s from your record on %2$s</string>
+    <string name="nudge_record_body">It\'s in today\'s routine: go for it</string>
+    <string name="nudge_muscle_body">Fit it into your next session</string>
+    <string name="nudge_kicker">For today</string>
+    <string name="nudge_dismiss">Dismiss nudge</string>
+    <plurals name="nudge_muscle">
+        <item quantity="one">%1$d day without training %2$s</item>
+        <item quantity="other">%1$d days without training %2$s</item>
+    </plurals>
+</resources>

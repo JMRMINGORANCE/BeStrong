@@ -52,6 +52,7 @@ val SettingsIndex: List<SettingEntry> = listOf(
     SettingEntry("DATA", R.string.s_data_title, R.string.s_privacy_title, R.string.s_privacy_summary),
     SettingEntry("CONNECTIONS", R.string.perm_title, R.string.perm_title, R.string.perm_subtitle),
     SettingEntry("CONNECTIONS", R.string.perm_title, R.string.s_notif_title, R.string.reminders),
+    SettingEntry("CONNECTIONS", R.string.perm_title, R.string.nudge_setting, R.string.nudge_setting_body),
     SettingEntry("ADVANCED", R.string.s_advanced_title, R.string.s_advanced_title, R.string.s_advanced_summary),
 )
 

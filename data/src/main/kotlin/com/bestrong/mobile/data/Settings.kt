@@ -98,6 +98,10 @@ data class UserSettings(
     val restSound: Boolean = false,
     /** Día del aviso (1 = lunes … 7 = domingo); el jueves por defecto. */
     val cardioNudgeDay: Int = 4,
+    /** Avisos inteligentes (récord al alcance, la sesión que falta, músculo olvidado): notificación diaria y tarjeta de Hoy. */
+    val smartNudges: Boolean = true,
+    /** Aviso de Hoy descartado: «día|clave» (vuelve a salir otro día o si cambia el aviso). */
+    val nudgeDismissed: String? = null,
     /** Cintura objetivo (cm); null = sin objetivo. */
     val waistGoalCm: Double? = null,
     /** Cintura al fijar el objetivo: marca si es para bajar o para subir (como el peso objetivo). */
@@ -206,6 +210,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         weeklyCardioMin = prefs.getString("weekly_cardio_min", null)?.toIntOrNull()?.takeIf { it > 0 },
         cardioNudge = prefs.getBoolean("cardio_nudge", true),
         cardioNudgeDay = prefs.getInt("cardio_nudge_day", 4).coerceIn(1, 7),
+        smartNudges = prefs.getBoolean("smart_nudges", true),
+        nudgeDismissed = prefs.getString("nudge_dismissed", null),
         restCountdown = prefs.getBoolean("rest_countdown", false),
         restSound = prefs.getBoolean("rest_sound", false),
         plateauSnoozed = prefs.decodeMap("plateau_snoozed", INCREMENTS),
@@ -289,6 +295,8 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         putBoolean("cardio_nudge", s.cardioNudge)
         putString("plateau_snoozed", SyncContract.json.encodeToString(INCREMENTS, s.plateauSnoozed))
         putInt("cardio_nudge_day", s.cardioNudgeDay)
+        putBoolean("smart_nudges", s.smartNudges)
+        putString("nudge_dismissed", s.nudgeDismissed)
         putBoolean("rest_countdown", s.restCountdown)
         putBoolean("rest_sound", s.restSound)
     }

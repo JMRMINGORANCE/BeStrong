@@ -21,7 +21,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +35,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,6 +64,8 @@ fun RoutinesList(
     lastDone: Map<String, Long> = emptyMap(),
     /** Programa activo y la sesión que toca (null = ninguno). */
     program: ProgramSession? = null,
+    /** «Programas listos» y «Crear programa»: abren los clásicos o el creador (null = sin el bloque). */
+    programs: ProgramActions? = null,
 ) {
     val byFolder = routines.groupBy { it.folder?.takeIf { f -> f.isNotBlank() } }.toList().sortedBy { (folder, _) -> folder != null }
     LazyVerticalGrid(
@@ -72,6 +77,15 @@ fun RoutinesList(
     ) {
         val full: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
         program?.let { p -> item(key = "program", span = full) { ProgramHero(p) } }
+        programs?.let { actions ->
+            item(key = "programs-title", span = full) { LibSectionTitle(stringResource(LibR.string.aur_lib_programs)) }
+            item(key = "programs-ready") {
+                ProgramTile(Icons.Outlined.AutoAwesome, stringResource(LibR.string.aur_lib_ready_programs), stringResource(LibR.string.aur_lib_ready_programs_body), actions.onReady)
+            }
+            item(key = "programs-create") {
+                ProgramTile(Icons.Outlined.Tune, stringResource(LibR.string.aur_lib_create_program), stringResource(LibR.string.aur_lib_create_program_body), actions.onCreate)
+            }
+        }
         item(key = "title", span = full) {
             LibSectionTitle(stringResource(LibR.string.aur_lib_my_routines)) { NewRoutineButton { onEditRoutine(null) } }
         }
@@ -98,6 +112,23 @@ fun RoutinesList(
                 }
             }
             items(list, key = { it.id }) { r -> RoutineCard(r, lastDone[r.id]) { onEditRoutine(r.id) } }
+        }
+    }
+}
+
+/** Lo que abren las teselas de programas de la Biblioteca. */
+data class ProgramActions(val onReady: () -> Unit, val onCreate: () -> Unit)
+
+/** Tesela de programas: icono en su cuadro teñido, título y una línea de explicación. */
+@Composable
+private fun ProgramTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, body: String, onClick: () -> Unit) {
+    LibCard(Modifier.semantics { role = Role.Button }, onClick = onClick, contentPadding = 16.dp, spacing = 10.dp) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(22.dp), tint = linkColor())
+        }
+        Column {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

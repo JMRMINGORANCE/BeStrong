@@ -77,6 +77,8 @@ fun SocialScreen(vm: SocialViewModel, page: String, link: String?, onBack: () ->
     LaunchedEffect(link) { link?.let(vm::importLink) }
     androidx.activity.compose.BackHandler(enabled = friend != null && page == SocialPages.FRIENDS) { vm.openFriend.value = null }
     var confirmRemove by remember { mutableStateOf<Friend?>(null) }
+    // Perfil o Comparar: cada amigo se abre en su perfil
+    var friendTab by androidx.compose.runtime.saveable.rememberSaveable(openKey) { androidx.compose.runtime.mutableIntStateOf(0) }
     confirmRemove?.let { f -> RemoveFriendDialog(f, onConfirm = { vm.removeFriend(f.key); confirmRemove = null }, onDismiss = { confirmRemove = null }) }
     val title = when {
         page == SocialPages.SHARE -> stringResource(R.string.social_share_profile)
@@ -100,7 +102,7 @@ fun SocialScreen(vm: SocialViewModel, page: String, link: String?, onBack: () ->
             val wide = Modifier.widthIn(max = 640.dp)
             when {
                 page == SocialPages.SHARE -> shareProfileItems(vm, wide)
-                friend != null -> friendProfileItems(friend.profile, wide, vm, onStartRoutine)
+                friend != null -> friendProfileItems(friend.profile, wide, vm, onStartRoutine, friendTab) { friendTab = it }
                 else -> friendsItems(friends, wide, onOpen = { vm.openFriend.value = it.key }, onLink = vm::importLink)
             }
         }

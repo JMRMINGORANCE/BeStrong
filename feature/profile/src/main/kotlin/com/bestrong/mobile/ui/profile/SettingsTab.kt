@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.TableRows
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.TipsAndUpdates
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Visibility
@@ -627,6 +628,18 @@ private fun ConnectionsPage(vm: ProfileViewModel, permissions: PermissionsState,
         item {
             SettingsGroup(stringResource(R.string.s_notif_title)) {
                 SettingsNavRow(stringResource(R.string.reminders), Icons.Default.Alarm, SettingsTint.Amber, { showReminders = true }, reminderSummary(settings))
+                SettingsDivider()
+                SettingsSwitchRow(
+                    stringResource(R.string.nudge_setting),
+                    settings.smartNudges,
+                    { v ->
+                        if (v && !permissions.notifications) permissions.requestNotifications()
+                        vm.updateSettings { it.copy(smartNudges = v) }
+                    },
+                    summary = stringResource(R.string.nudge_setting_body),
+                    icon = Icons.Default.TipsAndUpdates,
+                    tint = SettingsTint.Purple,
+                )
             }
         }
     }

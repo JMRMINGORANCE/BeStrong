@@ -72,6 +72,9 @@ class SocialViewModel @Inject constructor(
 
     val friends: StateFlow<List<Friend>> = friendsStore.friends
 
+    /** Tu historial, para comparar con el perfil de un amigo. */
+    val history: StateFlow<List<com.bestrong.core.model.Workout>> = repo.history
+
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages: SharedFlow<String> = _messages
 
