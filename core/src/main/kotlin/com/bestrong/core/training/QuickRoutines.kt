@@ -18,4 +18,13 @@ object QuickRoutines {
      */
     fun forDay(routines: List<Routine>, history: List<Workout>, isoDay: Int): Routine? =
         pick(routines.filter { isoDay in it.days }, history, count = 1).firstOrNull() ?: pick(routines, history, count = 1).firstOrNull()
+
+    /**
+     * Hasta [count] rutinas para empezar con un toque (widget): primero la que toca el día ISO [isoDay] ([forDay]) y
+     * después las que más tiempo llevan sin hacerse, sin repetir.
+     */
+    fun pickForDay(routines: List<Routine>, history: List<Workout>, isoDay: Int, count: Int = 2): List<Routine> {
+        val first = forDay(routines, history, isoDay)
+        return if (first == null || count <= 0) emptyList() else listOf(first) + pick(routines.filterNot { it.id == first.id }, history, count - 1)
+    }
 }

@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -29,7 +28,6 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import com.bestrong.core.model.MuscleGroup
 import com.bestrong.core.stats.WorkoutStats
 import com.bestrong.mobile.AppIntents
@@ -74,15 +72,15 @@ class MuscleWidget : GlanceAppWidget() {
 
     @Composable
     private fun Content(context: Context, rows: List<Pair<MuscleGroup, Double>>, target: Double) {
-        val brand = ColorProvider(Color(0xFFFF6B1A))
+        // Aurora: fondo 0B0B12 (claro F4F3FA), título violeta y en verde los músculos que ya llegan al objetivo
         Column(
-            modifier = GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(20.dp).padding(12.dp)
+            modifier = GlanceModifier.fillMaxSize().background(WidgetAurora.background).cornerRadius(WidgetAurora.radius).padding(14.dp)
                 .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
         ) {
-            Text(context.getString(R.string.widget_muscles_title), style = TextStyle(color = brand, fontWeight = FontWeight.Bold, fontSize = 15.sp))
+            Text(context.getString(R.string.widget_muscles_title), style = TextStyle(color = WidgetAurora.primary, fontWeight = FontWeight.Bold, fontSize = 15.sp))
             Spacer(GlanceModifier.height(6.dp))
             if (rows.isEmpty()) {
-                Text(context.getString(R.string.widget_muscles_empty), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp))
+                Text(context.getString(R.string.widget_muscles_empty), style = TextStyle(color = WidgetAurora.muted, fontSize = 12.sp))
             }
             rows.forEach { (muscle, sets) ->
                 // Cada fila abre la biblioteca con los ejercicios de ese músculo
@@ -92,12 +90,12 @@ class MuscleWidget : GlanceAppWidget() {
                     modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp).clickable(actionStartActivity(open)),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(context.getString(muscle.labelRes()), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 13.sp))
+                    Text(context.getString(muscle.labelRes()), maxLines = 1, style = TextStyle(color = WidgetAurora.text, fontSize = 13.sp))
                     Spacer(GlanceModifier.defaultWeight())
                     val value = "%.1f".format(sets).removeSuffix(",0").removeSuffix(".0")
                     Text(
                         (if (sets >= target) "✓ " else "") + "$value/${target.toInt()}",
-                        style = TextStyle(color = if (sets >= target) brand else GlanceTheme.colors.onSurfaceVariant, fontWeight = FontWeight.Medium, fontSize = 13.sp),
+                        style = TextStyle(color = if (sets >= target) WidgetAurora.done else WidgetAurora.muted, fontWeight = FontWeight.Bold, fontSize = 13.sp),
                     )
                 }
             }

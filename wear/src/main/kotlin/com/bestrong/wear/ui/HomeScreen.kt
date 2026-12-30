@@ -60,7 +60,8 @@ fun HomeScreen(
     val thisWeek = remember(history) { WorkoutStats.weeklySummary(history, 1, LocalDate.now(zone), zone).first().workouts }
     val streak = remember(history) { WorkoutStats.weeklyStreak(history, LocalDate.now(zone), zone) }
     // La de hoy (como el tile «Hoy toca»), arriba del todo: sin girar la corona para buscarla
-    val today = remember(routines, history) { container.store.todayRoutine() }
+    // Con el día como clave: la rutina asignada cambia al cambiar de día
+    val today = remember(routines, history, LocalDate.now(zone)) { container.store.todayRoutine() }
     val startToday = today?.takeIf { active == null }
     val week = Week(thisWeek, settings.weeklyGoal, streak)
 
