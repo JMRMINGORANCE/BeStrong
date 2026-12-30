@@ -130,6 +130,8 @@ data class UserSettings(
     val plateauSnoozed: Map<String, Double> = emptyMap(),
     /** Descanso tras una serie de calentamiento (no hace falta el de una serie efectiva). */
     val warmupRestSeconds: Int = 60,
+    /** Tu nombre en el perfil que compartes con amigos (enlace o QR); vacío = aún no lo has puesto. */
+    val displayName: String = "",
 ) {
     val activeGym: GymProfile get() = gyms.firstOrNull { it.id == activeGymId } ?: gyms.first()
 
@@ -264,6 +266,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
         lastSeenVersion = prefs.getInt("last_seen_version", 0),
         dismissedTips = prefs.getStringSet("dismissed_tips", emptySet()).orEmpty().toSet(),
         warmupRestSeconds = prefs.getInt("warmup_rest", 60),
+        displayName = prefs.getString("display_name", null).orEmpty(),
         exerciseIncrementKg = prefs.decodeMap("exercise_increments", INCREMENTS),
         exerciseRepRange = prefs.decodeMap("exercise_rep_ranges", REP_RANGES),
         exerciseBarKg = prefs.decodeMap("exercise_bars", INCREMENTS),
@@ -355,6 +358,7 @@ class SettingsStore @Inject constructor(@ApplicationContext context: Context) {
             putString("exercise_bars", SyncContract.json.encodeToString(INCREMENTS, s.exerciseBarKg))
             putString("exercise_rep_ranges", SyncContract.json.encodeToString(REP_RANGES, s.exerciseRepRange))
             putInt("warmup_rest", s.warmupRestSeconds)
+            putString("display_name", s.displayName)
         }
         _settings.value = s
     }
