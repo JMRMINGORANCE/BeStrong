@@ -109,6 +109,7 @@ EDB_ALIASES = {
     "smith_bench_press": ["smith bench press"],
     "smith_incline_press": ["smith incline bench press"],
     "smith_decline_press": ["smith decline bench press"],
+    "smith_close_grip_bench": ["smith close-grip bench press"],
     # Sin máquina en el dataset: el gesto más parecido
     "machine_incline_press": ["cable incline bench press"],
     "machine_hip_thrust": ["barbell glute bridge"],

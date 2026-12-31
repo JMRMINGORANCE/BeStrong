@@ -1089,6 +1089,16 @@
   "wgerName": "smith bench press",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "smith_close_grip_bench": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/WcHl7ru.gif",
+  "wgerName": "smith close-grip bench press",
+  "wgerUrl": "https://exercisedb.dev"
+ },
  "smith_decline_press": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,

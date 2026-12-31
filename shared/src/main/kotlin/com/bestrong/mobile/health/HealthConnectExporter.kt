@@ -265,7 +265,7 @@ class HealthConnectExporter @Inject constructor(@ApplicationContext private val 
 
 /** Tipos de segmento de Health Connect por ejercicio. */
 private val SEGMENT_TYPES: Map<String, Int> = listOf(
-    listOf("bench_press", "incline_bench_press", "decline_bench_press", "close_grip_bench", "db_bench_press", "db_decline_press", "smith_bench_press", "smith_incline_press", "smith_decline_press") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS,
+    listOf("bench_press", "incline_bench_press", "decline_bench_press", "close_grip_bench", "db_bench_press", "db_decline_press", "smith_bench_press", "smith_incline_press", "smith_decline_press", "smith_close_grip_bench") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS,
     listOf("squat", "front_squat", "smith_squat", "goblet_squat", "hack_squat", "air_squat") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_SQUAT,
     listOf("deadlift", "romanian_deadlift") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_DEADLIFT,
     listOf("overhead_press") to ExerciseSegment.EXERCISE_SEGMENT_TYPE_BARBELL_SHOULDER_PRESS,

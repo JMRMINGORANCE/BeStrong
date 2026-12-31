@@ -57,7 +57,7 @@ object MovementPatterns {
             "cable_crossover", "pec_deck", "machine_chest_press", "push_up", "dips", "close_grip_bench", "skull_crusher",
             "triceps_pushdown", "wall_push_up", "incline_push_up", "knee_push_up", "diamond_push_up", "archer_push_up", "one_arm_push_up",
             "db_decline_press", "db_incline_fly", "db_decline_fly", "machine_incline_press", "machine_decline_press",
-            "smith_bench_press", "smith_incline_press", "smith_decline_press", "rope_pushdown",
+            "smith_bench_press", "smith_incline_press", "smith_decline_press", "smith_close_grip_bench", "rope_pushdown",
         )
         put(
             MovementPattern.PUSH_VERTICAL,

@@ -58,6 +58,7 @@ object ExerciseInfo {
         "cable_curl" to "Codos fijos junto al torso. Sube apretando y baja resistiendo.",
         "incline_db_curl" to "Banco a 45°, brazos colgando por detrás del torso. Gran estiramiento del bíceps.",
         "close_grip_bench" to "Manos a la anchura de los hombros, codos pegados. Baja a la parte baja del pecho.",
+        "smith_close_grip_bench" to "Manos a la anchura de los hombros, no más juntas, y muñecas rectas. Coloca el banco para que la barra baje a la parte baja del pecho, pon los topes de seguridad y baja con los codos pegados.",
         "skull_crusher" to "Brazos casi verticales. Flexiona solo los codos llevando la barra a la frente o detrás de la cabeza.",
         "triceps_pushdown" to "Codos pegados al cuerpo. Extiende del todo y vuelve hasta 90°.",
         "rope_pushdown" to "Polea alta y codos pegados al cuerpo. Extiende separando las puntas de la cuerda abajo y vuelve despacio hasta 90°. Usa algo menos de peso que con la barra.",

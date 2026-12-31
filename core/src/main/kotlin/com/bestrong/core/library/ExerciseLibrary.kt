@@ -49,7 +49,7 @@ object ExerciseLibrary {
      * familia del press banca) o por separado.
      */
     val families: Map<String, List<String>> = mapOf(
-        "bench" to listOf("bench_press", "incline_bench_press", "decline_bench_press", "db_bench_press", "db_incline_press", "db_decline_press", "close_grip_bench", "machine_chest_press", "machine_incline_press", "machine_decline_press", "smith_bench_press", "smith_incline_press", "smith_decline_press"),
+        "bench" to listOf("bench_press", "incline_bench_press", "decline_bench_press", "db_bench_press", "db_incline_press", "db_decline_press", "close_grip_bench", "machine_chest_press", "machine_incline_press", "machine_decline_press", "smith_bench_press", "smith_incline_press", "smith_decline_press", "smith_close_grip_bench"),
         "fly" to listOf("db_fly", "db_incline_fly", "db_decline_fly"),
         // Sin la prensa: 250 kg × 10 en prensa no es tu 1RM de sentadilla
         "squat" to listOf("squat", "front_squat", "smith_squat", "goblet_squat", "hack_squat"),
@@ -109,6 +109,7 @@ object ExerciseLibrary {
         "smith_bench_press" to listOf("press plano en multipower", "press de pecho en multipower", "smith", "maquina smith"),
         "smith_incline_press" to listOf("press banca inclinado en multipower", "smith", "maquina smith"),
         "smith_decline_press" to listOf("press banca declinado en multipower", "smith", "maquina smith"),
+        "smith_close_grip_bench" to listOf("press con agarre cerrado en multipower", "press banca agarre cerrado en multipower", "press cerrado en multipower", "press agarre estrecho en multipower", "smith", "maquina smith"),
         "db_shoulder_press" to listOf("press militar sentado con mancuernas", "press de hombros con mancuernas"),
         "machine_shoulder_press" to listOf("press de hombros en maquina", "press militar en maquina"),
         "machine_lateral_raise" to listOf("vuelos laterales en maquina", "elevacion lateral en maquina"),
@@ -186,6 +187,7 @@ object ExerciseLibrary {
         ex("cable_curl", "Curl en polea", BICEPS, CABLE),
         ex("incline_db_curl", "Curl inclinado con mancuernas", BICEPS, DUMBBELL),
         ex("close_grip_bench", "Press banca agarre cerrado", TRICEPS, BARBELL, CHEST),
+        ex("smith_close_grip_bench", "Press agarre cerrado en multipower", TRICEPS, SMITH, CHEST),
         ex("skull_crusher", "Press francés", TRICEPS, BARBELL),
         ex("triceps_pushdown", "Extensión de tríceps en polea", TRICEPS, CABLE),
         ex("rope_pushdown", "Extensión de tríceps con cuerda", TRICEPS, CABLE),
@@ -315,6 +317,7 @@ object ExerciseLibrary {
         "Decline Bench Press (Dumbbell)" to "db_decline_press", "Incline Chest Fly (Dumbbell)" to "db_incline_fly", "Decline Chest Fly (Dumbbell)" to "db_decline_fly",
         "Incline Chest Press (Machine)" to "machine_incline_press", "Decline Chest Press (Machine)" to "machine_decline_press",
         "Bench Press (Smith Machine)" to "smith_bench_press", "Incline Bench Press (Smith Machine)" to "smith_incline_press", "Decline Bench Press (Smith Machine)" to "smith_decline_press",
+        "Bench Press - Close Grip (Smith Machine)" to "smith_close_grip_bench", "Close Grip Bench Press (Smith Machine)" to "smith_close_grip_bench",
         "Shoulder Press (Machine)" to "machine_shoulder_press", "Seated Shoulder Press (Machine)" to "machine_shoulder_press", "Lateral Raise (Machine)" to "machine_lateral_raise",
         "Rear Delt Reverse Fly (Machine)" to "reverse_pec_deck", "Reverse Fly (Machine)" to "reverse_pec_deck",
         "EZ Bar Biceps Curl" to "ez_bar_curl", "Triceps Pushdown (Cable - Rope)" to "rope_pushdown", "Overhead Triceps Extension (Cable)" to "cable_overhead_triceps_ext",
