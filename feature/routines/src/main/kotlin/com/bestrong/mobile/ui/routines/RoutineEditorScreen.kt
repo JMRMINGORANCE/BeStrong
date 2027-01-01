@@ -91,6 +91,7 @@ fun RoutineEditorScreen(vm: RoutineEditorViewModel, onAddExercises: () -> Unit, 
     // Fold desplegado: tablero con la biblioteca a la izquierda y la rutina a la derecha
     val wide = androidx.compose.material3.adaptive.currentWindowAdaptiveInfo().windowSizeClass.windowWidthSizeClass != androidx.window.core.layout.WindowWidthSizeClass.COMPACT
     val board = remember { BoardState() }
+    val storedRoutines by vm.storedRoutines.collectAsStateWithLifecycle()
     val library by vm.library.collectAsStateWithLifecycle()
     var confirmLeave by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var confirmDelete by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -160,7 +161,7 @@ fun RoutineEditorScreen(vm: RoutineEditorViewModel, onAddExercises: () -> Unit, 
                     item {
                         Column(content.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             BoardSummary(routine, Modifier.fillMaxWidth())
-                            RoutineMusclesCard(routine, Modifier.fillMaxWidth())
+                            RoutineMusclesCard(routine, storedRoutines, vm.weeklySetsTarget, Modifier.fillMaxWidth())
                         }
                     }
                 }
@@ -244,7 +245,7 @@ fun RoutineEditorScreen(vm: RoutineEditorViewModel, onAddExercises: () -> Unit, 
                 itemsIndexed(routine.exercises, key = { _, re -> re.id }) { index, re ->
                     RoutineExerciseCard(vm, routine, index, re, content, tempoVersion, reorderable = wide) { restFor = it }
                 }
-                if (routine.exercises.isNotEmpty() && !wide) item { RoutineMusclesCard(routine, content) }
+                if (routine.exercises.isNotEmpty() && !wide) item { RoutineMusclesCard(routine, storedRoutines, vm.weeklySetsTarget, content) }
             }
         }
         if (wide) {
