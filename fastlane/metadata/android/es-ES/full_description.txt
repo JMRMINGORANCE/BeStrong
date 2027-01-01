@@ -14,7 +14,7 @@ UNA APP QUE CRECE CONTIGO
 • Versiones nuevas muy a menudo, con lo que pide la comunidad.
 
 ENTRENA
-• Tabla de series con peso × reps, solo reps o tiempo, y la columna «Anterior» con lo que hiciste la última vez.
+• Tabla de series con peso × reps, solo reps o tiempo, y la columna «Anterior» con la última vez.
 • Series de calentamiento, normales, drop y al fallo, RPE, notas y tempo por ejercicio.
 • Descanso automático tras cada serie, ajustable de 15 en 15 s y más largo si fue muy dura (RPE), también con la pantalla apagada, con vibración o un sonido discreto.
 • Calentamiento automático y calculadora de discos (kg o lb).
@@ -22,16 +22,16 @@ ENTRENA
 • Cambia el orden deslizando o haz otro ejercicio antes si la máquina está ocupada.
 
 PROGRAMAS Y RUTINAS
-• Programas listos para empezar: Full Body, Push / Pull / Legs, Torso / Pierna, 5×5 Fuerza, Glúteo y pierna, Recomposición y más, o un plan a medida según tu objetivo, tu material (banco, barra Z, soporte, barra de dominadas…) y las zonas que quieres cuidar o reforzar, también para volver tras un parón.
+• Programas listos: Full Body, Push / Pull / Legs, Torso / Pierna, 5×5 Fuerza, Glúteo y pierna, Recomposición y más, o un plan a medida según tu objetivo, tu material (banco, barra Z, soporte, barra de dominadas…) y las zonas que quieres cuidar o reforzar, también para volver tras un parón.
 • Programas con progresión automática: 5/3/1 Boring But Big y GZCLP.
 • Sobrecarga progresiva: te propone subir peso cuando completas todas las series, y una descarga cuando te estancas.
 • «Hoy toca» en Inicio, con las cargas ya calculadas.
-• Crea, duplica y reordena tus rutinas, guarda un entreno como rutina o pega la tuya como texto.
+• Crea y reordena tus rutinas viendo las series por músculo de la semana, guarda un entreno como rutina o pega la tuya como texto.
 
 TU PROGRESO
 • Récords personales que se celebran al terminar el entreno.
 • Gráficas por ejercicio: 1RM estimado, peso máximo, volumen y repeticiones.
-• Mapa muscular semanal con las series efectivas por músculo y equilibrio de patrones de movimiento.
+• Mapa muscular semanal con las series efectivas por músculo y equilibrio de movimientos.
 • Historial con calendario, comparar dos entrenos y diario con etiquetas.
 • Medidas corporales con gráfica de peso, y Comida: apunta lo que comes (búscalo o escanea su código de barras) y sigue tus kcal y macros frente a un objetivo diario.
 • Comparte tu entreno como imagen.
