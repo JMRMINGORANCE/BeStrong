@@ -129,6 +129,7 @@ EDB_ALIASES = {
     "dips": ["chest dip", "triceps dip"],
     "barbell_curl": ["barbell curl"],
     "db_curl": ["dumbbell biceps curl"],
+    "bayesian_curl": ["cable one arm curl", "cable curl"],
     "hammer_curl": ["dumbbell hammer curl"],
     "preacher_curl": ["ez barbell preacher curl", "barbell preacher curl"],
     "machine_preacher_curl": ["lever preacher curl"],

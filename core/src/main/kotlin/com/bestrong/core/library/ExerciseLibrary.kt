@@ -42,7 +42,7 @@ object ExerciseLibrary {
     ) = Exercise(id, name, muscle, secondary.toList(), equipment, tracking)
 
     /** Se registran por lado (izquierdo | derecho). */
-    private val UNILATERAL = setOf("bulgarian_split_squat", "lunge", "db_row", "cable_lateral_raise", "glute_kickback", "cable_leg_curl", "shrimp_squat", "pistol_squat", "archer_push_up", "one_arm_push_up")
+    private val UNILATERAL = setOf("bulgarian_split_squat", "lunge", "db_row", "cable_lateral_raise", "glute_kickback", "cable_leg_curl", "bayesian_curl", "shrimp_squat", "pistol_squat", "archer_push_up", "one_arm_push_up")
 
     /**
      * Familias de variantes: el historial y los récords se pueden ver juntos (p. ej. toda la
@@ -57,7 +57,7 @@ object ExerciseLibrary {
         "row" to listOf("barbell_row", "db_row", "pendlay_row", "t_bar_row", "seated_cable_row", "chest_supported_row"),
         "overhead" to listOf("overhead_press", "db_shoulder_press", "arnold_press", "machine_shoulder_press"),
         "pull" to listOf("pull_up", "chin_up", "lat_pulldown", "neutral_grip_pulldown"),
-        "curl" to listOf("barbell_curl", "ez_bar_curl", "db_curl", "hammer_curl", "preacher_curl", "machine_preacher_curl", "cable_preacher_curl", "cable_curl", "incline_db_curl"),
+        "curl" to listOf("barbell_curl", "ez_bar_curl", "db_curl", "hammer_curl", "preacher_curl", "machine_preacher_curl", "cable_preacher_curl", "cable_curl", "incline_db_curl", "bayesian_curl"),
         "pushdown" to listOf("triceps_pushdown", "rope_pushdown"),
         "hip_thrust" to listOf("hip_thrust", "machine_hip_thrust"),
     )
@@ -117,6 +117,7 @@ object ExerciseLibrary {
         "neutral_grip_pulldown" to listOf("jalon agarre neutro", "jalon agarre estrecho", "jalon con triangulo", "close grip pulldown"),
         "ez_bar_curl" to listOf("curl de biceps con barra z", "curl barra ez", "curl barra w"),
         "incline_db_curl" to listOf("curl de biceps inclinado con mancuernas"),
+        "bayesian_curl" to listOf("curl bayesiano", "bayesian curl", "curl de biceps de espaldas a la polea", "curl en polea por detras", "curl de biceps en polea baja a una mano", "behind the back cable curl"),
         "rope_pushdown" to listOf("extension de triceps en polea con cuerda", "jalon de triceps con cuerda", "pushdown"),
         "cable_overhead_triceps_ext" to listOf("extension de triceps por encima de la cabeza en polea", "triceps trasnuca en polea", "extension de triceps con cuerda sobre la cabeza"),
         "bulgarian_split_squat" to listOf("sentadilla bulgara con mancuernas", "zancada bulgara"),
@@ -186,6 +187,7 @@ object ExerciseLibrary {
         ex("cable_preacher_curl", "Curl predicador en polea", BICEPS, CABLE),
         ex("cable_curl", "Curl en polea", BICEPS, CABLE),
         ex("incline_db_curl", "Curl inclinado con mancuernas", BICEPS, DUMBBELL),
+        ex("bayesian_curl", "Curl Bayesian en polea", BICEPS, CABLE),
         ex("close_grip_bench", "Press banca agarre cerrado", TRICEPS, BARBELL, CHEST),
         ex("smith_close_grip_bench", "Press agarre cerrado en multipower", TRICEPS, SMITH, CHEST),
         ex("skull_crusher", "Press francés", TRICEPS, BARBELL),
@@ -317,6 +319,7 @@ object ExerciseLibrary {
         "Decline Bench Press (Dumbbell)" to "db_decline_press", "Incline Chest Fly (Dumbbell)" to "db_incline_fly", "Decline Chest Fly (Dumbbell)" to "db_decline_fly",
         "Incline Chest Press (Machine)" to "machine_incline_press", "Decline Chest Press (Machine)" to "machine_decline_press",
         "Bench Press (Smith Machine)" to "smith_bench_press", "Incline Bench Press (Smith Machine)" to "smith_incline_press", "Decline Bench Press (Smith Machine)" to "smith_decline_press",
+        "Behind the Back Curl (Cable)" to "bayesian_curl", "Bayesian Curl (Cable)" to "bayesian_curl",
         "Bench Press - Close Grip (Smith Machine)" to "smith_close_grip_bench", "Close Grip Bench Press (Smith Machine)" to "smith_close_grip_bench",
         "Shoulder Press (Machine)" to "machine_shoulder_press", "Seated Shoulder Press (Machine)" to "machine_shoulder_press", "Lateral Raise (Machine)" to "machine_lateral_raise",
         "Rear Delt Reverse Fly (Machine)" to "reverse_pec_deck", "Reverse Fly (Machine)" to "reverse_pec_deck",
