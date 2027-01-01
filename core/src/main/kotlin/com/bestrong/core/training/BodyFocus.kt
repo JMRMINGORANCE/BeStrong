@@ -36,7 +36,7 @@ object BodyFocus {
 
     private val excluded: Map<CareZone, Set<String>> = mapOf(
         // Por encima de la cabeza con barra, rotación interna con carga y estiramiento cargado
-        CareZone.SHOULDER to setOf("overhead_press", "arnold_press", "upright_row", "dips", "db_fly", "db_incline_fly", "db_decline_fly", "pike_push_up", "muscle_up", "clean_and_press"),
+        CareZone.SHOULDER to setOf("overhead_press", "arnold_press", "upright_row", "dips", "db_fly", "db_incline_fly", "db_decline_fly", "pike_push_up", "muscle_up", "clean_and_press", "bayesian_curl"),
         // Tendones del codo al final del recorrido o con barra recta en supinación
         CareZone.ELBOW to setOf(
             "skull_crusher", "overhead_triceps_ext", "cable_overhead_triceps_ext", "close_grip_bench", "smith_close_grip_bench", "barbell_curl", "preacher_curl", "machine_preacher_curl", "cable_preacher_curl",
@@ -76,7 +76,7 @@ object BodyFocus {
         FocusArea.CHEST to listOf("pec_deck", "cable_crossover", "machine_chest_press", "db_fly", "db_incline_press", "push_up", "incline_push_up", "knee_push_up"),
         FocusArea.BACK to listOf("seated_cable_row", "chest_supported_row", "lat_pulldown", "straight_arm_pulldown", "db_row", "pull_up", "band_pull_up", "negative_pull_up", "shrug"),
         FocusArea.SHOULDERS to listOf("cable_lateral_raise", "lateral_raise", "rear_delt_fly", "reverse_pec_deck", "face_pull", "machine_lateral_raise", "db_shoulder_press", "pike_push_up"),
-        FocusArea.ARMS to listOf("triceps_pushdown", "cable_curl", "overhead_triceps_ext", "cable_overhead_triceps_ext", "hammer_curl", "incline_db_curl", "db_curl", "diamond_push_up", "chin_up"),
+        FocusArea.ARMS to listOf("triceps_pushdown", "cable_curl", "overhead_triceps_ext", "cable_overhead_triceps_ext", "hammer_curl", "bayesian_curl", "incline_db_curl", "db_curl", "diamond_push_up", "chin_up"),
         FocusArea.GLUTES to listOf("hip_thrust", "hip_abduction", "glute_kickback", "machine_hip_thrust", "bulgarian_split_squat", "lunge", "hyperextension", "kb_swing"),
         FocusArea.LEGS to listOf("leg_press", "seated_leg_curl", "leg_extension", "leg_curl", "goblet_squat", "bulgarian_split_squat", "romanian_deadlift", "hip_adduction", "air_squat"),
         FocusArea.CALVES to listOf("seated_calf_raise", "standing_calf_raise"),

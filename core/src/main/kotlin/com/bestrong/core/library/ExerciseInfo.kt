@@ -57,6 +57,7 @@ object ExerciseInfo {
         "cable_preacher_curl" to "Banco Scott frente a la polea baja, con barra Z o cuerda. Axilas pegadas al banco y muñecas rectas; frena la bajada hasta casi estirar.",
         "cable_curl" to "Codos fijos junto al torso. Sube apretando y baja resistiendo.",
         "incline_db_curl" to "Banco a 45°, brazos colgando por detrás del torso. Gran estiramiento del bíceps.",
+        "bayesian_curl" to "De espaldas a la polea baja, da un paso adelante y deja el codo algo por detrás del torso. Sube sin adelantar el codo y baja lento hasta casi estirar, sin molestias en el hombro.",
         "close_grip_bench" to "Manos a la anchura de los hombros, codos pegados. Baja a la parte baja del pecho.",
         "smith_close_grip_bench" to "Manos a la anchura de los hombros, no más juntas, y muñecas rectas. Coloca el banco para que la barra baje a la parte baja del pecho, pon los topes de seguridad y baja con los codos pegados.",
         "skull_crusher" to "Brazos casi verticales. Flexiona solo los codos llevando la barra a la frente o detrás de la cabeza.",

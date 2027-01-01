@@ -79,6 +79,16 @@
   "wgerName": "barbell bent over row",
   "wgerUrl": "https://exercisedb.dev"
  },
+ "bayesian_curl": {
+  "author": "AscendAPI (ExerciseDB)",
+  "isGif": true,
+  "license": "ExerciseDB v1 · uso no comercial",
+  "licenseUrl": "https://oss.exercisedb.dev/docs",
+  "source": "exercisedb",
+  "url": "https://static.exercisedb.dev/media/G08RZcQ.gif",
+  "wgerName": "cable curl",
+  "wgerUrl": "https://exercisedb.dev"
+ },
  "bench_press": {
   "author": "AscendAPI (ExerciseDB)",
   "isGif": true,
