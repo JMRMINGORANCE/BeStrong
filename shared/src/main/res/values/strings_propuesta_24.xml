@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #24: series por músculo de toda la semana en el editor de rutinas. -->
+<resources>
+    <string name="propuesta24_week_title">En toda la semana</string>
+    <string name="propuesta24_group_title">Sumando tus rutinas</string>
+    <string name="propuesta24_folder_title">Sumando la carpeta «%1$s»</string>
+    <string name="propuesta24_week_hint">✓ Llegas a tu mínimo de %1$d series a la semana.</string>
+    <string name="propuesta24_group_hint">Cada rutina cuenta una vez. Asígnales días para ver tu semana real.</string>
+</resources>

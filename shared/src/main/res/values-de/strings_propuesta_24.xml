@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Propuesta #24: series por músculo de toda la semana en el editor de rutinas. -->
+<resources>
+    <string name="propuesta24_week_title">In der ganzen Woche</string>
+    <string name="propuesta24_group_title">Alle deine Routinen zusammen</string>
+    <string name="propuesta24_folder_title">Ordner „%1$s“ zusammen</string>
+    <string name="propuesta24_week_hint">✓ Du erreichst dein Minimum von %1$d Sätzen pro Woche.</string>
+    <string name="propuesta24_group_hint">Jede Routine zählt einmal. Weise ihnen Tage zu, um deine echte Woche zu sehen.</string>
+</resources>
