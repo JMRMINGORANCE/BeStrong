@@ -161,6 +161,12 @@ class RoutineEditorViewModel @Inject constructor(
 
     fun rename(name: String) = _routine.update { it.copy(name = name) }
 
+    /** Las rutinas guardadas, para sumar las series de toda la semana. */
+    val storedRoutines: StateFlow<List<Routine>> = repo.routines
+
+    /** Series por músculo que el usuario se propone como mínimo a la semana. */
+    val weeklySetsTarget: Int get() = settingsStore.settings.value.weeklySetsTarget
+
     /** Gimnasios para elegir el de la rutina. */
     val gyms: List<com.bestrong.core.training.GymProfile> get() = settingsStore.settings.value.gyms
 
