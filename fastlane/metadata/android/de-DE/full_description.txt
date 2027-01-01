@@ -22,14 +22,14 @@ TRAINIEREN
 • Reihenfolge per Ziehen ändern oder andere Übung vorziehen, wenn das Gerät besetzt ist.
 
 PROGRAMME UND ROUTINEN
-• Startklare Programme: Full Body, Push / Pull / Legs, Oberkörper / Unterkörper, 5×5 Kraft, Po und Beine, Rekomposition und mehr, oder ein eigener Plan nach deinem Ziel, deiner Ausrüstung (Bank, SZ-Stange, Ständer, Klimmzugstange…) und den Bereichen, die du schonen oder stärken willst, auch für den Wiedereinstieg nach einer Pause.
+• Programme: Full Body, Push / Pull / Legs, Oberkörper / Unterkörper, 5×5 Kraft, Po und Beine, Rekomposition und mehr, oder ein eigener Plan nach deinem Ziel, deiner Ausrüstung (Bank, SZ-Stange, Ständer, Klimmzugstange…) und den Bereichen, die du schonen oder stärken willst, auch für den Wiedereinstieg nach einer Pause.
 • Programme mit automatischer Progression: 5/3/1 Boring But Big und GZCLP.
 • Progressive Überlastung: mehr Gewicht, wenn du alle Sätze schaffst, und ein Deload, wenn du stagnierst.
 • „Heute“ auf dem Startbildschirm, mit bereits berechneten Gewichten.
-• Erstelle, dupliziere und sortiere Routinen, speichere ein Training als Routine oder füge deine als Text ein.
+• Erstelle und sortiere Routinen mit Blick auf die Wochensätze pro Muskel, speichere ein Training als Routine oder füge deine als Text ein.
 
 DEIN FORTSCHRITT
-• Persönliche Rekorde, die am Ende des Trainings gefeiert werden.
+• Persönliche Rekorde, am Trainingsende gefeiert.
 • Diagramme pro Übung: geschätztes 1RM, Höchstgewicht, Volumen und Wiederholungen.
 • Wöchentliche Muskelkarte: effektive Sätze pro Muskel und Balance der Bewegungen.
 • Verlauf mit Kalender, zwei Trainings vergleichen und Tagebuch mit Tags.

@@ -14,7 +14,7 @@ UNHA APP QUE MEDRA CONTIGO
 • Versións novas moi a miúdo, co que pide a comunidade.
 
 ADESTRA
-• Táboa de series con peso × repeticións, só repeticións ou tempo, e a columna «Anterior» co que fixeches a última vez.
+• Táboa de series con peso × repeticións, só repeticións ou tempo, e a columna «Anterior» coa última vez.
 • Series de quecemento, normais, drop e ao fallo, RPE, notas e tempo por exercicio.
 • Descanso automático tras cada serie, axustable de 15 en 15 s e máis longo se foi moi dura (RPE), tamén coa pantalla apagada, con vibración ou un son discreto.
 • Quecemento automático e calculadora de discos (kg ou lb).
@@ -26,12 +26,12 @@ PROGRAMAS E RUTINAS
 • Programas con progresión automática: 5/3/1 Boring But Big e GZCLP.
 • Sobrecarga progresiva: proponche subir peso cando completas todas as series, e unha descarga cando te estancas.
 • «Hoxe toca» no Inicio, coas cargas xa calculadas.
-• Crea, duplica e reordena as túas rutinas, garda un adestramento como rutina ou pega a túa como texto.
+• Crea e reordena as túas rutinas vendo as series por músculo da semana, garda un adestramento como rutina ou pega a túa como texto.
 
 O TEU PROGRESO
 • Récords persoais que se celebran ao rematar o adestramento.
 • Gráficas por exercicio: 1RM estimado, peso máximo, volume e repeticións.
-• Mapa muscular semanal coas series efectivas por músculo e equilibrio de patróns de movemento.
+• Mapa muscular semanal coas series efectivas por músculo e equilibrio de movementos.
 • Historial con calendario, comparar dous adestramentos e diario con etiquetas.
 • Medidas corporais con gráfica de peso, e Comida: apunta o que comes (búscao ou escanea o código de barras) e segue as túas kcal e macros fronte a un obxectivo diario.
 • Comparte o teu adestramento como imaxe.

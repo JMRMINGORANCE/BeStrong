@@ -14,7 +14,7 @@ UMA APP QUE CRESCE CONTIGO
 • Novas versões muito frequentes, com o que a comunidade pede.
 
 TREINA
-• Tabela de séries com peso × repetições, só repetições ou tempo, e a coluna «Anterior» com o que fizeste da última vez.
+• Tabela de séries com peso × repetições, só repetições ou tempo, e a coluna «Anterior» com a última vez.
 • Séries de aquecimento, normais, drop e até à falha, RPE, notas e tempo por exercício.
 • Descanso automático após cada série, ajustável de 15 em 15 s e mais longo se foi muito dura (RPE), com o ecrã desligado, vibração ou um som discreto.
 • Aquecimento automático e calculadora de discos (kg ou lb).
@@ -26,12 +26,12 @@ PROGRAMAS E ROTINAS
 • Programas com progressão automática: 5/3/1 Boring But Big e GZCLP.
 • Sobrecarga progressiva: propõe subir o peso quando completas todas as séries, e uma descarga quando estagnas.
 • «Hoje» no início, com as cargas já calculadas.
-• Cria, duplica e reordena as tuas rotinas, guarda um treino como rotina ou cola a tua como texto.
+• Cria e reordena as tuas rotinas a ver as séries por músculo da semana, guarda um treino como rotina ou cola a tua como texto.
 
 O TEU PROGRESSO
 • Recordes pessoais celebrados no fim do treino.
 • Gráficos por exercício: 1RM estimado, peso máximo, volume e repetições.
-• Mapa muscular semanal com as séries efetivas por músculo e equilíbrio dos padrões de movimento.
+• Mapa muscular semanal com as séries efetivas por músculo e equilíbrio dos movimentos.
 • Histórico com calendário, comparar dois treinos e diário com etiquetas.
 • Medidas corporais com gráfico de peso, e Comida: regista o que comes (procura-o ou lê o código de barras) e acompanha as tuas kcal e macros face a um objetivo diário.
 • Partilha o teu treino como imagem.

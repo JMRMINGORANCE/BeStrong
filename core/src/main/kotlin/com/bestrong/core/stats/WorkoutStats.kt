@@ -63,6 +63,16 @@ object MuscleTargets {
     }
 }
 
+/**
+ * Rutinas que se suman con la que se edita y sus series por músculo.
+ * [planned]: con días asignados, es una semana real; si no, una vuelta al grupo de rutinas.
+ */
+data class RoutineWeek(
+    val sessions: List<Pair<com.bestrong.core.model.Routine, Int>>,
+    val planned: Boolean,
+    val setsPerMuscle: Map<MuscleGroup, Double>,
+)
+
 /** Cálculos sobre el historial. Todas las funciones son puras: [history] = entrenamientos terminados. */
 object WorkoutStats {
     /**
@@ -439,6 +449,29 @@ object WorkoutStats {
         }
         return result.filterKeys { it != MuscleGroup.CARDIO }.toList().sortedByDescending { it.second }.toMap()
     }
+
+    /**
+     * La semana a la que pertenece [routine] (tal como se está editando) junto al resto de rutinas guardadas. Con días
+     * asignados, todas las que los tienen, una vez por día; si no, las de su carpeta (o las que no tienen), una vez
+     * cada una. Null si no hay nada que sumar: una sola sesión o una rutina archivada.
+     */
+    fun routineWeek(routine: com.bestrong.core.model.Routine, stored: List<com.bestrong.core.model.Routine>): RoutineWeek? {
+        if (routine.archived) return null
+        // El borrador sustituye a su versión guardada, en su sitio; si es nueva, va al final
+        val all = if (stored.any { it.id == routine.id }) stored.map { if (it.id == routine.id) routine else it } else stored + routine
+        val active = all.filter { !it.archived && routineSetsPerMuscle(it).isNotEmpty() }
+        val planned = routine.sessionsPerWeek > 0
+        val sessions = if (planned) {
+            active.filter { it.sessionsPerWeek > 0 }.map { it to it.sessionsPerWeek }
+        } else {
+            active.filter { it.folder.orEmpty() == routine.folder.orEmpty() }.map { it to 1 }
+        }
+        val sets = mutableMapOf<MuscleGroup, Double>()
+        sessions.forEach { (r, times) -> routineSetsPerMuscle(r).forEach { (m, n) -> sets.merge(m, n * times, Double::plus) } }
+        return RoutineWeek(sessions, planned, sets.toList().sortedByDescending { it.second }.toMap()).takeIf { sessions.sumOf { it.second } >= 2 }
+    }
+
+    private val com.bestrong.core.model.Routine.sessionsPerWeek: Int get() = days.filter { it in 1..7 }.distinct().size
 
     /** Series efectivas por grupo muscular (el principal cuenta 1, los secundarios 0,5). */
     fun setsPerMuscle(history: List<Workout>, sinceEpochMs: Long): Map<MuscleGroup, Double> {

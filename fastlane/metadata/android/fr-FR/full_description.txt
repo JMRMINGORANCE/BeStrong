@@ -24,12 +24,12 @@ ENTRAÎNE-TOI
 PROGRAMMES ET ROUTINES
 • Programmes prêts : Full Body, Push / Pull / Legs, Haut / Bas du corps, 5×5 Force, Fessiers et jambes, Recomposition et plus, ou un plan sur mesure selon ton objectif, ton matériel (banc, barre EZ, rack, barre de traction…) et les zones à ménager ou renforcer, aussi pour reprendre après une pause.
 • Programmes à progression automatique : 5/3/1 Boring But Big et GZCLP.
-• Surcharge progressive : plus de charge quand tu réussis toutes les séries, une décharge quand tu stagnes.
+• Surcharge progressive : plus de charge si tu réussis tout, une décharge si tu stagnes.
 • « Aujourd’hui » sur l’accueil, charges déjà calculées.
-• Crée, duplique et réorganise tes routines, enregistre une séance comme routine ou colle la tienne en texte.
+• Crée et réorganise tes routines en voyant les séries par muscle de la semaine, enregistre une séance comme routine ou colle la tienne en texte.
 
 TES PROGRÈS
-• Records personnels célébrés à la fin de la séance.
+• Records personnels célébrés en fin de séance.
 • Graphiques par exercice : 1RM estimé, charge maximale, volume et répétitions.
 • Carte musculaire de la semaine : séries efficaces par muscle et équilibre des mouvements.
 • Historique avec calendrier, comparaison de séances et journal étiqueté.
@@ -37,7 +37,7 @@ TES PROGRÈS
 • Partage ta séance en image.
 
 MONTRES WEAR OS
-• Compatible avec toute montre Wear OS 3 ou plus : Galaxy Watch, Pixel Watch et bien d’autres.
+• Compatible avec toute montre Wear OS 3 ou plus : Galaxy Watch, Pixel Watch, etc.
 • Entraîne-toi sur la montre ou le téléphone : la séance est partagée en direct, passe de l’un à l’autre.
 • Pouls et calories en direct, repos avec vibration et guide de tempo.
 • Valide la série avec le bouton, règle la charge avec la lunette ou la couronne.
